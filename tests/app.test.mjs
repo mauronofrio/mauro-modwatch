@@ -18,7 +18,7 @@ function boot() {
     isLocked: () => w.locked, setLocked: v => { if (w.locked != v) { w.locked = v; (on.lock || []).forEach(f => f(v)); } }, setLCDPower: v => w.light = !!v,
     isCharging: () => false, getHealthStatus: () => ({ steps: 1234 }), setHRMPower() {}, setGPSPower() {}
   };
-  const ctx = vm.createContext({ g, Bangle, require: () => Storage, atob, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
+  const ctx = vm.createContext({ g, Bangle, Bluetooth: { println() {} }, process: { env: {} }, require: () => Storage, atob, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
     E: { on() {}, showMenu() {}, getBattery: () => 80 }, NRF: { on() {}, getSecurityStatus: () => ({ connected: true }) },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} });
   vm.runInContext(source, ctx);

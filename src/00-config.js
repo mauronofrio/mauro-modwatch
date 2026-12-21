@@ -15,13 +15,18 @@ var cfg = Object.assign({
   sport: false,
   faceFile: "mwface.blu.json", accent: 3, dark: true,
   dnd: false, notifBuzz: true, notifLight: true, notifMax: 10,
-  notifSync: 1,         // notifica letta o chiusa sul telefono: 0 ignora, 1 segna come letta, 2 rimuovi meteo: true, wallet: true,
+  notifSync: 1,         // notifica letta o chiusa sul telefono: 0 ignora, 1 segna come letta, 2 rimuovi
+  meteo: true, wallet: true,
   h12: false,           // formato 12 ore
   tz: "it",             // "it": Italia con ora legale automatica, "phone": lo decide il telefono
   payPin: "0000",       // codice provvisorio: lo imposta il telefono
   payLocked: false,     // true dopo 3 codici errati
   btnBuzz: 1,           // vibrazione del tasto: 0 no, 1 normale, 2 forte
   actBuzz: 1,           // vibrazione delle azioni (avvio timer ecc.): 0 no, 1 normale, 2 forte
+  dndAuto: false, dndA: 23, dndB: 7,     // non disturbare a orari
+  sleep: true,          // pagina Sonno
+  goalNote: true, move: false,           // promemoria: obiettivo raggiunto, un'ora senza muoversi
+  sync: true,           // invia salute e allenamenti al telefono
   alarms: []
 }, require("Storage").readJSON(FILE, 1) || {});
 
@@ -37,7 +42,7 @@ var ACC = [["Blu", "#00f"], ["Rosso", "#f00"], ["Verde", "#0f0"],
            ["Ciano", "#0ff"], ["Magenta", "#f0f"], ["Giallo", "#ff0"]];
 var ACT = ["Corsa", "Camminata", "Bici"];
 
-var mode = "clock";          // clock | page | menu | app | sport | sportmenu | ring | msg | pin | pay | torch
+var mode = "clock";          // clock | page | menu | app | sport | sportmenu | ring | call | msg | pin | pay | torch
 var lastBpm = 0;
 var clockTimer, hrmTimer, hrmStop, sportTimer;
 var sport = null;

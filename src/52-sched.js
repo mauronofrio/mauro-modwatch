@@ -82,21 +82,23 @@ function mwFire(id) {
   saveState();
   syncSched();
   ringQ.push(id == "t" ? "timer" : "alarm");
-  if (mode != "ring") nextRing();
+  if (mode != "ring" && mode != "call") nextRing();
 }
 
 // Schermata che suona. Sveglia: tocco posticipa, tasto spegne. Timer: tocco o tasto spengono.
+var ringKind, ringStop;
 function nextRing() {
   var kind = ringQ.shift(), n = 0, iv;
-  if (!kind) { if (sport) backToSport(); else showClock(); return; }
+  ringKind = kind;
+  if (!kind) { if (callNow) showCall(); else goHome(); return; }
   closeApp(); L = null; mode = "ring"; E.showMenu();
   Bangle.setLocked(false);
   Bangle.setLCDPower(1);
-  var alarm = kind == "alarm";
-  appHead(alarm ? "bell" : "timer", alarm ? "Sveglia" : "Timer");
+  var alarm = kind == "alarm", find = kind == "find";
+  appHead(alarm ? "bell" : find ? "phone" : "timer", alarm ? "Sveglia" : find ? "Orologio" : "Timer");
   g.setColor(FG).setFontAlign(0, 0);
   if (alarm) g.setFont("Vector", cfg.h12 ? 36 : 56).drawString(clk(new Date()), 88, 78);
-  else g.setFont("Vector", 20).drawString(T("Tempo scaduto!"), 88, 78);
+  else g.setFont("Vector", 20).drawString(find ? T("Sono qui!") : T("Tempo scaduto!"), 88, 78);
   g.setFont("6x8", 1);
   if (alarm) g.drawString(T("Tocca: posticipa 10 minuti"), 88, 130);
   g.drawString(T("Tasto: spegni"), 88, 146);
@@ -109,6 +111,7 @@ function nextRing() {
     nextRing();
   }
   Bangle.buzz(400);
-  iv = setInterval(function () { Bangle.buzz(400); if (++n > 30) end(alarm); }, 2000);
+  iv = setInterval(function () { Bangle.buzz(400); if (++n > 30) end(alarm); }, find ? 1000 : 2000);
+  ringStop = function () { end(false); };
   Bangle.setUI({ mode: "custom", btn: function () { end(false); }, touch: function () { end(alarm); } });
 }

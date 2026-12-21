@@ -83,10 +83,20 @@ function showModMenu() {
     "": { title: "Moduli", back: showMainMenu },
     "Passi": { sub: showStepsMenu },
     "Cardio": { sub: showHeartMenu },
+    "Sonno": opt("sleep"),
+    "Promemoria": { sub: showRemindMenu },
     "Allenamento GPS": opt("sport"),
     "Meteo": opt("meteo"),
     "Pagamenti (demo)": opt("wallet"),
-    "Timer sul quadrante": opt("timer")
+    "Timer sul quadrante": opt("timer"),
+    "Dati al telefono": opt("sync")
+  });
+}
+function showRemindMenu() {
+  showList({
+    "": { title: "Promemoria", back: showModMenu },
+    "Obiettivo passi": opt("goalNote"),
+    "Un'ora da fermo": opt("move")
   });
 }
 function showStepsMenu() {
@@ -116,7 +126,7 @@ function showNotifMenu() {
   var keep = [5, 10, 20, 30];
   showList({
     "": { title: "Notifiche", back: showMainMenu },
-    "Non disturbare": opt("dnd"),
+    "Non disturbare": { sub: showDndMenu },
     "Vibra all'arrivo": opt("notifBuzz"),
     "Accendi lo schermo": opt("notifLight"),
     "Lette sul telefono": { sub: function () {
@@ -130,6 +140,20 @@ function showNotifMenu() {
       onchange: function (v) { cfg.notifMax = keep[v]; save(); writeMsgs(readMsgs()); }
     },
     "Cancella tutte": function () { writeMsgs([]); haptic("stop"); }
+  });
+}
+
+function showDndMenu() {
+  function hour(k) {
+    return { value: cfg[k], min: 0, max: 23, wrap: true, format: function (v) { return clk(new Date(2000, 0, 1, v, 0)); },
+             onchange: function (v) { cfg[k] = v; save(); } };
+  }
+  showList({
+    "": { title: "Non disturbare", back: showNotifMenu },
+    "Sempre": opt("dnd"),
+    "A orari": opt("dndAuto"),
+    "Dalle": hour("dndA"),
+    "Alle": hour("dndB")
   });
 }
 

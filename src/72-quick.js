@@ -11,6 +11,7 @@ function showQuick() {
   };
   if (!timerEnd) m["Timer 5 minuti"] = function () { startTimer(5); showClock(); };
   else m["Ferma timer"] = function () { stopTimer(); showClock(); };
+  m["Trova telefono"] = openFind;
   m["Energia"] = function () { showEnergy(showClock); };
   showList(m);
 }

@@ -4,6 +4,50 @@ const DAYS = { en: "Sun Mon Tue Wed Thu Fri Sat", es: "Dom Lun Mar Mié Jue Vie 
 const MONTHS = { en: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", es: "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic",
   fr: "Jan Fév Mar Avr Mai Jun Jul Aoû Sep Oct Nov Déc", de: "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez" };
 const TEXTS = `
+A orari|On schedule|Con horario|Selon l'heure|Nach Zeitplan
+Alle|Until|Hasta|Jusqu'à|Bis
+CHIUDI|CLOSE|CERRAR|FERMER|ZU
+Calcolo...|Working...|Calculando...|Calcul...|Berechne...
+Chiamata|Call|Llamada|Appel|Anruf
+Dalle|From|Desde|De|Von
+Dati al telefono|Data to phone|Datos al móvil|Données au tél.|Daten ans Handy
+FERMA|STOP|PARAR|STOP|STOPP
+Indossalo mentre dormi|Wear it while you sleep|Llévalo al dormir|Portez-la la nuit|Beim Schlafen tragen
+Leggero|Light|Ligero|Léger|Leicht
+Manca l'app Health|Health app missing|Falta la app Health|App Health absente|Health-App fehlt
+Media di 7 giorni|7-day average|Media de 7 días|Moyenne 7 jours|7-Tage-Schnitt
+Media di oggi|Today's average|Media de hoy|Moyenne du jour|Schnitt heute
+Muoviti un po'|Time to move|Muévete un poco|Bougez un peu|Beweg dich
+Musica|Music|Música|Musique|Musik
+Nessun brano|No track|Sin canción|Aucun titre|Kein Titel
+Nessun dato per stanotte|No data for last night|Sin datos de anoche|Pas de données|Keine Daten
+Obiettivo passi|Step goal|Meta de pasos|Objectif de pas|Schrittziel
+Obiettivo raggiunto!|Goal reached!|¡Meta lograda!|Objectif atteint !|Ziel erreicht!
+Oggi|Today|Hoy|Aujourd'hui|Heute
+Orologio|Watch|Reloj|Montre|Uhr
+Profondo|Deep|Profundo|Profond|Tief
+Promemoria|Reminders|Recordatorios|Rappels|Erinnerungen
+Prossimi giorni|Next days|Próximos días|Prochains jours|Nächste Tage
+RIFIUTA|REJECT|RECHAZAR|REFUSER|ABLEHNEN
+SILENZIA|MUTE|SILENCIO|MUET|STUMM
+Sconosciuto|Unknown|Desconocido|Inconnu|Unbekannt
+Sei fermo da un'ora|You've been still for an hour|Llevas una hora quieto|Une heure sans bouger|Eine Stunde ohne Bewegung
+Sempre|Always|Siempre|Toujours|Immer
+Sonno|Sleep|Sueño|Sommeil|Schlaf
+Sono qui!|I'm here!|¡Estoy aquí!|Je suis là !|Hier bin ich!
+Sta suonando|It's ringing|Está sonando|Il sonne|Es klingelt
+Sveglio|Awake|Despierto|Éveillé|Wach
+Telefono non collegato|Phone not connected|Móvil no conectado|Téléphone déconnecté|Handy nicht verbunden
+Tocca qui: storico|Tap here: history|Toca aquí: historial|Touchez : historique|Hier tippen: Verlauf
+Tocca: 7 giorni|Tap: 7 days|Toca: 7 días|Toucher : 7 jours|Tippen: 7 Tage
+Tocca: oggi|Tap: today|Toca: hoy|Toucher : ce jour|Tippen: heute
+Tocca: prossimi giorni|Tap: next days|Toca: próximos días|Toucher : prévisions|Tippen: nächste Tage
+Tocca: storico|Tap: history|Toca: historial|Toucher : historique|Tippen: Verlauf
+Trova|Find|Buscar|Trouver|Suchen
+Trova telefono|Find phone|Buscar móvil|Trouver le tél.|Handy suchen
+Un'ora da fermo|Still for an hour|Una hora quieto|Une heure immobile|Stunde ohne Bewegung
+Volume|Volume|Volumen|Volume|Lautstärke
+passi oggi|steps today|pasos hoy|pas ce jour|Schritte heute
 + Nuova sveglia|+ New alarm|+ Nueva alarma|+ Nouvelle alarme|+ Neuer Wecker
 12 ore|12-hour|12 horas|12 heures|12 Stunden
 24 ore|24-hour|24 horas|24 heures|24 Stunden

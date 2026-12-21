@@ -47,6 +47,16 @@ var ICONS = {
   cloud: function (x, y, c) {
     g.fillCircle(x + 5, y + 10, 4).fillCircle(x + 9, y + 7, 5).fillCircle(x + 12, y + 11, 3).fillRect(x + 5, y + 10, x + 12, y + 14);
   },
+  moon: function (x, y, c) {
+    g.fillCircle(x + 7, y + 8, 7).setColor(BG).fillCircle(x + 11, y + 6, 6);
+  },
+  note: function (x, y, c) {
+    g.fillRect(x + 5, y + 1, x + 6, y + 12).fillRect(x + 13, y, x + 14, y + 11).fillRect(x + 5, y, x + 14, y + 3)
+     .fillCircle(x + 4, y + 12, 3).fillCircle(x + 12, y + 11, 3);
+  },
+  phone: function (x, y, c) {
+    g.fillRect(x + 4, y, x + 12, y + 16).setColor(BG).fillRect(x + 5, y + 2, x + 11, y + 12).setColor(c).fillRect(x + 8, y + 14, x + 8, y + 14);
+  },
   bt: function (x, y, c) {
     g.drawLine(x + 4, y + 4, x + 12, y + 12).drawLine(x + 12, y + 12, x + 8, y + 16)
      .drawLine(x + 8, y + 16, x + 8, y).drawLine(x + 8, y, x + 12, y + 4)

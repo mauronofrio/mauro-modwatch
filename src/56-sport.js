@@ -10,6 +10,26 @@ function distM(a, b) {
 }
 function elapsed() { return sport.acc + (sport.paused ? 0 : Date.now() - sport.t0); }
 
+// Tracciato GPS in formato Recorder: il telefono lo riconosce e lo scarica
+function trackList() { return require("Storage").list(/^recorder\.log.*\.csv$/, { sf: true }).sort(); }
+function trackName() {
+  var d = new Date(), base = "recorder.log" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), all = trackList(), i = 10;
+  while (i < 35 && all.indexOf(base + i.toString(36) + ".csv") >= 0) i++;
+  return base + i.toString(36) + ".csv";
+}
+function trackErase(f) { if (f) require("Storage").open(f, "r").erase(); }
+var trackAt = 0;
+function trackPoint(f) {                // un punto ogni 5 secondi
+  if (Date.now() - trackAt < 5000) return;
+  trackAt = Date.now();
+  if (!sport.f) {
+    sport.f = trackName();
+    require("Storage").open(sport.f, "w").write("Time,Latitude,Longitude,Altitude,Heartrate\n");
+  }
+  require("Storage").open(sport.f, "a").write([Math.round(Date.now() / 1000), f.lat.toFixed(6), f.lon.toFixed(6),
+    isNaN(f.alt) ? "" : Math.round(f.alt), lastBpm || ""].join(",") + "\n");
+}
+
 Bangle.on("GPS", function (f) {
   if (!sport) return;
   if (f.fix && !sport.fix) haptic("ok");       // satelliti trovati
@@ -21,6 +41,7 @@ Bangle.on("GPS", function (f) {
     if (d > 2 && d < 100) sport.dist += d;
   }
   sport.last = p;
+  trackPoint(f);
 });
 
 function startSport(type) {
@@ -88,7 +109,9 @@ function endSport(keep) {
   clearInterval(sportTimer);
   sportTimer = undefined;
   if (!sport.paused) sport.acc += Date.now() - sport.t0;
+  var file = sport.f;
   var e = {
+    f: file,
     d: sport.start, t: sport.type,
     s: Math.floor(sport.acc / 1000), m: Math.round(sport.dist),
     bpm: sport.hrN ? Math.round(sport.hrSum / sport.hrN) : 0
@@ -100,11 +123,11 @@ function endSport(keep) {
   Bangle.setGPSPower(0, APP);
   stopHR();
   applyCardio();
-  if (!keep) { showClock(); return; }
+  if (!keep) { trackErase(file); showClock(); return; }
 
   var log = readLog();
   log.push(e);
-  while (log.length > 20) log.shift();
+  while (log.length > 20) trackErase(log.shift().f);
   require("Storage").writeJSON(LOGFILE, log);
   updateLastKm();
   E.showAlert(detail(e), T("Salvato")).then(showClock);

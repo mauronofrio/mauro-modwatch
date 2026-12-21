@@ -97,13 +97,8 @@ function GB(e) {
     drawPage();
     return;
   }
-  if (e && e.t == "weather") {
-    weather = { temp: e.temp, hum: e.hum, txt: e.txt, wind: e.wind, loc: e.loc, time: Date.now() };
-    require("Storage").writeJSON(WFILE, weather);
-    drawClock();
-    drawPage();
-    return;
-  }
+  if (e && e.t == "weather") return gotWeather(e);
+  if (e && PHONE[e.t]) return PHONE[e.t](e);        // chiamate, musica, salute...
   // Letta o chiusa sul telefono: cosa fare lo decide cfg.notifSync (di serie resta in elenco)
   if (e && e.t == "notify-") {
     var all = readMsgs(), hit = cfg.notifSync && all.filter(function (m) { return m.id == e.id && (m.u || cfg.notifSync == 2); }).length;
@@ -122,12 +117,12 @@ function GB(e) {
   var x = { id: e.id, u: 1, d: Date.now(), src: String(e.src || "").substr(0, 24), title: String(e.title || e.sender || "").substr(0, 40), body: String(e.body || "").substr(0, BODYMAX) };
   msgs.push(x);
   writeMsgs(msgs);
-  if (cfg.dnd) { drawClock(); return; }            // non disturbare: salva in silenzio
+  if (isDnd()) { drawClock(); return; }            // non disturbare: salva in silenzio
   if (cfg.notifBuzz) Bangle.buzz(200);
   // Schermo sbloccato = orologio in uso: basta la vibrazione, senza interrompere.
   // Una notifica apertasi da sola e mai toccata non conta come uso: la nuova la sostituisce.
   var inUse = !Bangle.isLocked() && !(mode == "msg" && msgAuto);
-  if (inUse || mode == "ring") { drawClock(); return; }
+  if (inUse || mode == "ring" || mode == "call") { drawClock(); return; }
   if (cfg.notifLight) {
     Bangle.setLocked(false);        // si può scorrere subito, poi il blocco riporta dov'era
     Bangle.setLCDPower(1);

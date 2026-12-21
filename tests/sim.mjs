@@ -6,22 +6,39 @@ const web = f => readFileSync(new URL("../web/" + f, import.meta.url), "utf8");
 
 export function simulate() {
   const files = { "modwatch.icons": iconFile.toString("latin1") }, on = {}, timers = [];
-  const w = { now: Date.UTC(2026, 11, 21, 12, 0, 0), ui: null, charging: false, hrm: 0 };
+  const w = { now: Date.UTC(2026, 11, 21, 12, 0, 0), ui: null, charging: false, hrm: 0, locked: true, light: false, buzz: 0, online: true, sent: [], health: [], steps: 6240 };
   const Storage = {
     read: (f, o, n) => files[f] === undefined ? undefined : n ? files[f].substr(o, n) : files[f],
     write: (f, d) => (files[f] = d, true), erase: f => { delete files[f]; },
     readJSON: f => files[f] === undefined ? undefined : JSON.parse(files[f]),
-    writeJSON: (f, o) => (files[f] = JSON.stringify(o), true), list: re => Object.keys(files).filter(f => re.test(f))
+    writeJSON: (f, o) => (files[f] = JSON.stringify(o), true), list: re => Object.keys(files).filter(f => re.test(f)),
+    open(f, m) {
+      let pos = 0;
+      if (m == "w") files[f] = "";
+      return {
+        write: s => { files[f] = (files[f] || "") + s; }, erase: () => { delete files[f]; },
+        readLine() { const s = files[f] || ""; if (pos >= s.length) return undefined; const e = s.indexOf("\n", pos) + 1 || s.length, l = s.slice(pos, e); pos = e; return l; }
+      };
+    }
+  };
+  // registro salute: w.health = [{ date, steps, bpm, movement, activity }]
+  files.health = "si";
+  const rec = h => ({ ...h, bpmMin: h.bpm, bpmMax: h.bpm, day: h.date.getDate(), hr: h.date.getHours(), min: h.date.getMinutes() });
+  const Health = {
+    readDay: (d, cb) => w.health.filter(h => h.date.toDateString() == d.toDateString()).forEach(h => cb(rec(h))),
+    readAllRecordsSince: (d, cb) => w.health.filter(h => h.date >= d).forEach(h => cb(rec(h)))
   };
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(w.now); } static now() { return w.now; } }
   const ctx = vm.createContext({
-    require: () => Storage, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, Date: FakeDate,
+    require: n => n == "health" ? Health : Storage, process: { env: { VERSION: "2v29", HWVERSION: 2 }, version: "2v29", memory: () => ({ free: 1 }) },
+    atob, Bluetooth: { println: s => { if (s) w.sent.push(JSON.parse(s)); } }, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, load() {}, Date: FakeDate,
     setTimeout: f => timers.push(f), clearTimeout: i => { if (i) timers[i - 1] = null; }, setInterval: () => 1, clearInterval() {},
-    NRF: { on() {}, getSecurityStatus: () => ({ connected: true }) },
-    E: { on() {}, showMenu() {}, getBattery: () => 80 },
+    NRF: { on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online }) },
+    E: { on() {}, showMenu() {}, showAlert: () => ({ then() {} }), getBattery: () => 80 },
     Bangle: {
-      on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => Promise.resolve(), isLocked: () => true, setLocked() {}, setLCDPower() {},
-      isCharging: () => w.charging, getHealthStatus: () => ({ steps: 6240 }), setHRMPower: v => w.hrm = v, setGPSPower() {}
+      on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); }, isLocked: () => w.locked, setLocked: v => w.locked = v, setLCDPower: v => w.light = !!v,
+      getStepCount: () => w.steps, showLauncher() {}, setLCDTimeout() {}, setOptions() {}, isGPSOn: () => false, setLCDBrightness() {},
+      isCharging: () => w.charging, getHealthStatus: () => ({ steps: w.steps }), setHRMPower: v => w.hrm = v, setGPSPower() {}
     }
   });
   const run = c => vm.runInContext(c, ctx);
@@ -59,6 +76,7 @@ export function simulate() {
       this.fg = f; return this;
     }
   }
+  FullScreen.prototype.flip = function () { return this; };
   var g = new FullScreen();`);
   run(source);
   return {

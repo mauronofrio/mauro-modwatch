@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------
 //  PAGINE (swipe a sinistra dal quadrante, una funzione per pagina)
-//  quadrante -> battito -> passi -> meteo -> impostazioni
+//  quadrante -> battito -> passi -> sonno -> meteo -> portafoglio -> app -> impostazioni
 //  Swipe a destra torna indietro, il tasto torna al quadrante.
 //  Le pagine dei moduli spenti non compaiono.
 // ---------------------------------------------------------------
@@ -11,6 +11,7 @@ function buildPages() {
   pages = ["face"];
   if (cfg.cardio) pages.push("hr");
   if (cfg.passi) pages.push("steps");
+  if (cfg.sleep) pages.push("sleep");
   if (cfg.meteo) pages.push("weather");
   if (cfg.wallet) pages.push("wallet");
   pages.push("apps");
@@ -33,7 +34,10 @@ function goPage(i) {
     touch: function (n, e) {
       if (!e) return;
       var p = pages[page];
-      if (p == "hr") startLiveHR();
+      if (p == "hr") { if (e.y > 108) openHist("hr", "hr"); else startLiveHR(); }
+      else if (p == "steps") openHist("steps", "steps");
+      else if (p == "sleep") openHist("sleep", "sleep");
+      else if (p == "weather") openForecast();
       else if (p == "settings") showMainMenu();
       else if (p == "wallet") walletTap();
       else if (p == "apps") tapApps(e.x, e.y);
@@ -49,6 +53,7 @@ function drawPage() {
   var p = pages[page];
   if (p == "hr") drawHR();
   else if (p == "steps") drawSteps();
+  else if (p == "sleep") drawSleep();
   else if (p == "weather") drawWeather();
   else if (p == "settings") drawSettings();
   else if (p == "wallet") drawWallet();
@@ -93,10 +98,11 @@ function drawHR() {
     g.setColor(FG).drawString("min " + mn + "   max " + mx, 88, 113);
     var lo = Math.max(30, mn - 10), hi = mx + 10, bw = Math.floor(160 / 24);
     hrLog.forEach(function (e, i) {
-      var h = Math.max(2, Math.round(38 * (e.b - lo) / (hi - lo)));
-      g.setColor("#f00").fillRect(8 + i * bw, 160 - h, 8 + i * bw + bw - 2, 160);
+      var h = Math.max(2, Math.round(28 * (e.b - lo) / (hi - lo)));
+      g.setColor("#f00").fillRect(8 + i * bw, 150 - h, 8 + i * bw + bw - 2, 150);
     });
   }
+  g.setColor(accent()).drawString(T("Tocca qui: storico"), 88, 160);
 }
 
 // --- Passi -----------------------------------------------------
@@ -111,8 +117,9 @@ function drawSteps() {
   cols.forEach(function (c, i) {
     var cx = 30 + i * 58;
     g.setColor(FG).setFont("6x8", 1).setFontAlign(0, 0).drawString(c[0], cx, 116);
-    g.setFont("Vector", 20).drawString(c[1], cx, 138);
+    g.setFont("Vector", 20).drawString(c[1], cx, 136);
   });
+  g.setColor(accent()).setFont("6x8", 1).drawString(T("Tocca: storico"), 88, 158);
 }
 
 // --- Impostazioni ----------------------------------------------
@@ -121,27 +128,3 @@ function drawSettings() {
   drawGear(88, 86, 40, accent());
   g.setColor(FG).setFont("6x8", 1).setFontAlign(0, 0).drawString(T("Tocca per aprire"), 88, 148);
 }
-
-// --- Meteo -----------------------------------------------------
-function drawWeather() {
-  var w = weather;
-  pageTitle("pin", "#0ff", w && w.loc ? String(w.loc).substr(0, 12) : "Meteo");
-  if (!w) {
-    g.setColor(FG).setFont("6x8", 1).setFontAlign(0, 0);
-    g.drawString(T("Nessun dato meteo"), 88, 70);
-    g.drawString(T("Arriva dal telefono"), 88, 90);
-    g.drawString("(Gadgetbridge)", 88, 102);
-    return;
-  }
-  var t = String(Math.round(w.temp - 273.15));
-  g.setColor(FG).setFont("Vector", 56).setFontAlign(0, 0).drawString(t, 82, 58);
-  var tw = g.stringWidth(t);
-  g.drawCircle(82 + tw / 2 + 8, 38, 4);                 // simbolo dei gradi
-  g.setFont("Vector", 18).drawString(String(w.txt || "").substr(0, 16), 88, 98);
-  g.setFont("6x8", 1);
-  if (w.hum !== undefined) g.drawString(T("Umidità") + " " + w.hum + "%", 88, 120);
-  if (w.wind !== undefined) g.drawString(T("Vento") + " " + Math.round(w.wind) + " km/h", 88, 132);
-  var d = new Date(w.time);
-  g.drawString(T("Aggiornato") + " " + clk(d), 88, 152);
-}
-

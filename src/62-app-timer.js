@@ -2,9 +2,10 @@
 //  APP A SCHERMO INTERO (timer, cronometro)
 //  Tasto: quadrante. Swipe a destra: torna alla pagina App.
 // ---------------------------------------------------------------
-var appTimer, appDraw, payIv;
+var appTimer, appDraw, appClose, payIv;
 
-function openApp(draw, touch, ms) {
+// ms: ogni quanto aggiornare (0 mai), back: dove porta lo swipe a destra
+function openApp(draw, touch, ms, back) {
   closeApp();
   L = null;
   mode = "app";
@@ -13,13 +14,16 @@ function openApp(draw, touch, ms) {
   Bangle.setUI({
     mode: "custom",
     btn: showClock,
-    swipe: function (lr) { if (lr > 0) goApps(); },
+    swipe: function (lr) { if (lr > 0) (back || goApps)(); },
     touch: function (n, e) { if (e) { touch(e.x, e.y); if (appDraw) appDraw(); } }
   });
   if (ms) appTimer = setInterval(function () { if (mode == "app" && appDraw) appDraw(1); }, ms);
   draw();
 }
 function closeApp() {
+  var c = appClose;
+  appClose = undefined;
+  if (c) c();
   if (payIv) clearInterval(payIv);
   payIv = undefined;
   if (appTimer) clearInterval(appTimer);

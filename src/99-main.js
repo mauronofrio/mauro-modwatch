@@ -10,7 +10,7 @@ setWatch(btnFeedback, BTN, { repeat: true, edge: "rising", debounce: 30 });
 // Quando lo schermo va in standby (blocco), si torna al quadrante.
 // Restano dove sono solo allenamento in corso e sveglia che suona.
 Bangle.on("lock", function (locked) {
-  if (!locked || mode == "clock" || mode == "ring" || mode == "sport") return;
+  if (!locked || mode == "clock" || mode == "ring" || mode == "call" || mode == "sport") return;
   if (mode == "torch") return endTorch();
   if (sport) backToSport(); else showClock();
 });

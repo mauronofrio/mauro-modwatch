@@ -13,6 +13,7 @@ function queueClock() {
     clockTimer = undefined;
     drawClock();
     drawPage();
+    checkGoal();
     queueClock();
   }, 60000 - (Date.now() % 60000));
 }

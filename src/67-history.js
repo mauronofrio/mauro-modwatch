@@ -14,3 +14,10 @@ function showHistory() {
   showList(m);
 }
 
+
+function showActMenu() {
+  mode = "menu";
+  var m = { "": { title: "Allenamento", icon: "steps", back: goApps } };
+  ACT.forEach(function (a, i) { m[a] = function () { startSport(i); }; });
+  showList(m);
+}
