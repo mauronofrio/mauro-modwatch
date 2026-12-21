@@ -3,7 +3,6 @@
 //  FUNZIONI RAPIDE (swipe giù)
 // ---------------------------------------------------------------
 function showQuick() {
-  mode = "menu";
   var m = {
     "": { title: "Rapide", back: showClock, closeUD: -1 },
     "Non disturbare": opt("dnd"),
@@ -16,16 +15,9 @@ function showQuick() {
   showList(m);
 }
 
+// Al massimo 5 minuti, poi si spegne da sola
 function showTorch() {
-  mode = "torch";
-  E.showMenu();
-  if (Bangle.setLCDBrightness) Bangle.setLCDBrightness(1);
-  Bangle.setLCDPower(1);
+  screen("torch", { awake: 300, touch: showClock, close: function () { mode = ""; applyLight(); } });
+  applyLight();
   g.reset().setBgColor("#fff").clear();
-  Bangle.setUI({ mode: "custom", btn: endTorch, touch: endTorch });
-}
-function endTorch() {
-  var st = require("Storage").readJSON("setting.json", 1) || {};
-  if (Bangle.setLCDBrightness) Bangle.setLCDBrightness(st.brightness === undefined ? 1 : st.brightness);
-  showClock();
 }

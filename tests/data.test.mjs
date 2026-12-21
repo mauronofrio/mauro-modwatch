@@ -1,0 +1,88 @@
+// Formati dei file e aggiornamenti, un solo telefono, meteo v2, app compilata
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { simulate } from "./sim.mjs";
+import { minified } from "../tools/build.mjs";
+const J = JSON.stringify, gb = (s, o) => s.run(`GB(${J(o)})`);
+const PHONE = "11:22:33:44:55:66 public", OTHER = "99:88:77:66:55:44 public", RPA = "5a:00:00:00:00:01 private-resolvable", RPA2 = "5a:00:00:00:00:02 private-resolvable";
+const trust = s => JSON.parse(s.files["modwatch.trust.json"] || "{}");
+
+test("si salvano solo le impostazioni diverse da quelle di partenza", () => {
+  const s = simulate(); s.run("cfg.goal=9000;save()"); const f = JSON.parse(s.files["modwatch.json"]);
+  assert.equal(f.goal, 9000); assert.equal(f.stride, undefined); assert.equal(f.v, s.run("CFGV"));
+  assert.deepEqual(J(simulate({ files: s.files }).run("cfg")), J(s.run("cfg")));
+});
+test("il file delle impostazioni di prima si legge ancora", () => {
+  const old = { goal: 7000, cardio: true, facesVer: 2, goalDay: 21, accent: 1, alarms: [{ h: 6, m: 30, on: true, r: "lv", last: 21 }] };
+  const s = simulate({ files: { "modwatch.json": J(old) } });
+  assert.deepEqual([s.run("cfg.goal"), s.run("cfg.accent"), s.run("cfg.alarms[0].h"), s.run("cfg.alarms[0].last"), s.run("cfg.goalDay")], [7000, 1, 6, 0, undefined]);
+});
+test("un aggiornamento non riporta i quadranti eliminati e non tocca le modifiche", () => {
+  const mio = { name: "Il mio blu", items: [{ t: "time", x: 5, y: 5 }] };
+  const s = simulate({ files: { "modwatch.json": J({ facesVer: 2 }), "mwface.blu.json": J(mio) } }), f = JSON.parse(s.files["mwface.blu.json"]);
+  assert.deepEqual([s.run("faceFiles().length"), f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
+  const t = simulate({ files: s.files }); assert.equal(JSON.parse(t.files["mwface.blu.json"]).items.length, 2);
+});
+test("gli stati attivi compaiono su ogni quadrante predefinito", () => {
+  for (const k of ["classico", "analogico", "anelli", "cerchi", "blu"]) {
+    const s = simulate(); s.run(`mwFaceChanged('mwface.${k}.json')`); const p = s.pixels(); s.run("cfg.dnd=true;cfg.alarms=[{h:7,m:0,on:true,r:'tutti'}];drawClock()"); assert.notEqual(s.pixels(), p, k);
+  }
+});
+test("meteo: basta il formato nuovo di Gadgetbridge, e un dato mancante non diventa NaN", () => {
+  const s = simulate(), b = [12, 15, 256 - 3, 60, 0, 0, 96, 0xE8, 3, ...Array(29).fill(0), 0, 0];
+  gb(s, { t: "weather", v: 2, d: Buffer.from(b).toString("base64"), l: "Roma", c: "Pioggia" });
+  assert.deepEqual([s.run("val('temp')"), s.run("weather.hum"), s.run("weather.wind"), s.run("weather.k"), s.run("weather.loc"), s.run("Math.round(weather.lo-273.15)")], ["12°", 60, 10, 1, "Roma", -3]);
+  s.run("goTo('weather')");
+  for (const e of [{ t: "weather", v: 2 }, { t: "weather", v: 1, txt: "x" }]) { const t = simulate(); gb(t, e); assert.equal(t.run("val('temp')"), "--"); }
+});
+test("l'oggetto delle email compare nel testo", () => {
+  const s = simulate(); gb(s, { t: "notify", id: 1, sender: "Mario", subject: "Riunione", body: "" }); assert.deepEqual([s.run("readMsgs()[0].title"), s.run("readMsgs()[0].body")], ["Mario", "Riunione\n"]);
+});
+test("ciò che ModWatch non gestisce arriva ad Android Integration", () => {
+  const s = simulate(); s.run("var preso;GB0=function(e){preso=e.t}"); gb(s, { t: "http" }); assert.equal(s.run("preso"), "http");
+  gb(s, { t: "is_gps_active" }); assert.equal(s.run("preso"), "http");
+});
+
+test("telefono: il primo diventa il proprietario, gli altri vengono scollegati senza perdere dati", () => {
+  const s = simulate(); s.w.online = false; s.boot(); s.run("cfg.goal=9000;save()");
+  s.connect(PHONE); assert.deepEqual([trust(s).own, s.w.kicked], [PHONE, 0]); s.connect(PHONE); assert.equal(s.w.kicked, 0);
+  s.connect(OTHER); assert.deepEqual([s.w.kicked, s.w.online, trust(s).own, s.run("mode")], [1, false, PHONE, "app"]);
+  s.w.ui.touch(1, { x: 40, y: 155 }); assert.equal(s.run("mode"), "clock"); assert.ok(s.files["modwatch.json"]);
+  s.connect(OTHER); assert.deepEqual([s.w.kicked, s.run("mode")], [2, "clock"], "non lo richiede di continuo");
+  s.connect(PHONE); assert.equal(s.w.online, true);
+});
+test("telefono nuovo: entra solo dopo aver cancellato tutto, tranne i programmi", () => {
+  const dati = { "health-2026-12.raw": "x", "mwlang.json": "{}", "messages.json": "[]", "recorder.log20261221a.csv": "x" };
+  const s = simulate({ files: { ...dati, "health.info": J({ files: "health,altro.app.js" }), "altro.app.js": "codice", "setting.json": "{}", ".boot0": "x", "modwatch.info": J({ files: "modwatch.icons,sched" }), "modwatch.trust.json": J({ own: PHONE, dev: ["pc"] }) } });
+  s.w.online = false; s.boot(); s.run("cfg.goal=9000;save()"); gb(s, { t: "notify", id: 1, title: "a", body: "b" }); s.run("showClock()");
+  s.connect(OTHER); s.w.ui.touch(1, { x: 130, y: 155 }); assert.equal(s.run("L.title"), "Cancellare tutto?");
+  s.run("L.m['Sì, cancella'].act()"); s.connect(OTHER); assert.equal(s.w.online, false, "bloccato mentre cancella");
+  s.go(5000); assert.ok(s.w.rebooted); s.kill();
+  assert.deepEqual(Object.keys(s.files).sort(), [".boot0", "altro.app.js", "health", "health.info", "modwatch.icons", "modwatch.info", "modwatch.trust.json", "sched", "setting.json"]);
+  assert.deepEqual(trust(s), { dev: ["pc"] });
+  const t = simulate({ files: s.files }); t.w.online = false; t.boot(); t.connect(OTHER); assert.deepEqual([trust(t).own, t.w.kicked, t.run("cfg.goal")], [OTHER, 0, 8000]);
+  t.connect("pc"); assert.equal(t.w.kicked, 0);
+});
+test("telefono che cambia indirizzo: lo si abbina e poi lo si riconosce", () => {
+  const s = simulate(); s.w.online = false; s.boot(); s.connect(RPA); s.go(4000); assert.equal(trust(s).own, undefined);
+  s.w.bonds = { [RPA]: PHONE, [RPA2]: PHONE }; s.w.bond(); s.go(2000); assert.equal(trust(s).own, PHONE);
+  s.connect(RPA2); assert.equal(s.w.kicked, 0); s.connect("5b:00:00:00:00:09 private-resolvable"); assert.equal(s.w.kicked, 1);
+});
+test("chi è già collegato quando parte il controllo viene verificato", () => {
+  const s = simulate({ files: { "modwatch.trust.json": J({ own: PHONE }) } }); s.w.peer = OTHER; s.boot(); assert.equal(s.w.kicked, 1);
+});
+
+test("l'app compilata si avvia e funziona come i sorgenti", async () => {
+  const code = await minified(), a = simulate(), b = simulate({ code });
+  for (const c of ["showClock()", "showMainMenu()", "goApps()", "goTo('steps')", "openTimer()", "GB({t:'notify',id:1,src:'WhatsApp',title:'Mario',body:'Ciao'})", "showNotifs()"]) {
+    a.run(c); b.run(c); assert.ok(a.pixels() == b.pixels(), c);
+  }
+});
+test("l'editor conosce tutti gli elementi, i dati e le icone dell'orologio", () => {
+  const ed = readFileSync(new URL("../web/editor.js", import.meta.url), "utf8"), s = simulate();
+  const has = (blocco, k) => assert.match(ed.slice(ed.indexOf("const " + blocco)), new RegExp(`[ {]${k}: `), blocco + " " + k);
+  for (const k of s.run("Object.keys(ITEMS)")) has("KINDS", k);
+  for (const k of s.run("Object.keys(VALS)")) has("DATA", k);
+  for (const k of s.run("Object.keys(ICONS)")) has("ICON_NAMES", k);
+});

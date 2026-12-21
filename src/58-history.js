@@ -6,7 +6,6 @@
 var DAYFILE = "modwatch.days.json";
 function hasHealth() { return require("Storage").read("health") !== undefined; }
 function dayAgo(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
-function dayKey(d) { return "d" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
 
 // Legge un giorno direttamente dal file del sistema (formato HEALTH2: 10 byte ogni 10 minuti).
 // La libreria "health" crea un oggetto per blocco: comoda, ma richiederebbe secondi.
@@ -47,7 +46,8 @@ function night(d) {
   function put(off) {                    // attività: 4 sonno leggero, 5 profondo
     return function (k, f, p) { var act = f.charCodeAt(p + 7) >> 5; s[k + off] = act == 5 ? 2 : act == 4 ? 1 : 0; };
   }
-  eachBlock(new Date(d.getTime() - 86400000), 18, 24, put(-108));
+  // Non "24 ore fa": col cambio dell'ora si finirebbe nel giorno sbagliato
+  eachBlock(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 12), 18, 24, put(-108));
   eachBlock(d, 0, 12, put(36));
   // Il sonno principale è il tratto più lungo; un risveglio fino a un'ora non lo interrompe
   for (i = 0; i <= 108; i++) {
@@ -75,25 +75,28 @@ function daySum(d, cache) {
   if (!today) { cache[k] = r; cache.dirty = 1; }
   return r;
 }
+// Si conservano solo gli ultimi 13 giorni
+function saveDays(cache) {
+  var keep = {}, i, k;
+  for (i = 13; i > 0; i--) { k = dayKey(dayAgo(i)); if (cache[k]) keep[k] = cache[k]; }
+  require("Storage").writeJSON(DAYFILE, keep);
+}
+// Nei primi 10 minuti del giorno il sistema sta ancora scrivendo l'ultimo blocco di ieri
+function earlyDay() { var n = new Date(); return !n.getHours() && n.getMinutes() < 11; }
 function lastWeek() {
-  var cache = require("Storage").readJSON(DAYFILE, 1) || {}, out = [], i, keep = {};
+  var cache = require("Storage").readJSON(DAYFILE, 1) || {}, out = [], i;
   for (i = 6; i >= 0; i--) out.push({ d: dayAgo(i), v: daySum(dayAgo(i), cache) });
-  if (cache.dirty) {
-    for (i = 13; i > 0; i--) if (cache[dayKey(dayAgo(i))]) keep[dayKey(dayAgo(i))] = cache[dayKey(dayAgo(i))];
-    require("Storage").writeJSON(DAYFILE, keep);
-  }
+  if (cache.dirty && !earlyDay()) saveDays(cache);
   return out;
 }
 
 // Prepara in sottofondo i giorni conclusi, uno alla volta, così lo storico si apre subito
 Bangle.on("health", function () {
-  if (!hasHealth()) return;
+  if (!hasHealth() || earlyDay()) return;
   var cache = require("Storage").readJSON(DAYFILE, 1) || {};
   for (var i = 1; i < 7; i++) if (!cache[dayKey(dayAgo(i))]) {
     daySum(dayAgo(i), cache);
-    delete cache.dirty;
-    require("Storage").writeJSON(DAYFILE, cache);
-    return;
+    return saveDays(cache);
   }
 });
 
@@ -126,7 +129,7 @@ function openHist(kind, pageName) {
       if (n) txt = kind == "steps" ? fmtNum(Math.round(s / n)) : kind == "sleep" ? fmtHM(Math.round(s / n)) : String(Math.round(s / n));
       sub = T("Media di 7 giorni");
       g.clearRect(0, 60, 175, 120);
-      bars(v, c, 74, 144, kind == "hr" ? 40 : 0, kind == "steps" ? cfg.goal : 0);
+      bars(v, c, 78, 144, kind == "hr" ? 40 : 0, kind == "steps" ? cfg.goal : 0);
       g.setFont("6x8", 1).setFontAlign(0, 0);
       data.forEach(function (x, i) { g.drawString(GIORNI[x.d.getDay()].substr(0, 2), 19 + i * 22.8, 153); });
     } else {
@@ -134,15 +137,15 @@ function openHist(kind, pageName) {
       txt = kind == "steps" ? fmtNum(stepsToday()) : day.b ? String(day.b) : "--";
       sub = kind == "steps" ? T("Oggi") : T("Media di oggi") + (day.mn ? "  " + day.mn + "-" + day.mx : "");
       g.clearRect(0, 60, 175, 120);
-      bars(kind == "steps" ? day.hs : day.hb, c, 74, 144, kind == "hr" ? 40 : 0);
+      bars(kind == "steps" ? day.hs : day.hb, c, 78, 144, kind == "hr" ? 40 : 0);
       g.setFont("6x8", 1).setFontAlign(0, 0);
       [0, 6, 12, 18].forEach(function (h) { g.drawString(h, 12 + h * 6.67, 153); });
     }
-    g.setColor(FG).setFont("Vector", 26).setFontAlign(0, 0).drawString(txt, 88, 47);
-    g.setFont("6x8", 1).drawString(sub, 88, 65);
+    g.setColor(FG).setFont("Vector", 26).setFontAlign(0, 0).drawString(txt, 88, 45);
+    say(sub, 88, 67, 14);
     if (kind != "sleep") g.setColor(accent()).drawString(T(week ? "Tocca: oggi" : "Tocca: 7 giorni"), 88, 168);
   }
-  openApp(draw, function () { if (kind != "sleep") week = !week; }, 0, function () { buildPages(); goPage(Math.max(0, pages.indexOf(pageName))); });
+  openApp(draw, function () { if (kind != "sleep") week = !week; }, 0, function () { goTo(pageName); });
 }
 
 // --- Pagina Sonno ------------------------------------------------
@@ -154,20 +157,24 @@ function drawSleep() {
   if (Date.now() - nightAt > 600000) { nightMemo = night(new Date()); nightAt = Date.now(); }
   var n = nightMemo;
   if (!n) {
-    g.drawString(T("Nessun dato per stanotte"), 88, 76);
-    g.drawString(T("Indossalo mentre dormi"), 88, 92);
+    say(T("Nessun dato per stanotte"), 88, 72, 16);
+    say(T("Indossalo mentre dormi"), 88, 94, 16);
   } else {
-    g.setFont("Vector", 34).drawString(fmtHM(n.light + n.deep), 88, 50);
-    g.setFont("6x8", 1).drawString(nightClock(n.a) + " - " + nightClock(n.z + 1), 88, 74);
+    g.setFont("Vector", 32).drawString(fmtHM(n.light + n.deep), 88, 43);
+    say(nightClock(n.a) + " - " + nightClock(n.z + 1), 88, 67, 14);
     var w = 160 / n.s.length;
     n.s.forEach(function (x, i) {
-      g.setColor(x == 2 ? "#00f" : x ? "#0ff" : "#f00").fillRect(Math.round(8 + i * w), x == 2 ? 104 : x ? 94 : 84, Math.round(8 + (i + 1) * w) - 1, 118);
+      g.setColor(x == 2 ? "#00f" : x ? "#0ff" : "#f00").fillRect(Math.round(8 + i * w), x == 2 ? 94 : x ? 86 : 78, Math.round(8 + (i + 1) * w) - 1, 106);
     });
     [["#00f", "Profondo", n.deep], ["#0ff", "Leggero", n.light], ["#f00", "Sveglio", n.awake]].forEach(function (r, i) {
-      var y = 127 + i * 11;
-      g.setColor(r[0]).fillRect(20, y - 3, 26, y + 3);
-      g.setColor(FG).setFontAlign(-1, 0).drawString(T(r[1]), 34, y).setFontAlign(1, 0).drawString(fmtHM(r[2]), 156, y);
+      var y = 117 + i * 16;
+      g.setColor(r[0]).fillRect(14, y - 4, 22, y + 4);
+      g.setColor(FG).setFontAlign(-1, 0);
+      say(T(r[1]), 30, y, 15, 76);
+      g.setFontAlign(1, 0);
+      say(fmtHM(r[2]), 162, y, 15);
     });
   }
-  g.setColor(accent()).setFontAlign(0, 0).drawString(T("Tocca: 7 giorni"), 88, 161);
+  g.setColor(accent()).setFont("6x8", 1).setFontAlign(0, 0).drawString(T("Tocca: 7 giorni"), 88, 162);
 }
+PAGES.sleep = { on: "sleep", draw: drawSleep, tap: function () { openHist("sleep", "sleep"); } };

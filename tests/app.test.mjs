@@ -1,29 +1,8 @@
 // Esegue tutta l'app con un orologio simulato e ne prova il comportamento
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
+import { simulate as boot } from "./sim.mjs";
 import { source, iconFile, iconNames } from "../tools/build.mjs";
-
-function boot() {
-  const files = {}, on = {}, w = { locked: true, light: false, buzz: 0, ui: null };
-  const Storage = {
-    read: f => files[f], write: (f, d) => { files[f] = d; return true; }, erase: f => { delete files[f]; },
-    readJSON: f => files[f] === undefined ? undefined : JSON.parse(files[f]),
-    writeJSON: (f, o) => { files[f] = JSON.stringify(o); return true; }, list: re => Object.keys(files).filter(f => re.test(f))
-  };
-  const g = new Proxy({ theme: { fg: "#fff", bg: "#000" }, stringWidth: s => String(s).length * 9, wrapString: s => [s] },
-    { get: (t, k, self) => k in t ? t[k] : () => self });
-  const Bangle = {
-    on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); },
-    isLocked: () => w.locked, setLocked: v => { if (w.locked != v) { w.locked = v; (on.lock || []).forEach(f => f(v)); } }, setLCDPower: v => w.light = !!v,
-    isCharging: () => false, getHealthStatus: () => ({ steps: 1234 }), setHRMPower() {}, setGPSPower() {}
-  };
-  const ctx = vm.createContext({ g, Bangle, Bluetooth: { println() {} }, process: { env: {} }, require: () => Storage, atob, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
-    E: { on() {}, showMenu() {}, getBattery: () => 80 }, NRF: { on() {}, getSecurityStatus: () => ({ connected: true }) },
-    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} });
-  vm.runInContext(source, ctx);
-  return { w, run: c => vm.runInContext(c, ctx) };
-}
 const N = "GB({t:'notify',id:1,src:'WhatsApp',title:'Mario',body:'Ciao'})";
 
 test("una notifica accende e sblocca lo schermo", () => {
@@ -99,7 +78,7 @@ test("aprire una notifica, sull'orologio o sul telefono, la lascia in elenco com
   run("showMsg(readMsgs()[0],showNotifs)"); run("GB({t:'notify-',id:2})");
   assert.deepEqual([run("readMsgs().length"), run("unreadCount()")], [2, 0]);
   run("showNotifs()"); assert.equal(run("L.keys[L.keys.length-1]"), "Cancella tutte");
-  run("L.m['Cancella tutte'].act()"); assert.equal(run("readMsgs().length"), 0);
+  run("L.m['Cancella tutte'].act()"); assert.equal(run("readMsgs().length"), 2); run("L.m['Sì, cancella'].act()"); assert.equal(run("readMsgs().length"), 0);
 });
 test("notifica letta sul telefono: ignora, segna come letta o rimuovi", () => {
   for (const [scelta, restano, daLeggere] of [[0, 1, 1], [1, 1, 0], [2, 0, 0]]) {
@@ -110,9 +89,10 @@ test("notifica letta sul telefono: ignora, segna come letta o rimuovi", () => {
 });
 test("i nomi troppo lunghi vengono tagliati, quelli corti no", () => {
   const { run } = boot();
+  run("g.setFont('Vector',18)");
   assert.equal(run("fit('Mario',130)"), "Mario");
   const t = run("fit('Alessandro Bartolomeo De Santis',130)");
-  assert.ok(t.startsWith("Alessandro") && t.endsWith("..") && t.length * 9 <= 130, t);
+  assert.ok(t.startsWith("Alessandro") && t.endsWith("..") && run(`g.setFont("Vector",18).stringWidth(${JSON.stringify(t)})`) <= 130, t);
 });
 test("la lista delle notifiche si apre, anche con mittenti uguali", () => {
   const { run } = boot();

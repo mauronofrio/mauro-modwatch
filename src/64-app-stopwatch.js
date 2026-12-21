@@ -13,11 +13,11 @@ function drawSwApp(tick) {
   var t = swTime(), txt = fmtSw(t);
   g.setColor(FG).setFont("Vector", txt.length > 7 ? 28 : 36).setFontAlign(0, 0).drawString(txt, 88, 62);
   if (tick) return;
-  g.setFont("6x8", 1);
+  g.setFont("Vector", 15);
   for (var i = sw.laps.length - 1, row = 0; i >= 0 && row < 3; i--, row++) {
     var lap = sw.laps[i] - (i ? sw.laps[i - 1] : 0);
-    g.setColor(row ? FG : accent()).setFontAlign(-1, 0).drawString(T("Giro") + " " + (i + 1), 24, 96 + row * 13);
-    g.setFontAlign(1, 0).drawString(fmtSw(lap), 152, 96 + row * 13);
+    g.setColor(row ? FG : accent()).setFontAlign(-1, 0).drawString(T("Giro") + " " + (i + 1), 14, 95 + row * 17);
+    g.setFontAlign(1, 0).drawString(fmtSw(lap), 162, 95 + row * 17);
   }
   if (sw.run) btns("GIRO", "STOP");
   else if (t > 0) btns("AZZERA", "AVVIA");

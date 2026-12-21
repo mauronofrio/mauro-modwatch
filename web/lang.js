@@ -4,6 +4,27 @@ const DAYS = { en: "Sun Mon Tue Wed Thu Fri Sat", es: "Dom Lun Mar Mié Jue Vie 
 const MONTHS = { en: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", es: "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic",
   fr: "Jan Fév Mar Avr Mai Jun Jul Aoû Sep Oct Nov Déc", de: "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez" };
 const TEXTS = `
+Abbinato. Altri telefoni non possono collegarsi.|Paired. Other phones cannot connect.|Vinculado. Otros móviles no pueden conectarse.|Associé. Les autres téléphones sont refusés.|Gekoppelt. Andere Handys werden abgewiesen.
+Annulla?|Cancel it?|¿Anular?|Annuler ?|Abbrechen?
+Batteria scarica|Low battery|Batería baja|Batterie faible|Akku schwach
+CANCELLA|ERASE|BORRAR|EFFACER|LÖSCHEN
+Cambia telefono|Change phone|Cambiar móvil|Changer de tél.|Handy wechseln
+Cancella tutte?|Clear all?|¿Borrar todas?|Tout effacer ?|Alle löschen?
+Cancellare tutto?|Erase everything?|¿Borrar todo?|Tout effacer ?|Alles löschen?
+Cancello...|Erasing...|Borrando...|Effacement...|Lösche...
+Come la sera|Same as evening|Como de noche|Comme le soir|Wie abends
+Elimina allenamento|Delete workout|Borrar ejercicio|Supprimer sport|Training löschen
+Elimina?|Delete?|¿Eliminar?|Supprimer ?|Löschen?
+GPS spento|GPS off|GPS apagado|GPS éteint|GPS aus
+Luce di giorno|Daytime light|Luz de día|Lumière de jour|Licht am Tag
+Nessuno abbinato: il primo che si collega diventa il tuo.|None paired: the first to connect becomes yours.|Ninguno: el primero que se conecte será el tuyo.|Aucun : le premier connecté sera le vôtre.|Keins: Das erste verbundene wird deins.
+Nuovo telefono|New phone|Móvil nuevo|Nouveau tél.|Neues Handy
+POSTICIPA 10'|SNOOZE 10'|POSPONER 10'|RAPPEL 10'|SCHLUMMERN 10'
+Per collegarlo si cancellano prima tutti i dati dell'orologio|To connect it, all data on the watch is erased first|Para conectarlo se borran antes todos los datos|Pour le connecter, toutes les données sont d'abord effacées|Zum Verbinden werden erst alle Daten der Uhr gelöscht
+Posticipata|Snoozed|Pospuesta|Reportée|Schlummert
+Sveglia persa|Missed alarm|Alarma perdida|Alarme manquée|Wecker verpasst
+Sì, cancella|Yes, erase|Sí, borrar|Oui, effacer|Ja, löschen
+Telefono|Phone|Móvil|Téléphone|Handy
 A orari|On schedule|Con horario|Selon l'heure|Nach Zeitplan
 Alle|Until|Hasta|Jusqu'à|Bis
 CHIUDI|CLOSE|CERRAR|FERMER|ZU
@@ -23,6 +44,7 @@ Nessun brano|No track|Sin canción|Aucun titre|Kein Titel
 Nessun dato per stanotte|No data for last night|Sin datos de anoche|Pas de données|Keine Daten
 Obiettivo passi|Step goal|Meta de pasos|Objectif de pas|Schrittziel
 Obiettivo raggiunto!|Goal reached!|¡Meta lograda!|Objectif atteint !|Ziel erreicht!
+OK|OK|OK|OK|OK
 Oggi|Today|Hoy|Aujourd'hui|Heute
 Orologio|Watch|Reloj|Montre|Uhr
 Profondo|Deep|Profundo|Profond|Tief
@@ -65,7 +87,6 @@ Accendi lo schermo|Light up screen|Encender pantalla|Allumer l'écran|Bildschirm
 Aggiornato|Updated|Actualizado|Mis à jour|Stand
 Allenamento|Workout|Ejercicio|Sport|Training
 Allenamento GPS|GPS workout|Ejercicio GPS|Sport GPS|GPS-Training
-Annulla|Discard|Descartar|Annuler|Verwerfen
 App|Apps|Apps|Apps|Apps
 App del Bangle|Bangle apps|Apps del Bangle|Apps du Bangle|Bangle-Apps
 Arriva dal telefono|Comes from the phone|Llega del móvil|Vient du téléphone|Kommt vom Handy
@@ -173,12 +194,10 @@ Termina e salva|Finish and save|Terminar y guardar|Finir et garder|Beenden, sich
 Timer|Timer|Timer|Minuteur|Timer
 Timer 5 minuti|5-minute timer|Timer 5 minutos|Minuteur 5 min|Timer 5 Minuten
 Timer sul quadrante|Timer on face|Timer en esfera|Minuteur au cadran|Timer anzeigen
-Tocca al centro per confermare|Tap the middle to confirm|Toca el centro: confirmar|Touchez au centre : OK|Mitte tippen: OK
 Tocca e inserisci il codice|Tap and enter your code|Toca y pon el código|Touchez, puis le code|Tippen, dann Code
 Tocca per aprire|Tap to open|Toca para abrir|Touchez pour ouvrir|Zum Öffnen tippen
 Tocca per misurare ora|Tap to measure now|Toca para medir|Touchez pour mesurer|Zum Messen tippen
 Tocca per pagare (demo)|Tap to pay (demo)|Toca para pagar (demo)|Touchez : payer (démo)|Tippen: zahlen (Demo)
-Tocca: posticipa 10 minuti|Tap: snooze 10 minutes|Toca: posponer 10 min|Toucher : +10 minutes|Tippen: +10 Minuten
 Torcia|Flashlight|Linterna|Lampe|Taschenlampe
 Troppi codici errati.|Too many wrong codes.|Demasiados errores.|Trop d'erreurs.|Zu viele Fehler.
 Umidità|Humidity|Humedad|Humidité|Feuchte

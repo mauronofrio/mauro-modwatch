@@ -3,7 +3,6 @@
 // Swipe a destra: pagina precedente, a sinistra: pagina successiva
 function showApps() {
   var m = { "": { title: "App", back: function () { goPage(page - 1); }, next: function () { goPage(page + 1); } } };
-  mode = "menu";
   if (cfg.sport) m["Sport"] = { ico: "steps", act: showActMenu };
   m["Timer"] = { ico: "timer", act: openTimer };
   m["Crono"] = { ico: "stopwatch", act: openSw };
@@ -13,3 +12,4 @@ function showApps() {
   if (cfg.sport) m["Storico"] = { ico: "list", act: showHistory };
   showList(m);
 }
+PAGES.apps = { open: showApps };

@@ -52,7 +52,7 @@ test("il telefono fa suonare l'orologio e lo ferma", () => {
 test("promemoria: obiettivo una volta al giorno, movimento dopo un'ora da fermo", () => {
   const s = simulate(); now(s, at(21, 15)); s.w.steps = 9000;
   fire(s, "health", { steps: 100 }); fire(s, "health", { steps: 100 });
-  assert.equal(s.run("readMsgs().length"), 1); now(s, at(22, 15)); fire(s, "health", { steps: 100 }); assert.equal(s.run("cfg.goalDay"), 22);
+  assert.equal(s.run("readMsgs().length"), 1); now(s, at(22, 15)); fire(s, "health", { steps: 100 }); assert.equal(s.run("cfg.goalDay"), "d20261222");
   s.run("cfg.move=true;writeMsgs([])"); for (let i = 0; i < 5; i++) fire(s, "health", { steps: 0 }); assert.equal(s.run("readMsgs().length"), 0);
   fire(s, "health", { steps: 0 }); assert.equal(s.run("readMsgs()[0].title"), "Muoviti un po'");
   s.run("writeMsgs([])"); for (let i = 0; i < 9; i++) fire(s, "health", { steps: 0, activity: "NOT_WORN" }); assert.equal(s.run("readMsgs().length"), 0);
@@ -79,9 +79,9 @@ test("storico: settimana corretta e giorni passati calcolati una volta sola", ()
 test("previsioni: legge il blocco binario di Gadgetbridge", () => {
   const s = simulate(), b = [...Array(38).fill(0), 2, 1, 2, 3, 4, ...Array(12).fill(0), 3, 12, 256 - 2, 20, 5, 256 - 8, 11, 192, 96, 128, 0, 0, 0, 0, 0, 0, 0, 80, 100];
   gb(s, { t: "weather", v: 1, temp: 290, hi: 293, lo: 280, hum: 60, txt: "Sereno", wind: 5, loc: "Roma", code: 800 });
-  gb(s, { t: "weather", v: 2, d: Buffer.from(b).toString("base64").replace(/(.{20})/g, "$1\n") });
+  gb(s, { t: "weather", v: 2, l: "Roma", d: Buffer.from(b).toString("base64").replace(/(.{20})/g, "$1\n") });
   assert.equal(J(s.run("weather.days")), J([{ h: 12, l: 5, k: 4, r: 0 }, { h: -2, l: -8, k: 1, r: 80 }, { h: 20, l: 11, k: 2, r: 100 }]));
-  assert.equal(s.run("weather.temp"), 290); gb(s, { t: "weather", v: 1, temp: 291, code: 500 }); assert.equal(s.run("weather.days.length"), 3);
+  gb(s, { t: "weather", v: 1, temp: 291, code: 500 }); assert.equal(s.run("weather.temp"), 291); assert.equal(s.run("weather.days.length"), 3);
   s.run("openForecast()"); assert.equal(s.run("mode"), "app");
 });
 test("dati al telefono: stato, blocchi arretrati, e niente se disattivato", () => {

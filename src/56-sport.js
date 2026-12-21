@@ -35,12 +35,13 @@ Bangle.on("GPS", function (f) {
   if (f.fix && !sport.fix) haptic("ok");       // satelliti trovati
   sport.fix = f.fix;
   if (!f.fix || sport.paused) return;
-  var p = { lat: f.lat, lon: f.lon };
-  if (sport.last) {
-    var d = distM(sport.last, p);
-    if (d > 2 && d < 100) sport.dist += d;
+  // Il punto di partenza si sposta solo dopo 5 metri: così un passo lento si somma
+  // invece di perdersi, e le oscillazioni del GPS contano meno. Oltre 100: segnale saltato.
+  var p = { lat: f.lat, lon: f.lon }, d = sport.last ? distM(sport.last, p) : 100;
+  if (d > 5) {
+    if (d < 100) sport.dist += d;
+    sport.last = p;
   }
-  sport.last = p;
   trackPoint(f);
 });
 
@@ -50,21 +51,30 @@ function startSport(type) {
   runSport();
   haptic("start");
 }
+// GPS e battito: si spengono dopo 5 minuti di pausa e tornano con Riprendi
+function sportPower(on) {
+  Bangle.setGPSPower(on, APP);
+  Bangle.setHRMPower(on, APP);
+  sport.off = !on;
+  if (!on) sport.fix = false;
+}
 function runSport() {
-  Bangle.setGPSPower(1, APP);
-  Bangle.setHRMPower(1, APP);
-  sportTimer = setInterval(function () { drawSport(); }, 1000);
+  var n = 0;
+  sportPower(1);
+  if (sport.paused) sport.pausedAt = Date.now();
+  sportTimer = setInterval(function () {
+    if (++n % 120 == 0 && !sport.paused) saveState();       // se la batteria finisce si perdono al massimo 2 minuti
+    if (sport.paused && !sport.off && Date.now() - sport.pausedAt > 300000) { sportPower(0); haptic("pause"); }
+    drawSport();
+  }, 1000);
+  saveState();
   backToSport();
 }
 // Allenamento interrotto da un riavvio: riparte in pausa, senza perdere i dati
 function resumeSport(s) { sport = s; sport.fix = false; runSport(); }
 
 function backToSport() {
-  closeApp();
-  mode = "sport";
-  L = null;
-  E.showMenu();
-  Bangle.setUI({ mode: "custom", btn: showSportMenu });
+  screen("sport", { stay: 1, btn: showSportMenu });
   drawSport(1);
 }
 
@@ -75,33 +85,32 @@ function drawSport(all) {
   var ms = elapsed(), F = g.theme.fg;
   if (all) { spRows = []; g.reset().clear(); }
   [ [12, 18, accent(), T(ACT[sport.type]).toUpperCase()],
-    [44, 40, F, fmtDur(Math.floor(ms / 1000))],
-    [82, 24, F, fmtKm(sport.dist)],
-    [108, 20, F, paceStr(sport.type, ms, sport.dist)],
-    [132, 20, "#f00", (lastBpm || "--") + " bpm"],
-    [156, 8, sport.paused ? accent() : F, sport.paused ? T("IN PAUSA") : sport.fix ? "GPS ok" : T("Cerco GPS...")],
-    [168, 8, F, T("Tasto: menu")]
+    [41, 38, F, fmtDur(Math.floor(ms / 1000))],
+    [76, 24, F, fmtKm(sport.dist)],
+    [101, 20, F, paceStr(sport.type, ms, sport.dist)],
+    [124, 20, "#f00", (lastBpm || "--") + " bpm"],
+    [146, 16, sport.paused ? accent() : F, sport.off ? T("GPS spento") : sport.paused ? T("IN PAUSA") : sport.fix ? "GPS ok" : T("Cerco GPS...")],
+    [166, 14, F, T("Tasto: menu")]
   ].forEach(function (r, i) {
     if (spRows[i] == r[3]) return;
     spRows[i] = r[3];
     var h = r[1] / 2;
     g.reset().clearRect(0, r[0] - h, 175, r[0] + h - 1).setColor(r[2]);
-    if (r[1] == 8) g.setFont("6x8", 1); else g.setFont("Vector", r[1]);
-    g.setFontAlign(0, 0).drawString(r[3], 88, r[0]);
+    g.setFontAlign(0, 0);
+    say(r[3], 88, r[0], r[1], 172);
   });
 }
 
 function showSportMenu() {
-  mode = "sportmenu";
-  var m = { "": { title: "Allenamento", back: backToSport, btn: backToSport } };
+  var m = { "": { title: "Allenamento", mode: "sportmenu", back: backToSport, btn: backToSport } };
   m[sport.paused ? "Riprendi" : "Pausa"] = function () {
-    if (sport.paused) { sport.t0 = Date.now(); sport.paused = false; haptic("resume"); }
-    else { sport.acc += Date.now() - sport.t0; sport.paused = true; sport.last = null; haptic("pause"); }
+    if (sport.paused) { sport.t0 = Date.now(); sport.paused = false; if (sport.off) sportPower(1); haptic("resume"); }
+    else { sport.acc += Date.now() - sport.t0; sport.paused = true; sport.pausedAt = Date.now(); sport.last = null; haptic("pause"); }
     saveState();
     backToSport();
   };
   m["Termina e salva"] = function () { endSport(true); };
-  m["Annulla"] = function () { endSport(false); };
+  m["Elimina allenamento"] = function () { ask("Elimina?", function () { endSport(false); }, showSportMenu); };
   showList(m);
 }
 
@@ -119,7 +128,6 @@ function endSport(keep) {
   sport = null;
   saveState();
   haptic(keep ? "ok" : "stop");
-  mode = "menu";
   Bangle.setGPSPower(0, APP);
   stopHR();
   applyCardio();

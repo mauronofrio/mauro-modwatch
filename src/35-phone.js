@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------
 //  COLLEGAMENTO COL TELEFONO (protocollo Gadgetbridge per Bangle.js)
-//  PHONE[tipo] gestisce i messaggi in arrivo, gbSend invia quelli in uscita.
+//  Arrivano come GB({t: tipo, ...}); gbSend invia quelli in uscita.
 // ---------------------------------------------------------------
 var ownLink = !Bangle.musicControl;     // falso se c'è "Android Integration", che invia già stato e salute
 function connected() { return !!NRF.getSecurityStatus().connected; }
@@ -29,6 +29,18 @@ Bangle.on("health", function (h) {
   sendStatus();
   if (ownLink && cfg.sync) gbSend({ t: "act", stp: h.steps, hrm: h.bpm, mov: h.movement, act: h.activity });
 });
+
+// PHONE[tipo] gestisce un messaggio in arrivo: ogni modulo aggiunge i suoi
+// Per provarli senza telefono, dalla console:
+//  GB({t:"notify", src:"WhatsApp", title:"Mario", body:"Ci vediamo alle 8?"})
+//  GB({t:"weather", temp:290, hum:60, txt:"Nuvoloso", wind:12, loc:"Roma"})
+//  GB({t:"paypin", pin:"1234"})   <- nuovo codice pagamenti + sblocco
+var GB0 = global.GB;                    // "Android Integration", se c'è: riceve ciò che ModWatch non gestisce
+global.GB = function (e) {
+  if (!e) return;
+  if (PHONE[e.t]) PHONE[e.t](e);
+  else if (GB0) GB0(e);
+};
 
 var actIv, recIv;
 var PHONE = {

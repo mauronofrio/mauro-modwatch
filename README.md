@@ -23,6 +23,7 @@ python -m venv .venv
 ```
 .venv/Scripts/python tools/watch.py push             compila, installa e avvia
 .venv/Scripts/python tools/watch.py shot foto.png    cattura lo schermo
+.venv/Scripts/python tools/watch.py trust            autorizza questo PC (da fare prima di abbinare il telefono)
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
 npm test                                             controlli automatici
@@ -34,3 +35,17 @@ L'orologio accetta un solo collegamento Bluetooth alla volta. L'editor funziona 
 Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (storico e sonno), già presenti di serie.
 
 `web/engine.js` è generato da `src/`: l'anteprima dell'editor usa lo stesso codice di disegno dell'orologio.
+
+## Com'è organizzata l'app
+
+- **Schermate**: si cambiano solo con `screen(nome, opzioni)` in `src/28-screen.js`. `close` spegne ciò che la schermata ha acceso, `stay` la lascia quando lo schermo si blocca, `busy` impedisce di interromperla, `awake` la tiene sbloccata per un certo tempo.
+- **Pagine**: ogni modulo registra la sua in `PAGES` (`src/29-pages.js`).
+- **Messaggi del telefono**: ogni modulo registra i suoi in `PHONE` (`src/35-phone.js`).
+- **Impostazioni**: i valori di partenza sono in `defaults()` (`src/00-config.js`). Si salvano solo quelli cambiati; se cambia il formato si aumenta `CFGV` e si aggiunge un passo in `migrate()`.
+- **Quadranti predefiniti**: per aggiungerne uno si aumenta `FACES_VER` e lo si elenca in `FACES_NEW` (`src/26-face-files.js`).
+
+## Un solo telefono
+
+Il primo telefono che si collega diventa il proprietario. Gli altri dispositivi vengono scollegati subito e, se ModWatch è aperto, l'orologio chiede cosa fare: per accettarne uno nuovo si cancellano prima tutti i dati (impostazioni, notifiche, salute, tracciati, quadranti). Lo stesso si avvia da Impostazioni → Sistema → Cambia telefono.
+
+I telefoni che cambiano indirizzo Bluetooth si riconoscono solo dopo l'abbinamento, che l'orologio richiede al primo collegamento: finché non lo si accetta, l'orologio resta aperto a chiunque. I computer autorizzati con `trust` restano validi anche dopo il cambio di telefono.

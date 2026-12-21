@@ -34,3 +34,37 @@ Bangle.on("HRM", function (h) {
   }
 });
 
+// --- Battito ---------------------------------------------------
+var hrLive = 0;
+function startLiveHR() {
+  if (hrLive) return;
+  hrLive = 1;
+  keepAwake(32);                       // altrimenti lo schermo si blocca prima della fine
+  Bangle.setHRMPower(1, APP);
+  haptic("start");
+  drawPage();
+  setTimeout(function () { hrLive = 0; stopHR(); haptic("stop"); drawPage(); }, 30000);
+}
+
+function drawHR() {
+  pageTitle("heart", "#f00", "Battito");
+  g.setColor(FG).setFont("Vector", 56).setFontAlign(0, 0).drawString(lastBpm ? String(lastBpm) : "--", 88, 56);
+  say("bpm", 88, 86, 14);
+  var st = hrLive ? T("Misura in corso...") : T("Tocca per misurare ora");
+  g.setColor(hrLive ? "#f00" : FG);
+  say(st, 88, 102, 14);
+  if (hrLog.length) {
+    var mn = 999, mx = 0;
+    hrLog.forEach(function (e) { mn = Math.min(mn, e.b); mx = Math.max(mx, e.b); });
+    g.setColor(FG);
+    say("min " + mn + "   max " + mx, 88, 118, 14);
+    var lo = Math.max(30, mn - 10), hi = mx + 10, bw = Math.floor(160 / 24);
+    hrLog.forEach(function (e, i) {
+      var h = Math.max(2, Math.round(22 * (e.b - lo) / (hi - lo)));
+      g.setColor("#f00").fillRect(8 + i * bw, 150 - h, 8 + i * bw + bw - 2, 150);
+    });
+  }
+  g.setColor(accent()).setFontAlign(0, 0);
+  say(T("Tocca qui: storico"), 88, 159, 14);
+}
+PAGES.hr = { on: "cardio", draw: drawHR, tap: function (x, y) { if (y > 110) openHist("hr", "hr"); else startLiveHR(); } };

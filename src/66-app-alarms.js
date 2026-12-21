@@ -7,8 +7,10 @@ function alarmLabel(a) {
 }
 
 function showAlarms() {
-  mode = "menu";
   var m = { "": { title: "Sveglie", icon: "bell", back: goApps } };
+  if (alarmSnoozeAt) m[T("Posticipata") + " " + clk(new Date(alarmSnoozeAt))] = {
+    raw: 1, act: function () { ask("Annulla?", function () { clearSnooze(); showAlarms(); }, showAlarms); }
+  };
   cfg.alarms.forEach(function (a, i) {
     var k = alarmLabel(a);
     if (m[k]) k += " #" + i;
@@ -25,7 +27,7 @@ function showAlarms() {
 
 function editAlarm(i) {
   var a = cfg.alarms[i];
-  function upd() { a.last = 0; save(); syncSched(); }
+  function upd() { a.last = 0; save(); clearSnooze(i); syncSched(); }
   function again() { setTimeout(function () { editAlarm(i); }, 10); }
   showList({
     "": { title: T("Sveglia") + " " + clk(new Date(2000, 0, 1, a.h, a.m)), back: showAlarms },
@@ -36,6 +38,14 @@ function editAlarm(i) {
                 onchange: function (v) { a.m = v; upd(); again(); } },
     "Ripeti": { value: repIdx(a.r), choices: REP.map(function (r) { return r[1]; }),
                 onchange: function (v) { a.r = REP[v][0]; upd(); } },
-    "Elimina": function () { cfg.alarms.splice(i, 1); upd(); haptic("stop"); showAlarms(); }
+    "Elimina": function () {
+      ask("Elimina?", function () {
+        clearSnooze(i);
+        if (snoozeI > i) snoozeI--;
+        cfg.alarms.splice(i, 1);
+        save(); saveState(); syncSched();
+        showAlarms();
+      }, function () { editAlarm(i); });
+    }
   });
 }

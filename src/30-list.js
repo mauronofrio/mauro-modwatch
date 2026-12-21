@@ -11,13 +11,10 @@ var L = null, LY0 = 32, LRH = 48;   // 3 voci visibili: righe alte, facili da to
 
 function showList(m) {
   var t = m[""] || {};
-  closeApp();
-  L = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, next: t.next, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
+  var l = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, next: t.next, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
         closeUD: t.closeUD, dr: 0, atTop: 1, atBot: 1,
         keys: Object.keys(m).filter(function (k) { return k !== ""; }) };
-  E.showMenu();
-  Bangle.setUI({
-    mode: "custom",
+  screen(t.mode || "menu", {
     btn: t.btn || showClock,
     drag: function (e) {
       if (!L) return;
@@ -34,6 +31,7 @@ function showList(m) {
     },
     touch: function (n, e) { if (L && e && e.y >= LY0) tapList(e.y); }
   });
+  L = l;
   drawList();
 }
 
@@ -79,6 +77,7 @@ function rowInfo(i) {
   var w = 166 - x - (v ? g.stringWidth(v) + 8 : it.sub || it.act && !it.ico ? 22 : 0);
   if (app) k = fit(k, w);
   else while (fs > 11 && g.stringWidth(k) > w) g.setFont("Vector", --fs);
+  if (app) { g.setFont("Vector", 13); v = fit(it.note, it.dot ? 112 : 124); }
   return { k: k, v: v, fs: fs, x: x, app: app, it: it };
 }
 
@@ -94,7 +93,7 @@ function drawRows(y0, y1) {
     }
     if (r.app) {                                        // notifica: icona, testo grande, riga piccola
       appIcon(it.app, 7, y + 10, r);
-      g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, r.x, y + 37);
+      g.setColor(FG).setFont("Vector", 13).setFontAlign(-1, 0).drawString(r.v, r.x, y + 37);
     }
     if (it.ico) {                                       // app: icona in un cerchio pieno
       var bg = BG, a = accent();
@@ -103,7 +102,7 @@ function drawRows(y0, y1) {
     }
     g.setColor(FG).setFont("Vector", r.fs).setFontAlign(-1, 0).drawString(r.k, r.x, r.app ? y + 17 : y + 24)
      .drawLine(8, y + 47, 167, y + 47);
-    if (r.v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
+    if (r.v && !r.app) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
     else if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
     else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
     else if (it.act && !it.ico) {
@@ -145,24 +144,28 @@ function showChoice(k, it) {
   showList(m);
 }
 
-// Modifica di un valore numerico: tocca a sinistra (-), a destra (+), al centro per confermare
+// Chiede conferma prima di cancellare qualcosa
+function ask(title, act, back) {
+  showList({
+    "": { title: title, back: back },
+    "Sì, cancella": { btn: 1, act: function () { haptic("stop"); act(); } },
+    "No": back
+  });
+}
+
+// Modifica di un valore numerico: - a sinistra, + a destra (tenendo premuto va veloce), OK in basso
 function showNumEdit(k, it) {
   var v = it.value, prev = L;
-  L = null;
-  function draw() {
-    FG = g.theme.fg; BG = g.theme.bg;
-    g.reset().clear();
-    pageTitle(null, FG, k);
-    g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
-    g.setColor(FG).setFont("Vector", 30).setFontAlign(0, 0).drawString(it.format ? it.format(v) : String(v), 88, 90);
-    g.setColor(accent()).setFont("Vector", 36).drawString("-", 18, 90).drawString("+", 158, 90);
-    g.setColor(FG).setFont("6x8", 1).drawString(T("Tocca al centro per confermare"), 88, 150);
+  function num() {
+    g.reset().clearRect(42, 60, 134, 118);
+    g.setColor(FG).setFontAlign(0, 0);
+    say(it.format ? it.format(v) : String(v), 88, 90, 34, 90);
   }
   function step(d) {
     v += d * (it.step || 1);
     if (v > it.max) v = it.wrap ? it.min : it.max;
     if (v < it.min) v = it.wrap ? it.max : it.min;
-    draw();
+    num();
   }
   function done() {
     it.value = v;
@@ -170,12 +173,14 @@ function showNumEdit(k, it) {
     showList(prev.m);
     if (it.onchange) it.onchange(v);
   }
-  Bangle.setUI({
-    mode: "custom",
-    btn: showClock,
+  var h = holder(function (x, y) { return y > 134 || y < LY0 ? 0 : x < 60 ? -1 : x > 116 ? 1 : 0; }, step);
+  screen("menu", {
+    drag: h.drag, close: h.close,
     swipe: function (lr) { if (lr > 0) done(); },
-    touch: function (n, e) { if (!e) return; if (e.x < 60) step(-1); else if (e.x > 116) step(1); else done(); }
+    touch: function (n, e) { if (e && !h.tap(e.x, e.y) && e.y > 134) done(); }
   });
-  draw();
+  appHead(null, k);
+  g.setColor(accent()).setFont("Vector", 40).setFontAlign(0, 0).drawString("-", 20, 90).drawString("+", 156, 90);
+  btns("OK");
+  num();
 }
-

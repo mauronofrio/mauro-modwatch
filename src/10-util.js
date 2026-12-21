@@ -2,7 +2,12 @@
 //  UTILITÀ
 // ---------------------------------------------------------------
 function pad(n) { return ("0" + n).substr(-2); }
-function save() { require("Storage").writeJSON(FILE, cfg); }
+function save() {
+  var d = defaults(), o = {};
+  for (var k in cfg) if (cfg[k] !== undefined && (typeof d[k] == "object" || cfg[k] !== d[k])) o[k] = cfg[k];
+  require("Storage").writeJSON(FILE, o);
+}
+function dayKey(d) { return "d" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
 function accent() { return ACC[cfg.accent][1]; }
 // Orario breve per liste e notifiche, nel formato scelto
 function clk(d) {
@@ -39,6 +44,12 @@ function fit(t, w) {
   while (n < t.length && g.stringWidth(t.substr(0, n + 1)) <= w) n++;
   while (n > 1 && g.stringWidth(t.substr(0, n)) > w) n--;
   return t.substr(0, n).trim() + "..";
+}
+// Scrive una riga che sta sempre in w pixel: se serve la rimpicciolisce. Colore e allineamento già impostati
+function say(s, x, y, size, w) {
+  g.setFont("Vector", size);
+  while (size > 9 && g.stringWidth(s) > (w || 168)) g.setFont("Vector", --size);
+  g.drawString(s, x, y);
 }
 function readLog() { return require("Storage").readJSON(LOGFILE, 1) || []; }
 

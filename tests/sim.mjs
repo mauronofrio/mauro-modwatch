@@ -1,12 +1,31 @@
-// Orologio simulato con uno schermo vero (quello dell'editor): esegue l'app completa e se ne leggono i pixel
+// Orologio simulato: schermo vero (quello dell'editor), tempo virtuale, scheduler e riavvii.
+//   simulate({ files, now, code })   files: quelli di un orologio precedente, per provare un riavvio
+//   s.run(codice)  s.fire(evento, dato)  s.go(ms) fa passare il tempo  s.flush() solo ciò che è già dovuto
+//   s.kill() spegne (l'app salva), s.boot() esegue il controllo del Bluetooth all'avvio
+process.env.TZ = "Europe/Rome";          // con l'ora legale, come sull'orologio
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { source, iconFile } from "../tools/build.mjs";
 const web = f => readFileSync(new URL("../web/" + f, import.meta.url), "utf8");
 
-export function simulate() {
-  const files = { "modwatch.icons": iconFile.toString("latin1") }, on = {}, timers = [];
-  const w = { now: Date.UTC(2026, 11, 21, 12, 0, 0), ui: null, charging: false, hrm: 0, locked: true, light: false, buzz: 0, online: true, sent: [], health: [], steps: 6240 };
+const bootFile = readFileSync(new URL("../src/modwatch.5.boot.js", import.meta.url), "utf8");
+
+export function simulate({ files: old, now, code = source } = {}) {
+  const files = Object.assign({ "modwatch.icons": iconFile.toString("latin1") }, old), on = {};
+  let timers = [], tid = 0;
+  const later = (f, ms = 0, every) => (timers.push({ id: ++tid, at: w.now + (ms || 0), f, every }), tid);
+  const cancel = id => { timers = timers.filter(t => t.id != id); };
+  const until = end => {
+    for (;;) {
+      const t = timers.filter(t => t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
+      if (!t) return;
+      w.now = Math.max(w.now, t.at);
+      if (t.every) t.at += t.every; else cancel(t.id);
+      typeof t.f == "string" ? run(t.f) : t.f();
+    }
+  };
+  const fire = (e, ...a) => (on[e] || []).forEach(f => f(...a));
+  const w = { now: now ? +now : +new Date(2026, 11, 21, 12), ui: null, charging: false, hrm: 0, locked: true, light: false, buzz: 0, online: true, sent: [], lit: 0, batt: 80, bright: null, gps: 0, alert: null, peer: "aa:00:00:00:00:01 public", bonds: {}, kicked: 0, health: [], steps: 6240 };
   // Lo stesso formato binario che scrive il sistema
   const healthRaw = f => {
     const [, y, m] = f.match(/(\d+)-(\d+)/).map(Number), b = Buffer.alloc(8 + 1450 * 31, 255);
@@ -22,7 +41,7 @@ export function simulate() {
     read: (f, o, n) => /^health-\d/.test(f) ? healthRaw(f) : files[f] === undefined ? undefined : n ? files[f].substr(o, n) : files[f],
     write: (f, d) => (files[f] = d, true), erase: f => { delete files[f]; },
     readJSON: f => files[f] === undefined ? undefined : JSON.parse(files[f]),
-    writeJSON: (f, o) => (files[f] = JSON.stringify(o), true), list: re => Object.keys(files).filter(f => re.test(f)),
+    writeJSON: (f, o) => (files[f] = JSON.stringify(o), true), list: (re, o) => Object.keys(files).filter(f => re.test(f) && (!o || o.sf == /\.csv$/.test(f))),
     open(f, m) {
       let pos = 0;
       if (m == "w") files[f] = "";
@@ -34,6 +53,17 @@ export function simulate() {
   };
   // registro salute: w.health = [{ date, steps, bpm, movement, activity }]
   files.health = "si";
+  files.sched = "si";
+  // Come sched.boot.js 0.36: la prossima sveglia del giorno, con il ritardo calcolato adesso
+  const Sched = {
+    getAlarms: () => JSON.parse(files["sched.json"] || "[]"), setAlarms: a => { files["sched.json"] = JSON.stringify(a); },
+    reload() {
+      cancel(Sched.id);
+      const d = new FakeDate(), cur = ((d.getHours() * 60 + d.getMinutes()) * 60 + d.getSeconds()) * 1000;
+      const a = Sched.getAlarms().filter(a => a.on && a.last != d.getDate() && (w.sched37 || a.t + 60000 > cur) && a.dow >> d.getDay() & 1).sort((a, b) => a.t - b.t)[0];
+      Sched.id = a ? later(a.js, Math.max(1000, a.t - cur)) : later(Sched.reload, 86400000 - cur);
+    }
+  };
   const rec = h => ({ ...h, bpmMin: h.bpm, bpmMax: h.bpm, day: h.date.getDate(), hr: h.date.getHours(), min: h.date.getMinutes() });
   const Health = {
     readDay: (d, cb) => w.health.filter(h => h.date.toDateString() == d.toDateString()).forEach(h => cb(rec(h))),
@@ -41,18 +71,26 @@ export function simulate() {
   };
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(w.now); } static now() { return w.now; } }
   const ctx = vm.createContext({
-    require: n => n == "health" ? Health : Storage, process: { env: { VERSION: "2v29", HWVERSION: 2 }, version: "2v29", memory: () => ({ free: 1 }) },
+    require: n => n == "health" ? Health : n == "sched" ? Sched : Storage, process: { env: { VERSION: "2v29", HWVERSION: 2 }, version: "2v29", memory: () => ({ free: 1 }) },
     atob, Bluetooth: { println: s => { if (s) w.sent.push(JSON.parse(s)); } }, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, load() {}, Date: FakeDate,
-    setTimeout: f => timers.push(f), clearTimeout: i => { if (i) timers[i - 1] = null; }, setInterval: () => 1, clearInterval() {},
-    NRF: { on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online }) },
-    E: { on() {}, showMenu() {}, showAlert: () => ({ then() {} }), getBattery: () => 80 },
+    setTimeout: later, clearTimeout: cancel, setInterval: (f, ms) => later(f, ms, ms), clearInterval: cancel,
+    NRF: {
+      on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online, connected_addr: w.online ? w.peer : undefined }),
+      resolveAddress: a => w.bonds[a], disconnect() { w.kicked++; w.online = false; }, eraseBonds() { w.bonds = {}; },
+      startBonding: () => ({ then(f) { w.bond = f; return { catch() {} }; } })
+    },
+    E: {
+      on: (e, f) => (on[e] ||= []).push(f), removeAllListeners: e => { on[e] = []; }, reboot() { w.rebooted = true; },
+      showMenu() {}, showAlert: t => ({ then(f) { w.alert = { t, ok: f }; } }), getBattery: () => w.batt, setDST() {}
+    },
     Bangle: {
-      on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); }, isLocked: () => w.locked, setLocked: v => w.locked = v, setLCDPower: v => w.light = !!v,
-      getStepCount: () => w.steps, showLauncher() {}, setLCDTimeout() {}, setOptions() {}, isGPSOn: () => false, setLCDBrightness() {},
-      isCharging: () => w.charging, getHealthStatus: () => ({ steps: w.steps }), setHRMPower: v => w.hrm = v, setGPSPower() {}
+      on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); }, isLocked: () => w.locked, setLocked: v => { if (!v) w.lit = w.now; if (w.locked != v) { w.locked = v; fire("lock", v); } }, setLCDPower: v => { w.light = !!v; w.lit = w.now; },
+      getStepCount: () => w.steps, showLauncher() {}, setLCDTimeout() {}, setOptions() {}, isGPSOn: () => false, setLCDBrightness: v => w.bright = v,
+      isCharging: () => w.charging, getHealthStatus: () => ({ steps: w.steps }), setHRMPower: v => w.hrm = v, setGPSPower: v => w.gps = v
     }
   });
   const run = c => vm.runInContext(c, ctx);
+  ctx.global = run("globalThis");
   run(web("font.js") + web("watch-screen.js").split("// --- Ciò che engine.js")[0] + `
   class FullScreen extends Screen {
     constructor() { super(); this.theme = { fg: "#fff", bg: "#000" }; }
@@ -89,10 +127,21 @@ export function simulate() {
   }
   FullScreen.prototype.flip = function () { return this; };
   var g = new FullScreen();`);
-  run(source);
+  run(code);
   return {
-    w, run, on, files,
+    w, run, on, files, fire,
     pixels: () => Buffer.from(run("g.buf")).toString("base64"),
-    flush() { const t = timers.splice(0, timers.length, ...timers.map(() => null)); t.forEach(f => f && f()); }     // esegue i timer in attesa
+    // Come l'orologio vero: dopo 10 secondi senza tocchi né luce riaccesa lo schermo si blocca
+    go(ms) {
+      const end = w.now + ms;
+      while (w.now < end) {
+        const to = Math.min(end, w.now + 1000); until(to); w.now = to;
+        if (!w.locked && w.now - w.lit >= 10000) ctx.Bangle.setLocked(true);
+      }
+    },
+    flush: () => until(w.now),
+    kill: () => { fire("kill"); return files; },
+    boot: () => run(bootFile),
+    connect(peer) { w.online = true; w.peer = peer; fire("connect", peer); }
   };
 }

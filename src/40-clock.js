@@ -7,26 +7,29 @@ function drawClock() {
   if (unreadCount()) g.setColor(accent()).fillCircle(88, 4, 3);   // notifiche da leggere
 }
 
+var dayTag;
 function queueClock() {
   if (clockTimer) clearTimeout(clockTimer);
   clockTimer = setTimeout(function () {
     clockTimer = undefined;
+    // Giorno nuovo o cambio dell'ora legale: lo scheduler va ricalcolato
+    var n = new Date(), tag = n.getDate() + "/" + n.getTimezoneOffset();
+    if (dayTag && tag != dayTag) syncSched();
+    dayTag = tag;
     drawClock();
     drawPage();
     checkGoal();
+    applyLight();
     queueClock();
   }, 60000 - (Date.now() % 60000));
 }
 
 function showClock() {
-  closeApp();
-  mode = "clock";
-  L = null; LO = {};
+  LO = {};
   page = 0;
-  E.showMenu();
-  Bangle.setUI({
-    mode: "custom",
-    btn: function () { drawClock(); },
+  screen("clock", {
+    stay: 1,
+    btn: drawClock,
     swipe: function (lr, ud) {
       if (lr < 0) goPage(1);              // sinistra: pagine
       else if (ud < 0) showNotifs();      // su: notifiche
@@ -42,6 +45,6 @@ function mwFaceChanged(file) {
   loadFace();
   save();
   haptic("ok");
-  if (!sport && mode != "ring") showClock();
+  if (!sport && !UI.busy) showClock();
 }
 function mwReload() { load(APPFILE); }

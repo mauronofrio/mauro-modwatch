@@ -5,7 +5,7 @@ const COLOR_NAMES = ["Bianco", "Rosso", "Verde", "Blu", "Giallo", "Ciano", "Mage
 const DATA = { steps: "Passi", kcal: "Calorie", dist: "Distanza", goal: "Percentuale obiettivo", bpm: "Battito", batt: "Batteria",
                temp: "Temperatura", alarm: "Prossima sveglia", notif: "Notifiche da leggere", timer: "Timer", last: "Ultimo allenamento" };
 const ICON_NAMES = { "": "Nessuna", steps: "Passi", heart: "Cuore", flame: "Fiamma", pin: "Posizione", bolt: "Fulmine", cloud: "Nuvola", bell: "Campana",
-                     goal: "Obiettivo", timer: "Clessidra", stopwatch: "Cronometro", list: "Elenco", card: "Carta", gear: "Ingranaggio", bt: "Bluetooth" };
+                     goal: "Obiettivo", timer: "Clessidra", stopwatch: "Cronometro", list: "Elenco", card: "Carta", gear: "Ingranaggio", bt: "Bluetooth", moon: "Luna", note: "Musica", phone: "Telefono" };
 const RING_DATA = { steps: "Passi", kcal: "Calorie", dist: "Distanza" };
 
 // Campi modificabili: [chiave, etichetta, tipo, ...]
@@ -22,6 +22,7 @@ const KINDS = {
     ...[0, 1, 2].flatMap(n => [["k." + n, "Anello " + (n + 1), "select", RING_DATA], ["c." + n, "Colore anello " + (n + 1), "color"]])] },
   text: { name: "Testo", make: { v: "Ciao", s: 18 }, fields: [["v", "Testo", "text", 24], SIZE(10, 60), ALIGN, COL] },
   battery: { name: "Batteria", make: {}, corner: 1, fields: [COL, ["w", "Larghezza", "range", 24, 44, 26], ["p", "Percentuale all'interno", "check", 1]] },
+  status: { name: "Stati attivi", make: { n: 3 }, corner: 1, fields: [["n", "Quante icone al massimo", "range", 1, 3, 3], COL] },
   bt: { name: "Bluetooth", make: {}, corner: 1, fields: [COL] },
   dial: { name: "Tacche analogiche", make: { r: 85, c: "acc" }, fields: [["r", "Raggio", "range", 30, 87], COL] },
   hands: { name: "Lancette", make: { r: 70, c: "acc" }, fields: [["r", "Lunghezza", "range", 24, 87], COL] },

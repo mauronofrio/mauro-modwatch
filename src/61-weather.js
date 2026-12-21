@@ -27,7 +27,15 @@ function parseForecast(d) {
 function gotWeather(e) {
   weather = weather || {};
   if (e.v == 2) {
-    if (e.d) { weather.days = parseForecast(e.d); weather.dt = Date.now(); }
+    // Gadgetbridge recente manda solo questo formato: dentro ci sono anche i valori di adesso
+    var b = e.d ? atob(e.d.split("\n").join("")) : "";
+    if (b.length < 9) return;
+    var u = function (i) { return b.charCodeAt(i); }, k = function (i) { return (u(i) > 127 ? u(i) - 256 : u(i)) + 273.15; };
+    Object.assign(weather, { temp: k(0), hi: k(1), lo: k(2), hum: u(3), k: skyOfByte(u(6)), wind: (u(7) + u(8) * 256) / 100, time: Date.now() });
+    if (e.l) weather.loc = e.l;
+    if (e.c) weather.txt = e.c;
+    var fc = parseForecast(e.d);
+    if (fc.length) { weather.days = fc; weather.dt = Date.now(); }
   } else {
     var days = weather.days, dt = weather.dt;
     weather = { temp: e.temp, hum: e.hum, txt: e.txt, wind: e.wind, loc: e.loc, hi: e.hi, lo: e.lo, k: skyOf(e.code), time: Date.now() };
@@ -59,11 +67,11 @@ function deg(v) { return v + "\xB0"; }
 function drawWeather() {
   var w = weather;
   pageTitle("cloud", "#0ff", w && w.loc ? String(w.loc).substr(0, 12) : "Meteo");
-  g.setColor(FG).setFont("6x8", 1).setFontAlign(0, 0);
+  g.setColor(FG).setFontAlign(0, 0);
   if (!w || w.temp === undefined) {
-    g.drawString(T("Nessun dato meteo"), 88, 70);
-    g.drawString(T("Arriva dal telefono"), 88, 90);
-    g.drawString("(Gadgetbridge)", 88, 102);
+    say(T("Nessun dato meteo"), 88, 70, 18);
+    say(T("Arriva dal telefono"), 88, 96, 16);
+    say("(Gadgetbridge)", 88, 116, 16);
     return;
   }
   var t = String(Math.round(w.temp - 273.15)), tw;
@@ -72,15 +80,14 @@ function drawWeather() {
   g.drawCircle(82 + tw / 2 + 8, 36, 4);                 // simbolo dei gradi
   skyIcon(w.k === undefined ? -1 : w.k, 12, 46);
   if (w.hi !== undefined) {
-    g.setFont("6x8", 1).setColor("#f00").drawString(deg(Math.round(w.hi - 273.15)), 156, 46);
-    g.setColor(g.theme.dark ? "#0ff" : "#00f").drawString(deg(Math.round(w.lo - 273.15)), 156, 62);
+    g.setFont("Vector", 16).setColor("#f00").drawString(deg(Math.round(w.hi - 273.15)), 156, 42);
+    g.setColor(g.theme.dark ? "#0ff" : "#00f").drawString(deg(Math.round(w.lo - 273.15)), 156, 64);
   }
   g.setColor(FG).setFont("Vector", 18).drawString(fit(w.txt || "", 164), 88, 92);
-  g.setFont("6x8", 1);
-  if (w.hum !== undefined) g.drawString(T("Umidità") + " " + w.hum + "%", 88, 112);
-  if (w.wind !== undefined) g.drawString(T("Vento") + " " + Math.round(w.wind) + " km/h", 88, 124);
-  g.drawString(T("Aggiornato") + " " + clk(new Date(w.time)), 88, 140);
-  if (w.days && w.days.length) g.setColor(accent()).drawString(T("Tocca: prossimi giorni"), 88, 158);
+  if (w.hum !== undefined) say(T("Umidità") + " " + w.hum + "%", 88, 112, 14);
+  if (w.wind !== undefined) say(T("Vento") + " " + Math.round(w.wind) + " km/h", 88, 127, 14);
+  say(T("Aggiornato") + " " + clk(new Date(w.time)), 88, 142, 14);
+  if (w.days && w.days.length) { g.setColor(accent()); say(T("Tocca: prossimi giorni"), 88, 158, 14); }
 }
 function openForecast() {
   if (!weather || !weather.days || !weather.days.length) return;
@@ -91,9 +98,11 @@ function openForecast() {
       var y = 45 + i * 28, d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1 + i, 12);
       g.setColor(FG).setFont("Vector", 18).setFontAlign(-1, 0).drawString(GIORNI[d.getDay()], 8, y);
       skyIcon(x.k, 48, y - 8);
-      g.setColor(FG).setFont("Vector", 18).setFontAlign(1, 0).drawString(deg(x.h), 110, y);
-      g.setColor(g.theme.dark ? "#0ff" : "#00f").setFont("Vector", 16).drawString(deg(x.l), 141, y);
-      g.setFont("6x8", 1).drawString(x.r + "%", 169, y);
+      g.setColor(FG).setFont("Vector", 18).setFontAlign(1, 0).drawString(deg(x.h), 104, y);
+      g.setColor(g.theme.dark ? "#0ff" : "#00f").setFont("Vector", 16).drawString(deg(x.l), 140, y);
+      say(x.r + "%", 174, y, 12);
     });
-  }, function () {}, 0, function () { buildPages(); goPage(pages.indexOf("weather")); });
+  }, function () {}, 0, function () { goTo("weather"); });
 }
+PAGES.weather = { on: "meteo", draw: drawWeather, tap: openForecast };
+PHONE.weather = gotWeather;

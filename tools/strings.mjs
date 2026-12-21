@@ -3,13 +3,13 @@ import { readFileSync, readdirSync } from "node:fs";
 const root = new URL("..", import.meta.url);
 export function strings() {
   const out = new Set();
-  for (const f of readdirSync(new URL("src", root)).filter(f => /^[3-9]\d.*\.js$|^00/.test(f))) {
+  for (const f of readdirSync(new URL("src", root)).filter(f => /^(00|2[89]|[3-9]\d).*\.js$/.test(f))) {
     const s = readFileSync(new URL("src/" + f, root), "utf8").replace(/^\s*\/\/.*$/gm, "");
     const add = re => { for (const m of s.matchAll(re)) out.add(m[1]); };
     add(/\bT\("([^"]+)"\)/g);
     add(/^\s*(?:else )?(?:if \(.*?\) )?m?\[?"([^"]+)"\]? ?[:=] ?(?:\{|function|opt|show)/gm);
     add(/title: "([^"]+)"/g);
-    add(/notifyMe\("([^"]+)"/g);
+    add(/(?:notifyMe|ask)\("([^"]+)"/g);
     add(/^\s*"([^"]+)": hour\(/gm);
     add(/\["#\w{3}", "([^"]+)", n\./g);
     for (const m of s.matchAll(/T\(week \? "([^"]+)" : "([^"]+)"\)/g)) { out.add(m[1]); out.add(m[2]); }

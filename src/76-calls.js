@@ -15,20 +15,24 @@ PHONE.call = function (e) {
 };
 function callQuiet() { if (callIv) clearInterval(callIv); callIv = undefined; }
 function endCall() {
-  callQuiet();
-  if (callTO) clearTimeout(callTO);
-  callTO = callNow = undefined;
-  mode = "clock";
+  callNow = undefined;
   nextRing();                           // eventuale sveglia rimasta in attesa, altrimenti quadrante
 }
 function showCall() {
-  closeApp(); L = null; mode = "call"; E.showMenu();
-  callQuiet();
-  if (callTO) clearTimeout(callTO);
+  var loud = !isDnd();
+  function quiet() { if (callIv) { callQuiet(); draw(); } else endCall(); }
+  screen("call", {
+    stay: 1, busy: 1, awake: loud ? 90 : 0,
+    close: function () { callQuiet(); if (callTO) clearTimeout(callTO); callTO = undefined; },
+    btn: quiet,                         // primo tocco silenzia, secondo chiude
+    touch: function (n, e) {
+      if (!e || e.y < 128) return;
+      if (e.x < 88) { gbSend({ t: "call", n: "REJECT" }); haptic("stop"); endCall(); }
+      else quiet();
+    }
+  });
   callTO = setTimeout(endCall, 90000);  // se il telefono non avvisa della fine
-  if (!isDnd()) {
-    Bangle.setLocked(false);
-    Bangle.setLCDPower(1);
+  if (loud) {
     Bangle.buzz(600);
     callIv = setInterval(function () { Bangle.buzz(600); }, 1500);
   }
@@ -38,22 +42,12 @@ function showCall() {
     var l = g.wrapString(callNow.name, 164), y = l.length > 1 ? 62 : 74;
     g.setColor(FG).setFontAlign(0, 0).drawString(fit(l[0], 164), 88, y);
     if (l[1]) g.drawString(fit(l.slice(1).join(" "), 164), 88, y + 28);
-    g.setFont("6x8", 1).drawString(callNow.number, 88, 118);
+    say(callNow.number, 88, 118, 16);
     g.setColor("#f00").fillRect({ x: 6, y: 132, x2: 84, y2: 170, r: 8 });
-    g.setColor("#fff").setFont("Vector", 15).drawString(T("RIFIUTA"), 45, 152);
+    g.setColor("#fff");
+    say(T("RIFIUTA"), 45, 152, 15, 74);
     g.setColor(FG).drawRect({ x: 91, y: 132, x2: 169, y2: 170, r: 8 });
-    if (callIv) g.drawString(T("SILENZIA"), 130, 152);
-    else g.drawString(T("CHIUDI"), 130, 152);
+    say(callIv ? T("SILENZIA") : T("CHIUDI"), 130, 152, 15, 74);
   }
-  function quiet() { if (callIv) { callQuiet(); draw(); } else endCall(); }
-  Bangle.setUI({
-    mode: "custom",
-    btn: quiet,                         // primo tocco silenzia, secondo chiude
-    touch: function (n, e) {
-      if (!e || e.y < 128) return;
-      if (e.x < 88) { gbSend({ t: "call", n: "REJECT" }); haptic("stop"); endCall(); }
-      else quiet();
-    }
-  });
   draw();
 }

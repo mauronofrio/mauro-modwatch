@@ -17,10 +17,18 @@ var VALS = {
   batt: function () { return E.getBattery() + "%"; },
   timer: function () { return timerEnd ? Math.max(1, Math.ceil((timerEnd - Date.now()) / 60000)) + "'" : "--"; },
   last: function () { return lastKm; },
-  temp: function () { return weather ? Math.round(weather.temp - 273.15) + "\xB0" : "--"; },
+  temp: function () { return weather && weather.temp !== undefined ? Math.round(weather.temp - 273.15) + "\xB0" : "--"; },
   notif: function () { return String(unreadCount()); },
   alarm: function () { var n = nextAlarm(); return n ? clk(new Date(n.t)) : "--"; }
 };
+// Icone di ciò che è attivo, per l'elemento "status" dei quadranti
+function activeStates() {
+  var a = [];
+  if (isDnd()) a.push("moon");
+  if (timerEnd || timerPaused) a.push("timer");
+  if (alarmSnoozeAt || cfg.alarms.some(function (x) { return x.on; })) a.push("bell");
+  return a;
+}
 function val(k) { return VALS[k] ? VALS[k]() : ""; }
 
 function pct(k) {

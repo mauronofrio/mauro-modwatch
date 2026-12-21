@@ -5,8 +5,14 @@
 // ---------------------------------------------------------------
 var LEVELS = ["No", "Normale", "Forte"];
 function yesNo(v) { return v ? "Sì" : "No"; }
-function goApps() { buildPages(); goPage(pages.indexOf("apps")); }
-function goSettings() { buildPages(); goPage(pages.indexOf("settings")); }
+function drawSettings() {
+  pageTitle("gear", FG, "Impostazioni");
+  drawGear(88, 86, 40, accent());
+  g.setColor(FG).setFontAlign(0, 0);
+  say(T("Tocca per aprire"), 88, 148, 16);
+}
+PAGES.settings = { draw: drawSettings, tap: function () { showMainMenu(); } };
+function goSettings() { goTo("settings"); }
 
 // Voce sì/no o a scelta legata a un campo di cfg
 function opt(k, choices, then) {
@@ -22,7 +28,6 @@ function sysSet(k, v) {
 }
 
 function showMainMenu() {
-  mode = "menu";
   showList({
     "": { title: "Impostazioni", icon: "gear", back: goSettings },
     "Quadrante": { sub: showFaceMenu },
@@ -59,13 +64,17 @@ function showLookMenu() {
 }
 
 function showScreenMenu() {
-  var br = [0.1, 0.25, 0.5, 0.75, 1], to = [5, 10, 20, 30, 60], o = sysGet("options", {});
+  var br = [0.1, 0.25, 0.5, 0.75, 1], to = [5, 10, 20, 30, 60], day = [0.1, 0.3, 0.5, 1], o = sysGet("options", {});
   function near(a, v) { var i = 0; while (i < a.length - 1 && a[i] < v) i++; return i; }
   showList({
     "": { title: "Schermo", back: showMainMenu },
     "Luminosità": {
       value: near(br, sysGet("brightness", 1)), choices: ["10%", "25%", "50%", "75%", "100%"],
-      onchange: function (v) { sysSet("brightness", br[v]); Bangle.setLCDBrightness(br[v]); }
+      onchange: function (v) { sysSet("brightness", br[v]); applyLight(); }
+    },
+    "Luce di giorno": {
+      value: near(day, cfg.dayLight), choices: ["10%", "30%", "50%", "Come la sera"],
+      onchange: function (v) { cfg.dayLight = day[v]; save(); applyLight(); }
     },
     "Luce accesa": {
       value: near(to, sysGet("timeout", 10)), choices: ["5 s", "10 s", "20 s", "30 s", "60 s"],
@@ -89,7 +98,7 @@ function showModMenu() {
     "Meteo": opt("meteo"),
     "Pagamenti (demo)": opt("wallet"),
     "Timer sul quadrante": opt("timer"),
-    "Dati al telefono": opt("sync")
+    "Dati al telefono": opt("sync", undefined, function (v) { if (!v) PHONE.act({}); })
   });
 }
 function showRemindMenu() {
@@ -139,7 +148,7 @@ function showNotifMenu() {
       value: Math.max(0, keep.indexOf(cfg.notifMax)), choices: keep.map(String),
       onchange: function (v) { cfg.notifMax = keep[v]; save(); writeMsgs(readMsgs()); }
     },
-    "Cancella tutte": function () { writeMsgs([]); haptic("stop"); }
+    "Cancella tutte": function () { clearMsgs(showNotifMenu); }
   });
 }
 
@@ -194,6 +203,8 @@ function showSystemMenu() {
         sysSet("clockHasWidgets", !v);
       }
     },
+    "Telefono": { sub: showPhoneMenu },
+    "Cambia telefono": { sub: function () { showNewPhone(showSystemMenu); } },
     "App del Bangle": function () { Bangle.showLauncher(); },
     "Riavvia": function () { load(); },
     "Informazioni": function () {

@@ -114,6 +114,7 @@ var SAMPLE = { steps: "6.240", kcal: "250", dist: "4.68", goal: "78%", bpm: "68"
 function pad(n) { return ("0" + n).slice(-2); }
 function accent() { return previewAccent; }
 function btState() { return 2; }
+function activeStates() { return ["moon", "timer", "bell"]; }
 function modOn() { return true; }
 function val(k) { return SAMPLE[k] || ""; }
 function pct(k) { return { steps: 0.78, goal: 0.78, kcal: 0.62, dist: 0.9 }[k] || 0; }

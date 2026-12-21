@@ -15,8 +15,17 @@ function drawWallet() {
   drawCard();
   var txt = cfg.payLocked ? T("Bloccato: sblocca dal telefono") :
             Date.now() < pinOkUntil ? T("Tocca per pagare (demo)") : T("Tocca e inserisci il codice");
-  g.setColor(cfg.payLocked ? "#f00" : FG).setFont("6x8", 1).setFontAlign(0, 0).drawString(txt, 88, 140);
+  g.setColor(cfg.payLocked ? "#f00" : FG).setFontAlign(0, 0);
+  say(txt, 88, 142, 14);
 }
+PAGES.wallet = { on: "wallet", draw: drawWallet, tap: function () { walletTap(); } };
+// Dal telefono: imposta il codice dei pagamenti e sblocca il portafoglio
+PHONE.paypin = function (e) {
+  if (!/^[0-9]{4}$/.test(String(e.pin))) return;
+  cfg.payPin = String(e.pin); cfg.payLocked = false; pinOkUntil = 0; pinTries = 0;
+  save();
+  drawPage();
+};
 
 // --- Codice di sblocco dei pagamenti -------------------------------
 // Dopo il codice giusto si può pagare per 24 ore senza reinserirlo,
@@ -31,10 +40,9 @@ function walletTap() {
   showPinPad();
 }
 
-function backToWallet() { buildPages(); goPage(pages.indexOf("wallet")); }
+function backToWallet() { goTo("wallet"); }
 
 function showPinPad() {
-  closeApp(); L = null; mode = "pin"; E.showMenu();
   var entered = "", msg = T("Inserisci il codice");
 
   function draw() {
@@ -75,9 +83,7 @@ function showPinPad() {
     }
   }
 
-  Bangle.setUI({
-    mode: "custom",
-    btn: showClock,
+  screen("pin", {
     swipe: function (lr) { if (lr > 0) backToWallet(); },
     touch: function (n, e) {
       if (!e || e.y < 44) return;
@@ -90,8 +96,7 @@ function showPinPad() {
 }
 
 function showWalletLocked() {
-  closeApp(); L = null; mode = "pin"; E.showMenu();
-  FG = g.theme.fg; BG = g.theme.bg;
+  screen("pin", { swipe: function (lr) { if (lr > 0) backToWallet(); } });
   g.reset().clear();
   pageTitle("card", "#f00", "Portafoglio");
   g.setColor("#f00").setFont("Vector", 20).setFontAlign(0, 0).drawString(T("Bloccato"), 88, 60);
@@ -99,13 +104,10 @@ function showWalletLocked() {
   g.drawString(T("Troppi codici errati."), 88, 92);
   g.drawString(T("Sbloccalo dall'app"), 88, 106);
   g.drawString(T("sul telefono."), 88, 118);
-  Bangle.setUI({ mode: "custom", btn: showClock, swipe: function (lr) { if (lr > 0) backToWallet(); } });
 }
 function startPay() {
-  mode = "pay";
-  var t0 = Date.now();
-  if (payIv) clearInterval(payIv);
-  Bangle.setUI({ mode: "custom", btn: showClock });
+  var t0 = Date.now(), payIv;
+  screen("pay", { close: function () { if (payIv) clearInterval(payIv); } });
   payIv = setInterval(function () {
     var el = Date.now() - t0;
     FG = g.theme.fg; BG = g.theme.bg;

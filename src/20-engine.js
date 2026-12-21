@@ -186,6 +186,10 @@ var ITEMS = {
       g.setColor("#f00").drawLine(it.x, it.y + 15, it.x + 15, it.y).drawLine(it.x + 1, it.y + 15, it.x + 16, it.y);
     }
   },
+  // Non disturbare, timer e sveglia: solo quelli attivi, uno accanto all'altro
+  status: function (it, c, d) {
+    activeStates().slice(0, it.n || 3).forEach(function (n, i) { icon(n, it.x + i * 18, it.y, c); });
+  },
   line: function (it, c, d) {
     g.setColor(c).drawLine(it.x, it.y, it.x2, it.y2);
   },

@@ -5,6 +5,7 @@
   python tools/watch.py push [--no-run]          compila src/, installa ModWatch e lo avvia
   python tools/watch.py eval "E.getBattery()"    esegue un'espressione e stampa il risultato
   python tools/watch.py shot schermo.png         cattura lo schermo
+  python tools/watch.py trust                    autorizza questo PC: altrimenti l'orologio accetta solo il telefono
   python tools/watch.py log [secondi]            mostra console ed errori in diretta
 """
 import asyncio, base64, json, re, subprocess, sys, time, zlib
@@ -35,7 +36,8 @@ class Watch:
             except Exception:
                 if attempt == 2: raise
         else:
-            sys.exit("Orologio non trovato: è vicino? È già collegato all'IDE o al telefono?")
+            sys.exit("Orologio non trovato: è vicino? È già collegato all'IDE o al telefono?\n"
+                     "Se si collega e cade subito, questo PC non è autorizzato: vedi README.")
         await self.client.start_notify(TX, self._rx)
         await asyncio.sleep(0.5)
         return self
@@ -154,6 +156,12 @@ async def push(w, *args):
     print("In esecuzione:", await w.eval("global.__FILE__||'(nessuna)'"))
 
 
+async def trust(w, *_):
+    n = await w.eval("(()=>{let S=require('Storage'),f='modwatch.trust.json',t=S.readJSON(f,1)||{},a=NRF.getSecurityStatus().connected_addr;"
+                     "t.dev=(t.dev||[]).filter(x=>x!=a).concat(a);S.writeJSON(f,t);return t.dev.length})()")
+    print(f"Questo PC è autorizzato ({n} in tutto)")
+
+
 async def evaluate(w, expr, *_):
     print(json.dumps(await w.eval(expr), ensure_ascii=False, indent=1))
 
@@ -191,7 +199,7 @@ async def log(w, secs="30", *_):
         await asyncio.sleep(0.1)
 
 
-CMDS = {"info": info, "backup": backup, "push": push, "eval": evaluate, "shot": shot, "log": log}
+CMDS = {"info": info, "backup": backup, "push": push, "trust": trust, "eval": evaluate, "shot": shot, "log": log}
 
 
 async def main():
