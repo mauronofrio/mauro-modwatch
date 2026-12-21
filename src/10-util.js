@@ -9,6 +9,13 @@ function clk(d) {
   var h = d.getHours(), m = ":" + pad(d.getMinutes());
   return cfg.h12 ? (h % 12 || 12) + m + (h < 12 ? "am" : "pm") : pad(h) + m;
 }
+// Accorcia un testo con ".." perché stia in w pixel, col font già impostato
+function fit(t, w) {
+  t = String(t);
+  if (g.stringWidth(t) <= w) return t;
+  while (t.length > 1 && g.stringWidth(t + "..") > w) t = t.substr(0, t.length - 1);
+  return t.trim() + "..";
+}
 function readLog() { return require("Storage").readJSON(LOGFILE, 1) || []; }
 
 function fmtNum(n) {

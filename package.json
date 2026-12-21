@@ -4,7 +4,13 @@
   "private": true,
   "description": "Orologio modulare per Bangle.js 2, in stile Amazfit Bip",
   "type": "module",
-  "scripts": { "build": "node tools/build.mjs", "test": "node --test",
-    "editor": "python -m http.server 8080 -d web" },
-  "devDependencies": { "terser": "^5.51.4" }
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test",
+    "editor": "python -m http.server 8080 -d web"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.41.0",
+    "terser": "^5.51.4"
+  }
 }

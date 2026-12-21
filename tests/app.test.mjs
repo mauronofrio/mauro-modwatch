@@ -19,7 +19,7 @@ function boot() {
     isLocked: () => w.locked, setLocked: v => { if (w.locked != v) { w.locked = v; (on.lock || []).forEach(f => f(v)); } }, setLCDPower: v => w.light = !!v,
     isCharging: () => false, getHealthStatus: () => ({ steps: 1234 }), setHRMPower() {}, setGPSPower() {}
   };
-  const ctx = vm.createContext({ g, Bangle, require: () => Storage, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
+  const ctx = vm.createContext({ g, Bangle, require: () => Storage, atob, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
     E: { on() {}, showMenu() {}, getBattery: () => 80 }, NRF: { on() {}, getSecurityStatus: () => ({ connected: true }) },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} });
   const code = readdirSync(src).filter(f => /^\d/.test(f)).sort().map(f => readFileSync(new URL(f, src), "utf8")).join("\n");
@@ -77,4 +77,24 @@ test("l'accensione si può disattivare", () => {
 test("le app note hanno la loro icona, anche col difetto di indexOf del firmware", () => {
   const { run } = boot();
   assert.deepEqual([run("has('gmail','mail')"), run("has('instagram','messenger')")], [true, false]);
+});
+test("ogni app in elenco ha un'immagine valida", () => {
+  const { run } = boot();
+  for (const a of run("APPS")) if (!a[2]) {
+    const b = Buffer.from(run(`APPIMG[${JSON.stringify(a[1])}]`) || "", "base64");
+    assert.deepEqual([b[0], b[1], b[2], b.length], [28, 28, 0x83, 4 + 28 * 28 * 3 / 8], a[1]);
+  }
+  assert.deepEqual([...run("findApp('Instagram')")], ["instagram", "instagram"]);
+  assert.equal(run("findApp('Banca')")[2], "B");
+});
+test("i nomi troppo lunghi vengono tagliati, quelli corti no", () => {
+  const { run } = boot();
+  assert.equal(run("fit('Mario',130)"), "Mario");
+  const t = run("fit('Alessandro Bartolomeo De Santis',130)");
+  assert.ok(t.startsWith("Alessandro") && t.endsWith("..") && t.length * 9 <= 130, t);
+});
+test("la lista delle notifiche si apre, anche con mittenti uguali", () => {
+  const { run } = boot();
+  run("cfg.dnd=true"); run(N); run(N.replace("id:1", "id:2")); run("showNotifs()");
+  assert.equal(run("L.keys.length"), 3);
 });

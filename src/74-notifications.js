@@ -38,12 +38,11 @@ function showMsg(x, then, auto) {
   function draw() {
     FG = g.theme.fg; BG = g.theme.bg;
     g.reset().clear();
-    appIcon(x.src, 8, 9);
+    appIcon(x.src, 7, 5);
     g.setColor(accent()).setFont("6x8", 1).setFontAlign(-1, 0)
-     .drawString(((x.src || T("Notifica")) + "  " + clk(d)).substr(0, 22), 36, 8);
-    var fs = 18, t = String(x.title || "").substr(0, 24);
-    while (fs > 12 && g.setFont("Vector", fs).stringWidth(t) > 134) fs--;
-    g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(t, 36, 25);
+     .drawString(((x.src || T("Notifica")) + "  " + clk(d)).substr(0, 21), 42, 10);
+    g.setColor(FG).setFont("Vector", 18);
+    g.drawString(fit(x.title || "", 130), 42, 26);
     g.setColor(accent()).drawLine(8, TOP - 6, 167, TOP - 6);
     g.setClipRect(0, TOP - 4, 175, 175);
     g.setColor(FG).setFont("Vector", 16).setFontAlign(-1, -1);
@@ -119,9 +118,10 @@ function showNotifs() {
   for (var i = msgs.length - 1; i >= 0; i--) {
     (function (x, i) {
       var d = new Date(x.d);
-      var label = clk(d) + " " + String(x.title || x.src).substr(0, 14);
-      if (m[label]) label += " #" + i;
-      m[label] = { raw: 1, app: x.src, dot: x.u, sub: function () { showMsg(x, showNotifs); } };
+      m["n" + i] = {
+        txt: String(x.title || x.src || T("Notifica")).substr(0, 24), note: clk(d) + "  " + String(x.src || "").substr(0, 13),
+        app: x.src, dot: x.u, sub: function () { showMsg(x, showNotifs); }
+      };
     })(msgs[i], i);
   }
   if (msgs.length) m["Cancella tutte"] = function () { require("Storage").erase(MSGFILE); haptic("stop"); showNotifs(); };

@@ -55,15 +55,20 @@ function drawList() {
     var y = LY0 + i * LRH - L.off;
     if (y + LRH < LY0 || y > 176) return;
     var it = L.m[k], v = "";
-    if (!it.raw) k = T(k);
+    if (it.txt) k = it.txt; else if (!it.raw) k = T(k);
     if (it.choices) v = T(it.choices[it.value]);
     else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
-    var fs = 18, x0 = it.app === undefined ? 8 : 34;
+    var fs = 18, x0 = it.app === undefined ? 8 : 42, yt = y + LRH / 2;
     g.setFont("Vector", fs);
     var vw = v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0;
+    if (it.app !== undefined) k = fit(k, 166 - x0 - vw);
     while (fs > 11 && g.setFont("Vector", fs).stringWidth(k) + vw > 166 - x0) fs--;
-    if (it.app !== undefined) appIcon(it.app, 8, y + 14);
-    g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(k, x0, y + LRH / 2);
+    if (it.app !== undefined) {                          // notifica: icona, testo grande, riga piccola
+      yt = y + 17;
+      appIcon(it.app, 7, y + 10);
+      g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, x0, y + 37);
+    }
+    g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(k, x0, yt);
     if (v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(v, 167, y + LRH / 2);
     if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
     else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
