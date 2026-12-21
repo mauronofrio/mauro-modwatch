@@ -21,15 +21,21 @@ CHUNK = 768
 
 class Watch:
     async def __aenter__(self):
-        dev = await BleakScanner.find_device_by_filter(
-            lambda d, a: (a.local_name or d.name or "").startswith("Bangle.js"), timeout=20)
-        if not dev:
-            sys.exit("Orologio non trovato: è vicino? È già collegato all'IDE o al telefono?")
         self.buf = bytearray()
         self.go = asyncio.Event()
         self.go.set()
-        self.client = BleakClient(dev)
-        await self.client.connect()
+        for attempt in range(3):           # il collegamento può cadere, per esempio se ci prova anche il telefono
+            dev = await BleakScanner.find_device_by_filter(
+                lambda d, a: (a.local_name or d.name or "").startswith("Bangle.js"), timeout=8)
+            if not dev: continue
+            self.client = BleakClient(dev, timeout=8)
+            try:
+                await self.client.connect()
+                break
+            except Exception:
+                if attempt == 2: raise
+        else:
+            sys.exit("Orologio non trovato: è vicino? È già collegato all'IDE o al telefono?")
         await self.client.start_notify(TX, self._rx)
         await asyncio.sleep(0.5)
         return self
