@@ -9,6 +9,25 @@ function clk(d) {
   var h = d.getHours(), m = ":" + pad(d.getMinutes());
   return cfg.h12 ? (h % 12 || 12) + m + (h < 12 ? "am" : "pm") : pad(h) + m;
 }
+// Scorrimento veloce: sposta i pixel già disegnati di dy e ridisegna solo la striscia scoperta.
+// Vale per la zona sotto "top"; la colonna 171-175 è della barra. paint(y0, y1) disegna quella striscia.
+function scrollArea(top, dy, paint) {
+  var y0 = top, y1 = 175;
+  if (!dy) return;
+  if (Math.abs(dy) < 176 - top) {
+    g.reset().setClipRect(0, top, 170, 175).scroll(0, dy);
+    if (dy < 0) y0 = 176 + dy; else y1 = top + dy - 1;
+  }
+  g.reset().setClipRect(0, y0, 170, y1).clearRect(0, y0, 170, y1);
+  paint(y0, y1);
+  g.setClipRect(0, 0, 175, 175);
+}
+// Barra di scorrimento a destra
+function scrollBar(top, off, maxOff) {
+  if (maxOff <= 0) return;
+  var view = 176 - top, bh = Math.max(12, Math.round(view * view / (view + maxOff))), by = top + Math.round((view - bh) * off / maxOff);
+  g.setColor(g.theme.bg).fillRect(171, top, 175, 175).setColor(accent()).fillRect(172, by, 174, by + bh - 1);
+}
 // Accorcia un testo con ".." perché stia in w pixel, col font già impostato
 function fit(t, w) {
   t = String(t);

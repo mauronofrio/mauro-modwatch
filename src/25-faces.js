@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------
 //  QUADRANTI PREDEFINITI (scritti nello Storage al primo avvio)
 // ---------------------------------------------------------------
-var DEFAULT_FACES = {
+// Una funzione, non una variabile: così non occupano RAM dopo il primo avvio
+function defaultFaces() { return {
   classico: { name: "Classico", items: [
     { t: "date", fmt: "ddd dd mmm", x: 4, y: 12, a: -1, s: 16, c: "acc" },
     { t: "battery", x: 150, y: 6, p: 1 },
@@ -52,4 +53,4 @@ var DEFAULT_FACES = {
     { t: "bt", x: 38, y: 148 },
     { t: "date", fmt: "DDD dd/mo", x: 172, y: 160, a: 1, s: 18 }
   ]}
-};
+}; }

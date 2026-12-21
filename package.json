@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test",
+    "test": "node tools/build.mjs && node --test",
     "editor": "python -m http.server 8080 -d web"
   },
   "devDependencies": {

@@ -40,7 +40,7 @@ function showMsg(x, then, auto) {
   msgAuto = auto ? 1 : 0;
   function seen() { if (msgAuto) { msgAuto = 0; markRead(x); } }
   if (!auto) markRead(x);
-  var off = 0, LH = 19, TOP = 44;
+  var off = 0, drawn = 0, q, LH = 19, TOP = 44;
   g.setFont("Vector", 16);
   var lines = g.wrapString(x.body || "", 158);
   var maxOff = Math.max(0, lines.length * LH - (176 - TOP - 4));
@@ -55,24 +55,34 @@ function showMsg(x, then, auto) {
     g.setColor(FG).setFont("Vector", 18);
     g.drawString(fit(x.title || "", 130), 42, 26);
     g.setColor(accent()).drawLine(8, TOP - 6, 167, TOP - 6);
-    g.setClipRect(0, TOP - 4, 175, 175);
-    g.setColor(FG).setFont("Vector", 16).setFontAlign(-1, -1);
-    lines.forEach(function (l, i) {
-      var y = TOP + i * LH - off;
-      if (y > TOP - LH && y < 176) g.drawString(l, 9, y);
-    });
+    drawn = off;
+    g.setClipRect(0, TOP - 4, 170, 175);
+    body(TOP - 4, 175);
     g.setClipRect(0, 0, 175, 175);
-    if (maxOff > 0) {                                   // barra di scorrimento
-      var view = 176 - TOP, total = view + maxOff, bh = Math.max(12, view * view / total);
-      g.setColor(accent()).fillRect(172, TOP + (view - bh) * off / maxOff, 174, TOP + (view - bh) * off / maxOff + bh);
+    scrollBar(TOP, off, maxOff);
+  }
+  function body(y0, y1) {                               // righe di testo nella striscia y0-y1
+    g.setColor(FG).setFont("Vector", 16).setFontAlign(-1, -1);
+    for (var i = Math.max(0, Math.floor((y0 - TOP + off) / LH)); i < lines.length; i++) {
+      var y = TOP + i * LH - off;
+      if (y > y1) return;
+      g.drawString(lines[i], 9, y);
     }
+  }
+  function scroll() {
+    q = undefined;
+    if (mode != "msg" || drawn == off) return;
+    var dy = drawn - off;
+    drawn = off;
+    scrollArea(TOP - 4, dy, body);
+    scrollBar(TOP, off, maxOff);
   }
 
   Bangle.setUI({
     mode: "custom",
     btn: function () { seen(); goHome(); },
     touch: seen,
-    drag: function (e) { seen(); if (e.dy && maxOff) { off = Math.max(0, Math.min(maxOff, off - e.dy)); draw(); } },
+    drag: function (e) { seen(); if (e.dy && maxOff) { off = Math.max(0, Math.min(maxOff, off - e.dy)); if (!q) q = setTimeout(scroll, 0); } },
     swipe: function (lr) { seen(); if (lr > 0) then(); }
   });
   draw();

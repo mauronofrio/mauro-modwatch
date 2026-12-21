@@ -5,10 +5,14 @@ function fmtSw(ms) {
       m = Math.floor(t / 600) % 60, h = Math.floor(t / 36000);
   return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s) + "." + d;
 }
-function drawSwApp() {
-  appHead("stopwatch", "Cronometro");
+function drawSwApp(tick) {
+  if (tick) {
+    if (!sw.run) return;
+    g.reset().clearRect(0, 40, 175, 84);
+  } else appHead("stopwatch", "Cronometro");
   var t = swTime(), txt = fmtSw(t);
   g.setColor(FG).setFont("Vector", txt.length > 7 ? 28 : 36).setFontAlign(0, 0).drawString(txt, 88, 62);
+  if (tick) return;
   g.setFont("6x8", 1);
   for (var i = sw.laps.length - 1, row = 0; i >= 0 && row < 3; i--, row++) {
     var lap = sw.laps[i] - (i ? sw.laps[i - 1] : 0);

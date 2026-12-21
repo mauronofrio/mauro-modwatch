@@ -16,7 +16,7 @@ function openApp(draw, touch, ms) {
     swipe: function (lr) { if (lr > 0) goApps(); },
     touch: function (n, e) { if (e) { touch(e.x, e.y); if (appDraw) appDraw(); } }
   });
-  if (ms) appTimer = setInterval(function () { if (mode == "app" && appDraw) appDraw(); }, ms);
+  if (ms) appTimer = setInterval(function () { if (mode == "app" && appDraw) appDraw(1); }, ms);
   draw();
 }
 function closeApp() {
@@ -50,14 +50,19 @@ function btns(a, b) {
 }
 
 // --- Timer -----------------------------------------------------
-function drawTimerApp() {
-  appHead("timer", "Timer");
+// tick: 1 = scatto dell'orologio, si aggiornano solo anello e cifre
+function drawTimerApp(tick) {
   var idle = !timerEnd && !timerPaused;
+  if (tick) {
+    if (!timerEnd) return;
+    g.reset().clearRect(36, 34, 140, 138);
+  } else appHead("timer", "Timer");
   var left = timerEnd ? timerEnd - Date.now() : (timerPaused || cfg.timerMin * 60000);
   var sec = Math.max(0, Math.ceil(left / 1000));
   arc(88, 86, 50, 5, idle ? 1 : left / (timerDur || 1), accent());
   g.setColor(FG).setFont("Vector", 30).setFontAlign(0, 0)
    .drawString(pad(Math.floor(sec / 60)) + ":" + pad(sec % 60), 88, 86);
+  if (tick) return;
   if (idle) {
     g.setColor(accent()).setFont("Vector", 32).drawString("-", 16, 86).drawString("+", 160, 86);
     btns("AVVIA");

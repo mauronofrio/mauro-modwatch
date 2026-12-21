@@ -1,8 +1,9 @@
 function installDefaults() {
   // Solo quelli mancanti: le modifiche fatte dal telefono non vanno mai sovrascritte
-  for (var k in DEFAULT_FACES)
+  var d = defaultFaces();
+  for (var k in d)
     if (require("Storage").read("mwface." + k + ".json") === undefined)
-      require("Storage").writeJSON("mwface." + k + ".json", DEFAULT_FACES[k]);
+      require("Storage").writeJSON("mwface." + k + ".json", d[k]);
 }
 function faceFiles() { return require("Storage").list(/^mwface\..*\.json$/); }
 function faceName(f) { var o = require("Storage").readJSON(f, 1); return (o && o.name) || f; }

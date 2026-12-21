@@ -158,18 +158,17 @@ var ITEMS = {
       g.setColor(tc).setFont("Vector", 14).setFontAlign(0, 0).drawString(val(it.k), it.x, it.y + (it.l ? 7 : 0));
     }
   },
+  // Percentuale dentro la batteria (p: 0 per toglierla), con sotto una barretta del livello
   battery: function (it, c, d) {
-    var b = E.getBattery(), w = it.w || 18, h = 10, chg = Bangle.isCharging();
-    g.setColor(c).drawRect(it.x, it.y, it.x + w, it.y + h).fillRect(it.x + w + 1, it.y + 3, it.x + w + 2, it.y + h - 3);
-    g.setColor(chg ? "#0f0" : b < 20 ? "#f00" : c)
-     .fillRect(it.x + 2, it.y + 2, it.x + 2 + Math.round((w - 4) * b / 100), it.y + h - 2);
-    if (chg) {                                        // in carica: fulmine dentro la batteria
-      var cx = it.x + w / 2, cy = it.y + h / 2;
-      g.setColor(BG).fillRect(cx - 4, it.y + 1, cx + 4, it.y + h - 1);
-      g.setColor("#ff0").fillPoly([cx + 2, cy - 5, cx - 3, cy + 1, cx, cy + 1, cx - 2, cy + 5, cx + 3, cy - 1, cx, cy - 1]);
-    }
-    if (it.p) g.setColor(c).setFont("6x8", 1).setFontAlign(1, 0)
-               .drawString((Bangle.isCharging() ? "+" : "") + b + "%", it.x - 3, it.y + h / 2 + 1);
+    var b = E.getBattery(), num = it.p !== 0, w = Math.max(it.w || 26, num ? 24 : 10), h = num ? 14 : 10, chg = Bangle.isCharging(),
+        x = Math.min(it.x, 173 - w), y = it.y, m = x + w / 2, top = num ? y + 10 : y + 2;
+    g.setColor(c).drawRect(x, y, x + w, y + h).fillRect(x + w + 1, y + 4, x + w + 2, y + h - 4);
+    g.setColor(chg ? "#0f0" : b < 20 ? "#f00" : c).fillRect(x + 2, top, x + 2 + Math.round((w - 4) * b / 100), y + h - 2);
+    if (num) g.setColor(b < 20 && !chg ? "#f00" : FG).setFont("6x8", 1).setFontAlign(0, -1).drawString(b, m + (chg && b < 100 ? 4 : 1), y + 2);
+    if (!chg || num && b > 99) return;                  // in carica: fulmine
+    var cx = num ? x + 5 : m, cy = y + 5;
+    if (!num) g.setColor(BG).fillRect(cx - 4, y + 1, cx + 4, y + h - 1);
+    g.setColor("#ff0").fillPoly([cx + 2, cy - 4, cx - 3, cy + 1, cx, cy + 1, cx - 2, cy + 5, cx + 3, cy - 1, cx, cy - 1]);
   },
   bt: function (it, c, d) {
     // collegato: icona piena nel colore dell'elemento
@@ -220,7 +219,8 @@ function drawFace(f, d) {
 // ---------------------------------------------------------------
 //  QUADRANTI PREDEFINITI (scritti nello Storage al primo avvio)
 // ---------------------------------------------------------------
-var DEFAULT_FACES = {
+// Una funzione, non una variabile: così non occupano RAM dopo il primo avvio
+function defaultFaces() { return {
   classico: { name: "Classico", items: [
     { t: "date", fmt: "ddd dd mmm", x: 4, y: 12, a: -1, s: 16, c: "acc" },
     { t: "battery", x: 150, y: 6, p: 1 },
@@ -271,4 +271,4 @@ var DEFAULT_FACES = {
     { t: "bt", x: 38, y: 148 },
     { t: "date", fmt: "DDD dd/mo", x: 172, y: 160, a: 1, s: 18 }
   ]}
-};
+}; }

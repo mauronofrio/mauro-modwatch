@@ -2,6 +2,7 @@
 //  MODULO CARDIO
 // ---------------------------------------------------------------
 function sampleHR() {
+  if (Bangle.isCharging()) return;             // in carica = non al polso: misura inutile
   Bangle.setHRMPower(1, APP);
   if (hrmStop) clearTimeout(hrmStop);
   hrmStop = setTimeout(stopHR, 30000);

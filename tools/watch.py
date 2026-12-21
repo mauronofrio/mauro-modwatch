@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
 TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
 APP_FILE = "modwatch.app.js"
-FILES = [APP_FILE, "modwatch.5.boot.js", "modwatch.info"]
+FILES = [APP_FILE, "modwatch.5.boot.js", "modwatch.icons", "modwatch.info"]
 CHUNK = 768
 
 

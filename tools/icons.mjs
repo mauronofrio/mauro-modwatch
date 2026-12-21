@@ -1,4 +1,4 @@
-// Genera src/73-app-icon-data.js: icone delle app a 28x28, 3 bit per pixel più trasparenza.
+// Genera assets/app-icons.json: icone delle app a 28x28, 3 bit per pixel più trasparenza.
 // Le forme vengono da simple-icons; Chrome le rasterizza. Serve solo quando si aggiunge un'icona:
 //   node tools/icons.mjs [anteprima.png]
 import { spawn } from "node:child_process";
@@ -124,9 +124,9 @@ const lines = Object.entries(out).map(([k, px]) => {
   let bits = px.map(v => (v < 0 ? free : v).toString(2).padStart(3, "0")).join("");
   bits = bits.padEnd(Math.ceil(bits.length / 8) * 8, "0");
   const b = Buffer.from([28, 28, 3 | 0x80, free, ...bits.match(/.{8}/g).map(x => parseInt(x, 2))]);
-  return `  ${k}: "${b.toString("base64")}"`;
+  return [k, b.toString("base64")];
 });
-writeFileSync(new URL("../src/73-app-icon-data.js", import.meta.url), "// Generato da tools/icons.mjs: non modificare\nvar APPIMG = {\n" + lines.join(",\n") + "\n};\n");
+writeFileSync(new URL("../assets/app-icons.json", import.meta.url), JSON.stringify(Object.fromEntries(lines), null, 1) + "\n");
 if (process.argv[2]) writeFileSync(process.argv[2], Buffer.from(png.split(",")[1], "base64"));
 console.log(lines.length + " icone generate");
 process.exit();

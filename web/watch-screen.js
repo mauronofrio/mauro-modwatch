@@ -6,11 +6,15 @@ class Screen {
   static bits(c) {                          // "#rgb" -> 3 bit
     return c.slice(1).split("").reduce((a, h) => a << 1 | (parseInt(h, 16) >= 8 ? 1 : 0), 0);
   }
-  reset() { this.fg = 7; this.bg = 0; this.font = "6x8"; this.size = 1; this.ax = -1; this.ay = -1; return this; }
+  reset() { this.fg = 7; this.bg = 0; this.font = "6x8"; this.size = 1; this.ax = -1; this.ay = -1; this.k = null; return this; }
   setColor(c) { this.fg = Screen.bits(c); return this; }
   setBgColor(c) { this.bg = Screen.bits(c); return this; }
   clear() { this.buf.fill(this.bg); return this; }
-  px(x, y) { if (x >= 0 && y >= 0 && x < 176 && y < 176) this.buf[y * 176 + x] = this.fg; }
+  setClipRect(x1, y1, x2, y2) { this.k = [x1, y1, x2, y2]; return this; }
+  px(x, y) {
+    const k = this.k;
+    if (x >= 0 && y >= 0 && x < 176 && y < 176 && (!k || x >= k[0] && y >= k[1] && x <= k[2] && y <= k[3])) this.buf[y * 176 + x] = this.fg;
+  }
 
   fillRect(a, b, c, d) {
     let [x1, y1, x2, y2] = [a, b, c, d].map(Math.round);

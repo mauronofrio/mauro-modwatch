@@ -7,23 +7,21 @@ var MODK = { steps: "passi", kcal: "passi", dist: "passi", goal: "passi",
 var weather = require("Storage").readJSON(WFILE, 1);
 function modOn(k) { var m = MODK[k]; return !m || cfg[m]; }
 
-function val(k) {
-  var s = stepsToday();
-  switch (k) {
-    case "steps": return fmtNum(s);
-    case "kcal":  return String(Math.round(s * KCAL_PER_STEP));
-    case "dist":  return (s * cfg.stride / 1000).toFixed(2);
-    case "goal":  return Math.round(100 * s / cfg.goal) + "%";
-    case "bpm":   return lastBpm ? String(lastBpm) : "--";
-    case "batt":  return E.getBattery() + "%";
-    case "timer": return timerEnd ? Math.max(1, Math.ceil((timerEnd - Date.now()) / 60000)) + "'" : "--";
-    case "last":  return lastKm;
-    case "temp":  return weather ? Math.round(weather.temp - 273.15) + "\xB0" : "--";
-    case "notif": return String(unreadCount());
-    case "alarm": var n = nextAlarm(); return n ? clk(new Date(n.t)) : "--";
-  }
-  return "";
-}
+// Un dato, una funzione: più veloce di uno switch, che l'orologio rilegge ogni volta
+var VALS = {
+  steps: function () { return fmtNum(stepsToday()); },
+  kcal: function () { return String(Math.round(stepsToday() * KCAL_PER_STEP)); },
+  dist: function () { return (stepsToday() * cfg.stride / 1000).toFixed(2); },
+  goal: function () { return Math.round(100 * stepsToday() / cfg.goal) + "%"; },
+  bpm: function () { return lastBpm ? String(lastBpm) : "--"; },
+  batt: function () { return E.getBattery() + "%"; },
+  timer: function () { return timerEnd ? Math.max(1, Math.ceil((timerEnd - Date.now()) / 60000)) + "'" : "--"; },
+  last: function () { return lastKm; },
+  temp: function () { return weather ? Math.round(weather.temp - 273.15) + "\xB0" : "--"; },
+  notif: function () { return String(unreadCount()); },
+  alarm: function () { var n = nextAlarm(); return n ? clk(new Date(n.t)) : "--"; }
+};
+function val(k) { return VALS[k] ? VALS[k]() : ""; }
 
 function pct(k) {
   var s = stepsToday(), p = 0;

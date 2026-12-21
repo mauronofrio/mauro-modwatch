@@ -1,9 +1,8 @@
 // Esegue tutta l'app con un orologio simulato e ne prova il comportamento
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
-const src = new URL("../src/", import.meta.url);
+import { source, iconFile, iconNames } from "../tools/build.mjs";
 
 function boot() {
   const files = {}, on = {}, w = { locked: true, light: false, buzz: 0, ui: null };
@@ -22,8 +21,7 @@ function boot() {
   const ctx = vm.createContext({ g, Bangle, require: () => Storage, atob, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
     E: { on() {}, showMenu() {}, getBattery: () => 80 }, NRF: { on() {}, getSecurityStatus: () => ({ connected: true }) },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {} });
-  const code = readdirSync(src).filter(f => /^\d/.test(f)).sort().map(f => readFileSync(new URL(f, src), "utf8")).join("\n");
-  vm.runInContext(code, ctx);
+  vm.runInContext(source, ctx);
   return { w, run: c => vm.runInContext(c, ctx) };
 }
 const N = "GB({t:'notify',id:1,src:'WhatsApp',title:'Mario',body:'Ciao'})";
@@ -80,10 +78,9 @@ test("le app note hanno la loro icona, anche col difetto di indexOf del firmware
 });
 test("ogni app in elenco ha un'immagine valida", () => {
   const { run } = boot();
-  for (const a of run("APPS")) if (!a[2]) {
-    const b = Buffer.from(run(`APPIMG[${JSON.stringify(a[1])}]`) || "", "base64");
-    assert.deepEqual([b[0], b[1], b[2], b.length], [28, 28, 0x83, 4 + 28 * 28 * 3 / 8], a[1]);
-  }
+  assert.equal(iconFile.length, iconNames.length * 298);
+  for (let i = 0; i < iconFile.length; i += 298) assert.deepEqual([...iconFile.subarray(i, i + 3)], [28, 28, 0x83]);
+  for (const [, nome, , lettera] of source.matchAll(/\["[a-z]+", "([^"#]+)"(, "(.)")?\]/g)) if (!lettera && !["Una volta", "Ogni giorno", "Lun-Ven", "Weekend"].includes(nome)) assert.ok(iconNames.includes(nome), nome);
   assert.deepEqual([...run("findApp('Instagram')")], ["instagram", "instagram"]);
   assert.equal(run("findApp('Banca')")[2], "B");
 });

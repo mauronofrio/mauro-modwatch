@@ -8,8 +8,8 @@ for (const f of ["font", "watch-screen", "engine", "ble"])
 const run = c => vm.runInContext(c, ctx);
 
 test("ogni quadrante predefinito si disegna senza errori", () => {
-  for (const k of run("Object.keys(DEFAULT_FACES)")) {
-    run(`drawFace(DEFAULT_FACES.${k}, new Date(2026,11,21,10,9))`);
+  for (const k of run("Object.keys(defaultFaces())")) {
+    run(`drawFace(defaultFaces().${k}, new Date(2026,11,21,10,9))`);
     assert.ok(run("g.buf.filter(v=>v).length") > 500, k);
   }
 });

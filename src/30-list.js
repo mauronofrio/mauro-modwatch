@@ -36,55 +36,70 @@ function showList(m) {
   drawList();
 }
 
-// Durante il trascinamento gli eventi arrivano più in fretta del disegno: si ridisegna una volta sola
+// Durante il trascinamento gli eventi arrivano più in fretta del disegno: si disegna una volta sola
 var listQ;
 function listDirty() {
-  if (!listQ) listQ = setTimeout(function () { listQ = undefined; drawList(); }, 5);
+  if (!listQ) listQ = setTimeout(function () {
+    listQ = undefined;
+    if (!L) return;
+    L.off = Math.max(0, Math.min(L.maxOff, L.off));
+    var dy = L.drawn - L.off;
+    if (!dy) return;
+    L.drawn = L.off;
+    scrollArea(LY0, dy, drawRows);
+    scrollBar(LY0, L.off, L.maxOff);
+  }, 0);
 }
 function listBack() { var b = L.back; delete LO[L.title]; b(); }
 
 function drawList() {
   if (!L) return;
   FG = g.theme.fg; BG = g.theme.bg;
-  var total = L.keys.length * LRH, view = 176 - LY0;
-  L.maxOff = Math.max(0, total - view);
+  L.maxOff = Math.max(0, L.keys.length * LRH - (176 - LY0));
   L.off = Math.max(0, Math.min(L.maxOff, L.off));
+  L.drawn = L.off;
+  L.c = [];                                             // testi e misure delle righe, calcolati una volta
   g.reset().clear();
-  g.setClipRect(0, LY0, 175, 175);
-  L.keys.forEach(function (k, i) {
-    var y = LY0 + i * LRH - L.off;
-    if (y + LRH < LY0 || y > 176) return;
-    var it = L.m[k], v = "";
-    if (it.txt) k = it.txt; else if (!it.raw) k = T(k);
-    if (it.choices) v = T(it.choices[it.value]);
-    else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
-    var fs = 18, x0 = it.app === undefined ? 8 : 42, yt = y + LRH / 2;
-    g.setFont("Vector", fs);
-    var vw = v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0;
-    if (it.app !== undefined) k = it.cut || (it.cut = fit(k, 166 - x0 - vw));
-    while (fs > 11 && it.app === undefined && g.setFont("Vector", fs).stringWidth(k) + vw > 166 - x0) fs--;
-    if (it.app !== undefined) {                          // notifica: icona, testo grande, riga piccola
-      yt = y + 17;
-      appIcon(it.app, 7, y + 10, it);
-      g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, x0, y + 37);
+  g.setClipRect(0, LY0, 170, 175);
+  drawRows(LY0, 175);
+  g.setClipRect(0, 0, 175, 175);
+  scrollBar(LY0, L.off, L.maxOff);
+  pageTitle(L.icon, FG, L.title);
+  g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
+}
+
+// Prepara una riga: testo tradotto e accorciato, valore, grandezza del carattere
+function rowInfo(i) {
+  var k = L.keys[i], it = L.m[k], v = "", fs = 18, app = it.app !== undefined, x = app ? 42 : 8;
+  if (it.txt) k = it.txt; else if (!it.raw) k = T(k);
+  if (it.choices) v = T(it.choices[it.value]);
+  else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
+  g.setFont("Vector", fs);
+  var w = 166 - x - (v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0);
+  if (app) k = fit(k, w);
+  else while (fs > 11 && g.stringWidth(k) > w) g.setFont("Vector", --fs);
+  return { k: k, v: v, fs: fs, x: x, app: app, it: it };
+}
+
+// Disegna le righe che toccano la striscia y0-y1
+function drawRows(y0, y1) {
+  var i = Math.max(0, Math.floor((y0 - LY0 + L.off) / LRH)), end = Math.min(L.keys.length - 1, Math.floor((y1 - LY0 + L.off) / LRH));
+  for (; i <= end; i++) {
+    var y = LY0 + i * LRH - L.off, r = L.c[i] || (L.c[i] = rowInfo(i)), it = r.it;
+    if (r.app) {                                        // notifica: icona, testo grande, riga piccola
+      appIcon(it.app, 7, y + 10, r);
+      g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, r.x, y + 37);
     }
-    g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(k, x0, yt);
-    if (v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(v, 167, y + LRH / 2);
-    if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
+    g.setColor(FG).setFont("Vector", r.fs).setFontAlign(-1, 0).drawString(r.k, r.x, r.app ? y + 17 : y + 24)
+     .drawLine(8, y + 47, 167, y + 47);
+    if (r.v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
+    else if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
     else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
-    if (it.act) {
+    else if (it.act) {
       g.setColor(it.radio ? accent() : FG).drawCircle(160, y + 24, 7);
       if (it.radio) g.fillCircle(160, y + 24, 4);
     }
-    g.setColor(FG).drawLine(8, y + LRH - 1, 167, y + LRH - 1);
-  });
-  g.setClipRect(0, 0, 175, 175);
-  if (total > view) {                                   // barra di scorrimento
-    var bh = Math.max(12, view * view / total), by = LY0 + (view - bh) * L.off / (total - view);
-    g.setColor(accent()).fillRect(172, by, 174, by + bh);
   }
-  pageTitle(L.icon, FG, L.title);
-  g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
 }
 
 function tapList(y) {

@@ -21,7 +21,7 @@ const KINDS = {
   rings: { name: "Anelli", make: { r: 34, w: 8, k: ["steps", "kcal", "dist"], c: ["#0ff", "#f0f", "#0f0"] }, fields: [["r", "Raggio", "range", 24, 86], ["w", "Spessore", "range", 3, 16],
     ...[0, 1, 2].flatMap(n => [["k." + n, "Anello " + (n + 1), "select", RING_DATA], ["c." + n, "Colore anello " + (n + 1), "color"]])] },
   text: { name: "Testo", make: { v: "Ciao", s: 18 }, fields: [["v", "Testo", "text", 24], SIZE(10, 60), ALIGN, COL] },
-  battery: { name: "Batteria", make: {}, corner: 1, fields: [COL, ["w", "Larghezza", "range", 12, 40, 18], ["p", "Mostra la percentuale", "check"]] },
+  battery: { name: "Batteria", make: {}, corner: 1, fields: [COL, ["w", "Larghezza", "range", 24, 44, 26], ["p", "Percentuale all'interno", "check", 1]] },
   bt: { name: "Bluetooth", make: {}, corner: 1, fields: [COL] },
   dial: { name: "Tacche analogiche", make: { r: 85, c: "acc" }, fields: [["r", "Raggio", "range", 30, 87], COL] },
   hands: { name: "Lancette", make: { r: 70, c: "acc" }, fields: [["r", "Lunghezza", "range", 24, 87], COL] },
@@ -36,7 +36,8 @@ let store;                                   // { id: { face, sent } }  sent: id
 try { store = JSON.parse(localStorage.getItem("modwatch.faces")); } catch (e) { /* salvataggio illeggibile: si riparte dai predefiniti */ }
 if (!store || !Object.keys(store).length) {
   store = {};
-  for (const k in DEFAULT_FACES) store[k] = { face: clone(DEFAULT_FACES[k]) };
+  const d = defaultFaces();
+  for (const k in d) store[k] = { face: d[k] };
 }
 let cur = store.blu ? "blu" : Object.keys(store)[0], sel = -1;
 const face = () => store[cur].face, item = () => face().items[sel];
@@ -225,8 +226,8 @@ function showFields() {
       c = document.createElement("input"); c.type = "text"; c.maxLength = a; c.value = get() || "";
       c.oninput = () => set(c.value);
     } else if (type == "check") {
-      c = document.createElement("select"); c.append(new Option("Sì", "1"), new Option("No", "")); c.value = get() ? "1" : "";
-      c.onchange = () => set(c.value ? 1 : undefined);
+      c = document.createElement("select"); c.append(new Option("Sì", "1"), new Option("No", "")); c.value = (get() === undefined ? a : get()) ? "1" : "";
+      c.onchange = () => set(c.value ? 1 : a ? 0 : undefined);   // a: 1 se di serie è acceso
     } else {
       c = document.createElement("div"); c.className = "chips";
       const now = get() === undefined || get() == "fg" ? (k == "tc" && it.t == "circle" ? "#fff" : face().fg || "#fff") : get();

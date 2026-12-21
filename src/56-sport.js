@@ -32,7 +32,7 @@ function startSport(type) {
 function runSport() {
   Bangle.setGPSPower(1, APP);
   Bangle.setHRMPower(1, APP);
-  sportTimer = setInterval(drawSport, 1000);
+  sportTimer = setInterval(function () { drawSport(); }, 1000);
   backToSport();
 }
 // Allenamento interrotto da un riavvio: riparte in pausa, senza perdere i dati
@@ -44,22 +44,30 @@ function backToSport() {
   L = null;
   E.showMenu();
   Bangle.setUI({ mode: "custom", btn: showSportMenu });
-  drawSport();
+  drawSport(1);
 }
 
-function drawSport() {
+// Ogni secondo si ridisegnano solo le righe cambiate. all: tutto da capo
+var spRows = [];
+function drawSport(all) {
   if (mode != "sport") return;
-  var ms = elapsed(), W = 176;
-  g.reset().clear();
-  g.setColor(accent()).setFont("Vector", 18).setFontAlign(0, 0).drawString(T(ACT[sport.type]).toUpperCase(), W / 2, 12);
-  g.setColor(g.theme.fg).setFont("Vector", 40).drawString(fmtDur(Math.floor(ms / 1000)), W / 2, 44);
-  g.setFont("Vector", 24).drawString(fmtKm(sport.dist), W / 2, 82);
-  g.setFont("Vector", 20).drawString(paceStr(sport.type, ms, sport.dist), W / 2, 108);
-  g.setColor("#f00").drawString((lastBpm || "--") + " bpm", W / 2, 132);
-  g.setFont("6x8", 1);
-  if (sport.paused) g.setColor(accent()).drawString(T("IN PAUSA"), W / 2, 156);
-  else g.setColor(g.theme.fg).drawString(sport.fix ? "GPS ok" : T("Cerco GPS..."), W / 2, 156);
-  g.setColor(g.theme.fg).drawString(T("Tasto: menu"), W / 2, 168);
+  var ms = elapsed(), F = g.theme.fg;
+  if (all) { spRows = []; g.reset().clear(); }
+  [ [12, 18, accent(), T(ACT[sport.type]).toUpperCase()],
+    [44, 40, F, fmtDur(Math.floor(ms / 1000))],
+    [82, 24, F, fmtKm(sport.dist)],
+    [108, 20, F, paceStr(sport.type, ms, sport.dist)],
+    [132, 20, "#f00", (lastBpm || "--") + " bpm"],
+    [156, 8, sport.paused ? accent() : F, sport.paused ? T("IN PAUSA") : sport.fix ? "GPS ok" : T("Cerco GPS...")],
+    [168, 8, F, T("Tasto: menu")]
+  ].forEach(function (r, i) {
+    if (spRows[i] == r[3]) return;
+    spRows[i] = r[3];
+    var h = r[1] / 2;
+    g.reset().clearRect(0, r[0] - h, 175, r[0] + h - 1).setColor(r[2]);
+    if (r[1] == 8) g.setFont("6x8", 1); else g.setFont("Vector", r[1]);
+    g.setFontAlign(0, 0).drawString(r[3], 88, r[0]);
+  });
 }
 
 function showSportMenu() {

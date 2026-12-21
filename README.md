@@ -6,6 +6,7 @@ Orologio modulare per Bangle.js 2, in stile Amazfit Bip: quadranti, notifiche, t
 | --- | --- |
 | `src/` | L'app dell'orologio, un file per modulo, uniti in ordine numerico |
 | `web/` | Editor di quadranti e lingue: si collega all'orologio via Bluetooth |
+| `assets/` | Icone delle app, generate da `tools/icons.mjs` |
 | `tools/` | Compilazione e invio all'orologio |
 | `tests/` | Controlli automatici su traduzioni, quadranti e invio |
 
