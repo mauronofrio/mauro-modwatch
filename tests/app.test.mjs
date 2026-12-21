@@ -16,7 +16,7 @@ function boot() {
     { get: (t, k, self) => k in t ? t[k] : () => self });
   const Bangle = {
     on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); },
-    setLocked: v => { if (w.locked != v) { w.locked = v; (on.lock || []).forEach(f => f(v)); } }, setLCDPower: v => w.light = !!v,
+    isLocked: () => w.locked, setLocked: v => { if (w.locked != v) { w.locked = v; (on.lock || []).forEach(f => f(v)); } }, setLCDPower: v => w.light = !!v,
     isCharging: () => false, getHealthStatus: () => ({ steps: 1234 }), setHRMPower() {}, setGPSPower() {}
   };
   const ctx = vm.createContext({ g, Bangle, require: () => Storage, print: m => { throw new Error(m); }, BTN: 0, setWatch() {},
@@ -32,6 +32,25 @@ test("una notifica accende e sblocca lo schermo", () => {
   const { w, run } = boot();
   run(N);
   assert.deepEqual([w.light, w.locked, w.buzz, run("mode"), run("unreadCount()")], [true, false, 1, "msg", 1]);
+});
+test("se l'orologio è in uso vibra soltanto, senza cambiare schermata", () => {
+  for (const [apri, modo] of [["showMainMenu()", "menu"], ["showClock()", "clock"], ["openTimer()", "app"]]) {
+    const { w, run } = boot();
+    run("Bangle.setLocked(false)"); run(apri); run(N);
+    assert.deepEqual([run("mode"), w.buzz, run("unreadCount()")], [modo, 1, 1], apri);
+  }
+});
+test("una seconda notifica sostituisce la prima solo se non la si sta leggendo", () => {
+  const { w, run } = boot(), N2 = N.replace("id:1", "id:2");
+  run(N); const prima = w.ui; run(N2);
+  assert.notEqual(w.ui, prima); assert.equal(run("unreadCount()"), 2);
+  w.ui.touch(); const aperta = w.ui; run(N.replace("id:1", "id:3"));
+  assert.equal(w.ui, aperta); assert.equal(w.buzz, 3);
+});
+test("durante un allenamento a schermo bloccato si mostra, poi si torna all'allenamento", () => {
+  const { w, run } = boot();
+  run("cfg.actBuzz=0;startSport(0)"); run(N);
+  assert.equal(run("mode"), "msg"); w.ui.btn(); assert.equal(run("mode"), "sport");
 });
 test("se la si ignora si torna al quadrante e resta da leggere", () => {
   const { w, run } = boot();

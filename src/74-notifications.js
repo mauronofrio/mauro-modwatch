@@ -7,6 +7,7 @@
 //  GB({t:"weather", temp:290, hum:60, txt:"Nuvoloso", wind:12, loc:"Roma"})
 //  GB({t:"paypin", pin:"1234"})   <- nuovo codice pagamenti + sblocco
 // ---------------------------------------------------------------
+function goHome() { if (sport) backToSport(); else showClock(); }
 function readMsgs() { return require("Storage").readJSON(MSGFILE, 1) || []; }
 
 function unreadCount() {
@@ -22,9 +23,11 @@ function markRead(x) {
 // Schermata di una notifica: app in alto, mittente centrato, testo a capo automatico.
 // Trascina su/giù per leggere i testi lunghi, swipe a destra per chiudere, tasto: quadrante.
 // auto: appena arrivata. Resta "da leggere" finché non si tocca lo schermo o il tasto.
+var msgAuto = 0;                    // 1 = notifica aperta da sola e non ancora toccata
 function showMsg(x, then, auto) {
   closeApp(); L = null; mode = "msg"; E.showMenu();
-  function seen() { if (auto) { auto = 0; markRead(x); } }
+  msgAuto = auto ? 1 : 0;
+  function seen() { if (msgAuto) { msgAuto = 0; markRead(x); } }
   if (!auto) markRead(x);
   var off = 0, LH = 19, TOP = 44;
   g.setFont("Vector", 16);
@@ -57,7 +60,7 @@ function showMsg(x, then, auto) {
 
   Bangle.setUI({
     mode: "custom",
-    btn: function () { seen(); showClock(); },
+    btn: function () { seen(); goHome(); },
     touch: seen,
     drag: function (e) { seen(); if (e.dy && maxOff) { off = Math.max(0, Math.min(maxOff, off - e.dy)); draw(); } },
     swipe: function (lr) { seen(); if (lr > 0) then(); }
@@ -97,11 +100,15 @@ function GB(e) {
   require("Storage").writeJSON(MSGFILE, msgs);
   if (cfg.dnd) { drawClock(); return; }            // non disturbare: salva in silenzio
   if (cfg.notifBuzz) Bangle.buzz(200);
+  // Schermo sbloccato = orologio in uso: basta la vibrazione, senza interrompere.
+  // Una notifica apertasi da sola e mai toccata non conta come uso: la nuova la sostituisce.
+  var inUse = !Bangle.isLocked() && !(mode == "msg" && msgAuto);
+  if (inUse || mode == "ring") { drawClock(); return; }
   if (cfg.notifLight) {
-    Bangle.setLocked(false);        // sbloccato: si può scorrere subito, poi il blocco riporta al quadrante
+    Bangle.setLocked(false);        // si può scorrere subito, poi il blocco riporta dov'era
     Bangle.setLCDPower(1);
   }
-  if (mode == "clock") showMsg(x, showClock, 1);
+  showMsg(x, goHome, 1);
 }
 
 function showNotifs() {
