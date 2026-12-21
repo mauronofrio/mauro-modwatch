@@ -101,6 +101,13 @@ test("aprire una notifica, sull'orologio o sul telefono, la lascia in elenco com
   run("showNotifs()"); assert.equal(run("L.keys[L.keys.length-1]"), "Cancella tutte");
   run("L.m['Cancella tutte'].act()"); assert.equal(run("readMsgs().length"), 0);
 });
+test("notifica letta sul telefono: ignora, segna come letta o rimuovi", () => {
+  for (const [scelta, restano, daLeggere] of [[0, 1, 1], [1, 1, 0], [2, 0, 0]]) {
+    const { run } = boot();
+    run("cfg.dnd=true;cfg.notifSync=" + scelta); run(N); run("GB({t:'notify-',id:1})");
+    assert.deepEqual([run("readMsgs().length"), run("unreadCount()")], [restano, daLeggere], "scelta " + scelta);
+  }
+});
 test("i nomi troppo lunghi vengono tagliati, quelli corti no", () => {
   const { run } = boot();
   assert.equal(run("fit('Mario',130)"), "Mario");

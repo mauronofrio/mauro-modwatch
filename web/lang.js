@@ -68,6 +68,10 @@ In uso:|In use:|En uso:|Utilisé :|In Betrieb:
 Informazioni|About|Información|Infos|Info
 Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
 Italia|Italy|Italia|Italie|Italien
+Ignora|Ignore|Ignorar|Ignorer|Ignorieren
+Lette sul telefono|Read on phone|Leídas en el móvil|Lues au téléphone|Am Handy gelesen
+Rimuovi|Remove|Quitar|Retirer|Entfernen
+Segna come lette|Mark as read|Marcar como leídas|Marquer lues|Als gelesen markieren
 Lingua|Language|Idioma|Langue|Sprache
 Luce accesa|Light stays on|Luz encendida|Durée lumière|Licht an für
 Luminosità|Brightness|Brillo|Luminosité|Helligkeit

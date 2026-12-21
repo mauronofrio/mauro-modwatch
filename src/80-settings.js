@@ -119,6 +119,12 @@ function showNotifMenu() {
     "Non disturbare": opt("dnd"),
     "Vibra all'arrivo": opt("notifBuzz"),
     "Accendi lo schermo": opt("notifLight"),
+    "Lette sul telefono": { sub: function () {
+      showChoice("Lette sul telefono", {
+        value: cfg.notifSync, choices: ["Ignora", "Segna come lette", "Rimuovi"],
+        onchange: function (v) { cfg.notifSync = v; save(); }
+      });
+    } },
     "Da conservare": {
       value: Math.max(0, keep.indexOf(cfg.notifMax)), choices: keep.map(String),
       onchange: function (v) { cfg.notifMax = keep[v]; save(); writeMsgs(readMsgs()); }

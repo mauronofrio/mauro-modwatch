@@ -104,12 +104,15 @@ function GB(e) {
     drawPage();
     return;
   }
-  // Letta o chiusa sul telefono: qui resta in elenco, ma non è più "da leggere".
-  // Si cancella solo con "Cancella tutte" o quando si supera il limite.
+  // Letta o chiusa sul telefono: cosa fare lo decide cfg.notifSync (di serie resta in elenco)
   if (e && e.t == "notify-") {
-    var all = readMsgs(), hit = 0;
-    all.forEach(function (m) { if (m.id == e.id && m.u) { m.u = 0; hit = 1; } });
-    if (hit) { writeMsgs(all); drawClock(); }
+    var all = readMsgs(), hit = cfg.notifSync && all.filter(function (m) { return m.id == e.id && (m.u || cfg.notifSync == 2); }).length;
+    if (hit) {
+      if (cfg.notifSync == 2) all = all.filter(function (m) { return m.id != e.id; });
+      else all.forEach(function (m) { if (m.id == e.id) m.u = 0; });
+      writeMsgs(all);
+      drawClock();
+    }
     return;
   }
   if (!e || e.t != "notify") return;
