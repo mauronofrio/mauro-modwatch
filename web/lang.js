@@ -1,0 +1,157 @@
+// Lingue per l'orologio. Ogni riga: italiano|inglese|spagnolo|francese|tedesco
+const LANGS = [["it", "Italiano"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"]];
+const DAYS = { en: "Sun Mon Tue Wed Thu Fri Sat", es: "Dom Lun Mar Mié Jue Vie Sáb", fr: "Dim Lun Mar Mer Jeu Ven Sam", de: "So Mo Di Mi Do Fr Sa" };
+const MONTHS = { en: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", es: "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic",
+  fr: "Jan Fév Mar Avr Mai Jun Jul Aoû Sep Oct Nov Déc", de: "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez" };
+const TEXTS = `
++ Nuova sveglia|+ New alarm|+ Nueva alarma|+ Nouvelle alarme|+ Neuer Wecker
+12 ore|12-hour|12 horas|12 heures|12 Stunden
+24 ore|24-hour|24 horas|24 heures|24 Stunden
+AVVIA|START|INICIAR|LANCER|START
+AZZERA|RESET|BORRAR|EFFACER|RESET
+GIRO|LAP|VUELTA|TOUR|RUNDE
+IN PAUSA|PAUSED|EN PAUSA|EN PAUSE|PAUSIERT
+META|GOAL|META|BUT|ZIEL
+PAUSA|PAUSE|PAUSA|PAUSE|PAUSE
+RIPRENDI|RESUME|SEGUIR|REPRENDRE|WEITER
+STOP|STOP|PARAR|STOP|STOPP
+Accendi al polso|Raise to wake|Girar para ver|Lever pour voir|Heben zum Wecken
+Accendi lo schermo|Light up screen|Encender pantalla|Allumer l'écran|Bildschirm an
+Aggiornato|Updated|Actualizado|Mis à jour|Stand
+Allenamento|Workout|Ejercicio|Sport|Training
+Allenamento GPS|GPS workout|Ejercicio GPS|Sport GPS|GPS-Training
+Annulla|Discard|Descartar|Annuler|Verwerfen
+App|Apps|Apps|Apps|Apps
+App del Bangle|Bangle apps|Apps del Bangle|Apps du Bangle|Bangle-Apps
+Arriva dal telefono|Comes from the phone|Llega del móvil|Vient du téléphone|Kommt vom Handy
+Aspetto|Appearance|Aspecto|Apparence|Aussehen
+Attiva|Enabled|Activa|Active|Aktiv
+Attivo|Enabled|Activo|Actif|Aktiv
+Avvicina al POS|Hold near reader|Acerca al TPV|Approchez du TPE|Ans Terminal halten
+Avvio automatico|Start on boot|Inicio automático|Démarrage auto|Autostart
+Azioni|Actions|Acciones|Actions|Aktionen
+Batteria|Battery|Batería|Batterie|Akku
+Battito|Heart rate|Pulso|Pouls|Puls
+Battito medio|Average HR|Pulso medio|Pouls moyen|Mittlerer Puls
+Bici|Cycling|Bici|Vélo|Rad
+Bloccato|Locked|Bloqueado|Bloqué|Gesperrt
+Bloccato: sblocca dal telefono|Locked: unlock on phone|Bloqueado: usa el móvil|Bloqué : voir téléphone|Gesperrt: am Handy lösen
+Blu|Blue|Azul|Bleu|Blau
+CARTA DEMO|DEMO CARD|TARJETA DEMO|CARTE DEMO|DEMO-KARTE
+Camminata|Walking|Caminata|Marche|Gehen
+Cancella tutte|Clear all|Borrar todas|Tout effacer|Alle löschen
+Cardio|Heart rate|Pulso|Cardio|Puls
+Cerco GPS...|Searching GPS...|Buscando GPS...|Recherche GPS...|Suche GPS...
+Chiaro|Light|Claro|Clair|Hell
+Ciano|Cyan|Cian|Cyan|Cyan
+Colore|Color|Color|Couleur|Farbe
+Corsa|Running|Carrera|Course|Laufen
+Crono|Stopwatch|Crono|Chrono|Stoppuhr
+Cronometro|Stopwatch|Cronómetro|Chronomètre|Stoppuhr
+Dal telefono|From phone|Del móvil|Du téléphone|Vom Handy
+Demo completata|Demo complete|Demo completada|Démo terminée|Demo beendet
+Dettaglio|Details|Detalle|Détail|Details
+Durata|Duration|Duración|Durée|Dauer
+Elimina|Delete|Eliminar|Supprimer|Löschen
+Energia|Power|Energía|Énergie|Energie
+Errato. Tentativi rimasti:|Wrong. Tries left:|Error. Intentos:|Erreur. Essais :|Falsch. Versuche:
+Ferma timer|Stop timer|Parar timer|Arrêter minuteur|Timer stoppen
+Formato|Format|Formato|Format|Format
+Forte|Strong|Fuerte|Fort|Stark
+Fuso orario|Time zone|Zona horaria|Fuseau|Zeitzone
+Giallo|Yellow|Amarillo|Jaune|Gelb
+Giro|Lap|Vuelta|Tour|Runde
+Impostazioni|Settings|Ajustes|Réglages|Einstellungen
+In uso:|In use:|En uso:|Utilisé :|In Betrieb:
+Informazioni|About|Información|Infos|Info
+Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
+Italia|Italy|Italia|Italie|Italien
+Lingua|Language|Idioma|Langue|Sprache
+Luce accesa|Light stays on|Luz encendida|Durée lumière|Licht an für
+Luminosità|Brightness|Brillo|Luminosité|Helligkeit
+Lun-Ven|Mon-Fri|Lun-Vie|Lun-Ven|Mo-Fr
+Lunghezza passo|Step length|Largo del paso|Longueur du pas|Schrittlänge
+Magenta|Magenta|Magenta|Magenta|Magenta
+Manca lo Scheduler|Scheduler missing|Falta Scheduler|Scheduler absent|Scheduler fehlt
+Memoria|Memory|Memoria|Mémoire|Speicher
+Meteo|Weather|Tiempo|Météo|Wetter
+Minuti|Minutes|Minutos|Minutes|Minuten
+Misura in corso...|Measuring...|Midiendo...|Mesure en cours...|Messung läuft...
+Misura ogni|Measure every|Medir cada|Mesurer toutes|Messen alle
+Moduli|Modules|Módulos|Modules|Module
+Nessun allenamento|No workouts|Sin ejercicios|Aucun sport|Kein Training
+Nessun dato meteo|No weather data|Sin datos del tiempo|Pas de météo|Keine Wetterdaten
+Nessun pagamento reale:|No real payment:|Ningún pago real:|Aucun paiement réel :|Keine echte Zahlung:
+Nessuna notifica|No notifications|Sin avisos|Aucune notif.|Keine Mitteilung
+No|No|No|Non|Nein
+Non disturbare|Do not disturb|No molestar|Ne pas déranger|Nicht stören
+Normale|Normal|Normal|Normal|Normal
+Notifica|Notification|Aviso|Notification|Mitteilung
+Notifiche|Notifications|Avisos|Notifications|Mitteilungen
+Obiettivo|Goal|Objetivo|Objectif|Ziel
+Ogni giorno|Every day|Cada día|Chaque jour|Täglich
+Ora|Hour|Hora|Heure|Stunde
+Ora e lingua|Time & language|Hora e idioma|Heure et langue|Zeit & Sprache
+Pagamenti (demo)|Payments (demo)|Pagos (demo)|Paiements (démo)|Zahlen (Demo)
+Passi|Steps|Pasos|Pas|Schritte
+Pausa|Pause|Pausa|Pause|Pause
+Portafoglio|Wallet|Cartera|Portefeuille|Wallet
+Quadrante|Watch face|Esfera|Cadran|Zifferblatt
+Rapide|Quick|Rápidos|Rapide|Schnell
+Riavvia|Restart|Reiniciar|Redémarrer|Neustart
+Ripeti|Repeat|Repetir|Répéter|Wiederholen
+Riprendi|Resume|Seguir|Reprendre|Fortsetzen
+Rosso|Red|Rojo|Rouge|Rot
+Salvato|Saved|Guardado|Enregistré|Gespeichert
+Sbloccalo dall'app|Unlock it in the app|Desbloquea en la app|Débloquez dans l'app|In der App entsperren
+Schermo|Display|Pantalla|Écran|Bildschirm
+Scuro|Dark|Oscuro|Sombre|Dunkel
+Si cambia dal telefono|Change it on your phone|Se cambia en el móvil|À changer sur le téléphone|Am Handy ändern
+Sistema|System|Sistema|Système|System
+Sport|Workout|Deporte|Sport|Sport
+Storico|History|Historial|Historique|Verlauf
+Sveglia|Alarm|Alarma|Alarme|Wecker
+Sveglie|Alarms|Alarmas|Alarmes|Wecker
+Sì|Yes|Sí|Oui|Ja
+Tasto|Button|Botón|Bouton|Taste
+Tasto: menu|Button: menu|Botón: menú|Bouton : menu|Taste: Menü
+Tasto: quadrante|Button: watch face|Botón: esfera|Bouton : cadran|Taste: Zifferblatt
+Tasto: spegni|Button: stop|Botón: apagar|Bouton : arrêter|Taste: aus
+Tema|Theme|Tema|Thème|Design
+Tempo scaduto!|Time's up!|¡Tiempo!|C'est fini !|Zeit um!
+Termina e salva|Finish and save|Terminar y guardar|Finir et garder|Beenden, sichern
+Timer|Timer|Timer|Minuteur|Timer
+Timer 5 minuti|5-minute timer|Timer 5 minutos|Minuteur 5 min|Timer 5 Minuten
+Timer sul quadrante|Timer on face|Timer en esfera|Minuteur au cadran|Timer anzeigen
+Tocca al centro per confermare|Tap the middle to confirm|Toca el centro: confirmar|Touchez au centre : OK|Mitte tippen: OK
+Tocca e inserisci il codice|Tap and enter your code|Toca y pon el código|Touchez, puis le code|Tippen, dann Code
+Tocca per aprire|Tap to open|Toca para abrir|Touchez pour ouvrir|Zum Öffnen tippen
+Tocca per misurare ora|Tap to measure now|Toca para medir|Touchez pour mesurer|Zum Messen tippen
+Tocca per pagare (demo)|Tap to pay (demo)|Toca para pagar (demo)|Touchez : payer (démo)|Tippen: zahlen (Demo)
+Tocca: posticipa 10 minuti|Tap: snooze 10 minutes|Toca: posponer 10 min|Toucher : +10 minutes|Tippen: +10 Minuten
+Torcia|Flashlight|Linterna|Lampe|Taschenlampe
+Troppi codici errati.|Too many wrong codes.|Demasiados errores.|Trop d'erreurs.|Zu viele Fehler.
+Umidità|Humidity|Humedad|Humidité|Feuchte
+Una volta|Once|Una vez|Une fois|Einmal
+Vento|Wind|Viento|Vent|Wind
+Verde|Green|Verde|Vert|Grün
+Vibra all'arrivo|Vibrate on arrival|Vibrar al llegar|Vibrer à l'arrivée|Bei Eingang vibrieren
+Vibrazione|Vibration|Vibración|Vibration|Vibration
+Weekend|Weekend|Fin de semana|Week-end|Wochenende
+cardio ogni|heart rate every|pulso cada|pouls toutes|Puls alle
+cronometro attivo|stopwatch running|crono activo|chrono actif|Stoppuhr läuft
+il Bangle.js 2 non ha NFC.|Bangle.js 2 has no NFC.|el Bangle.js 2 no tiene NFC|Bangle.js 2 sans NFC.|Bangle.js 2 hat kein NFC.
+in carica|charging|cargando|en charge|lädt
+niente|nothing|nada|rien|nichts
+obiettivo|goal|objetivo|objectif|Ziel
+sul telefono.|on your phone.|en el móvil.|du téléphone.|auf dem Handy.
+timer attivo|timer running|timer activo|minuteur actif|Timer läuft`.trim().split("\n").map(r => r.split("|"));
+
+// Pacchetto da scrivere sull'orologio. null = italiano, già incluso nell'app
+function languagePack(id) {
+  const n = LANGS.findIndex(l => l[0] == id);
+  if (n < 1) return null;
+  const s = {};
+  for (const r of TEXTS) if (r[n] != r[0]) s[r[0]] = r[n];
+  return { id, name: LANGS[n][1], days: DAYS[id].split(" "), months: MONTHS[id].split(" "), s };
+}

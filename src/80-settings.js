@@ -1,0 +1,182 @@
+// ---------------------------------------------------------------
+//  IMPOSTAZIONI (menu e sottomenu)
+//  Impostazioni > Quadrante | Aspetto | Schermo | Moduli | Notifiche
+//                 | Vibrazione | Ora e lingua | Sistema
+// ---------------------------------------------------------------
+var LEVELS = ["No", "Normale", "Forte"];
+function yesNo(v) { return v ? "Sì" : "No"; }
+function goApps() { buildPages(); goPage(pages.indexOf("apps")); }
+function goSettings() { buildPages(); goPage(pages.indexOf("settings")); }
+
+// Voce sì/no o a scelta legata a un campo di cfg
+function opt(k, choices, then) {
+  return { value: cfg[k], format: yesNo, choices: choices,
+           onchange: function (v) { cfg[k] = v; save(); if (then) then(v); } };
+}
+// Impostazioni di sistema del Bangle (setting.json)
+function sysGet(k, d) { var v = (require("Storage").readJSON("setting.json", 1) || {})[k]; return v === undefined ? d : v; }
+function sysSet(k, v) {
+  var s = require("Storage").readJSON("setting.json", 1) || {};
+  s[k] = v;
+  require("Storage").writeJSON("setting.json", s);
+}
+
+function showMainMenu() {
+  mode = "menu";
+  showList({
+    "": { title: "Impostazioni", icon: "gear", back: goSettings },
+    "Quadrante": { sub: showFaceMenu },
+    "Aspetto": { sub: showLookMenu },
+    "Schermo": { sub: showScreenMenu },
+    "Moduli": { sub: showModMenu },
+    "Notifiche": { sub: showNotifMenu },
+    "Vibrazione": { sub: showBuzzMenu },
+    "Ora e lingua": { sub: showTimeMenu },
+    "Sistema": { sub: showSystemMenu }
+  });
+}
+
+// Sull'orologio il quadrante si sceglie soltanto: si modifica dal telefono
+function showFaceMenu() {
+  var fs = faceFiles(), m = { "": { title: "Quadrante", back: showMainMenu, sel: fs.indexOf(cfg.faceFile) } };
+  fs.forEach(function (f) {
+    var n = faceName(f);
+    if (m[n]) n += " (" + f.slice(7, -5) + ")";
+    m[n] = { raw: 1, radio: f == cfg.faceFile, act: function () { mwFaceChanged(f); } };
+  });
+  showList(m);
+}
+
+function showLookMenu() {
+  showList({
+    "": { title: "Aspetto", back: showMainMenu },
+    "Colore": opt("accent", ACC.map(function (a) { return a[0]; })),
+    "Tema": {
+      value: cfg.dark ? 0 : 1, choices: ["Scuro", "Chiaro"],
+      onchange: function (v) { cfg.dark = !v; save(); applyTheme(); }
+    }
+  });
+}
+
+function showScreenMenu() {
+  var br = [0.1, 0.25, 0.5, 0.75, 1], to = [5, 10, 20, 30, 60], o = sysGet("options", {});
+  function near(a, v) { var i = 0; while (i < a.length - 1 && a[i] < v) i++; return i; }
+  showList({
+    "": { title: "Schermo", back: showMainMenu },
+    "Luminosità": {
+      value: near(br, sysGet("brightness", 1)), choices: ["10%", "25%", "50%", "75%", "100%"],
+      onchange: function (v) { sysSet("brightness", br[v]); Bangle.setLCDBrightness(br[v]); }
+    },
+    "Luce accesa": {
+      value: near(to, sysGet("timeout", 10)), choices: ["5 s", "10 s", "20 s", "30 s", "60 s"],
+      onchange: function (v) { sysSet("timeout", to[v]); Bangle.setLCDTimeout(to[v]); }
+    },
+    "Accendi al polso": {
+      value: !!o.wakeOnTwist, format: yesNo,
+      onchange: function (v) { o.wakeOnTwist = v; sysSet("options", o); Bangle.setOptions({ wakeOnTwist: v }); }
+    }
+  });
+}
+
+function showModMenu() {
+  showList({
+    "": { title: "Moduli", back: showMainMenu },
+    "Passi": { sub: showStepsMenu },
+    "Cardio": { sub: showHeartMenu },
+    "Allenamento GPS": opt("sport"),
+    "Meteo": opt("meteo"),
+    "Pagamenti (demo)": opt("wallet"),
+    "Timer sul quadrante": opt("timer")
+  });
+}
+function showStepsMenu() {
+  showList({
+    "": { title: "Passi", back: showModMenu },
+    "Attivo": opt("passi"),
+    "Obiettivo": { value: cfg.goal, min: 1000, max: 30000, step: 500, format: fmtNum,
+                   onchange: function (v) { cfg.goal = v; save(); } },
+    "Lunghezza passo": { value: Math.round(cfg.stride * 100), min: 40, max: 120, step: 1,
+                         format: function (v) { return v + " cm"; },
+                         onchange: function (v) { cfg.stride = v / 100; save(); } }
+  });
+}
+function showHeartMenu() {
+  var every = [5, 10, 20, 30, 60];
+  showList({
+    "": { title: "Cardio", back: showModMenu },
+    "Attivo": opt("cardio", undefined, applyCardio),
+    "Misura ogni": {
+      value: Math.max(0, every.indexOf(cfg.hrEvery)), choices: every.map(function (v) { return v + " min"; }),
+      onchange: function (v) { cfg.hrEvery = every[v]; save(); applyCardio(); }
+    }
+  });
+}
+
+function showNotifMenu() {
+  showList({
+    "": { title: "Notifiche", back: showMainMenu },
+    "Non disturbare": opt("dnd"),
+    "Vibra all'arrivo": opt("notifBuzz"),
+    "Accendi lo schermo": opt("notifLight"),
+    "Cancella tutte": function () { require("Storage").erase(MSGFILE); haptic("stop"); }
+  });
+}
+
+function showBuzzMenu() {
+  showList({
+    "": { title: "Vibrazione", back: showMainMenu },
+    "Tasto": opt("btnBuzz", LEVELS, btnFeedback),
+    "Azioni": opt("actBuzz", LEVELS, function () { haptic("start"); })
+  });
+}
+
+function showTimeMenu() {
+  showList({
+    "": { title: "Ora e lingua", back: showMainMenu },
+    "Formato": {
+      value: cfg.h12 ? 1 : 0, choices: ["24 ore", "12 ore"],
+      onchange: function (v) { cfg.h12 = !!v; save(); sysSet("12hour", !!v); }
+    },
+    "Fuso orario": {
+      value: cfg.tz == "phone" ? 1 : 0, choices: ["Italia", "Dal telefono"],
+      onchange: function (v) { cfg.tz = v ? "phone" : "it"; save(); mwReload(); }
+    },
+    "Lingua": function () {
+      E.showAlert((LANG.name || "Italiano") + "\n\n" + T("Si cambia dal telefono"), T("Lingua")).then(showTimeMenu);
+    }
+  });
+}
+
+function showSystemMenu() {
+  showList({
+    "": { title: "Sistema", back: showMainMenu },
+    "Energia": function () { showEnergy(showSystemMenu); },
+    "Avvio automatico": {
+      value: sysGet("clock") == APPFILE, format: yesNo,
+      onchange: function (v) {
+        if (v) { cfg.prevClock = sysGet("clock"); save(); }
+        sysSet("clock", v ? APPFILE : cfg.prevClock);
+        sysSet("clockHasWidgets", !v);
+      }
+    },
+    "App del Bangle": function () { Bangle.showLauncher(); },
+    "Riavvia": function () { load(); },
+    "Informazioni": function () {
+      E.showAlert("ModWatch " + VERSION + "\nFirmware " + process.version + "\n" +
+        T("Memoria") + " " + Math.round(process.memory(false).free * 14 / 1024) + " KB", T("Informazioni")).then(showSystemMenu);
+    }
+  });
+}
+
+function showEnergy(then) {
+  var on = [];
+  if (cfg.cardio) on.push(T("cardio ogni") + " " + cfg.hrEvery + "'");
+  if (timerEnd) on.push(T("timer attivo"));
+  if (sw.run) on.push(T("cronometro attivo"));
+  if (sport) on.push("GPS");
+  E.showAlert(
+    T("Batteria") + " " + E.getBattery() + "%" + (Bangle.isCharging() ? " (" + T("in carica") + ")" : "") + "\n\n" +
+    T("In uso:") + "\n" + (on.length ? on.join("\n") : T("niente")),
+    T("Energia")
+  ).then(then || showClock);
+}

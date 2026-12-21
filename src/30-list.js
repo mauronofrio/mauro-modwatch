@@ -1,0 +1,150 @@
+// ---------------------------------------------------------------
+//  LISTE (menu disegnati da noi, al posto di quelli di sistema)
+//  Stesso formato di E.showMenu: { "": {title, icon, back, btn}, "Voce": funzione | {value, ...} }
+//  In più: {sub: funzione} sottomenu, {value, choices: [...]} scelta, {radio, act} voce con pallino.
+//  Le voci si scrivono in italiano: la traduzione (T) avviene qui. raw: 1 = non tradurre
+//  - trascina su/giù per scorrere, tocca una voce per attivarla
+//  - swipe a destra: indietro, tasto: quadrante
+// ---------------------------------------------------------------
+var LO = {};                          // posizione di scorrimento dei menu superiori
+var L = null, LY0 = 32, LRH = 48;   // 3 voci visibili: righe alte, facili da toccare
+
+function showList(m) {
+  var t = m[""] || {};
+  closeApp();
+  L = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
+        closeUD: t.closeUD, dr: 0, atTop: 1, atBot: 1,
+        keys: Object.keys(m).filter(function (k) { return k !== ""; }) };
+  E.showMenu();
+  Bangle.setUI({
+    mode: "custom",
+    btn: t.btn || showClock,
+    drag: function (e) {
+      if (!L) return;
+      if (!L.dr) { L.dr = 1; L.atTop = L.off <= 0; L.atBot = L.off >= L.maxOff; }
+      if (e.dy) { L.off -= e.dy; listDirty(); }
+      if (!e.b) L.dr = 0;
+    },
+    swipe: function (lr, ud) {
+      if (!L) return;
+      if (lr > 0) listBack();
+      // chiusura con la gesture opposta a quella di apertura, solo se la lista è già al bordo
+      else if (ud && ud == L.closeUD && (ud > 0 ? L.atTop : L.atBot)) showClock();
+    },
+    touch: function (n, e) { if (L && e && e.y >= LY0) tapList(e.y); }
+  });
+  drawList();
+}
+
+// Durante il trascinamento gli eventi arrivano più in fretta del disegno: si ridisegna una volta sola
+var listQ;
+function listDirty() {
+  if (!listQ) listQ = setTimeout(function () { listQ = undefined; drawList(); }, 5);
+}
+function listBack() { var b = L.back; delete LO[L.title]; b(); }
+
+function drawList() {
+  if (!L) return;
+  FG = g.theme.fg; BG = g.theme.bg;
+  var total = L.keys.length * LRH, view = 176 - LY0;
+  L.maxOff = Math.max(0, total - view);
+  L.off = Math.max(0, Math.min(L.maxOff, L.off));
+  g.reset().clear();
+  g.setClipRect(0, LY0, 175, 175);
+  L.keys.forEach(function (k, i) {
+    var y = LY0 + i * LRH - L.off;
+    if (y + LRH < LY0 || y > 176) return;
+    var it = L.m[k], v = "";
+    if (!it.raw) k = T(k);
+    if (it.choices) v = T(it.choices[it.value]);
+    else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
+    var fs = 18, x0 = it.app === undefined ? 8 : 34;
+    g.setFont("Vector", fs);
+    var vw = v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0;
+    while (fs > 11 && g.setFont("Vector", fs).stringWidth(k) + vw > 166 - x0) fs--;
+    if (it.app !== undefined) appIcon(it.app, 8, y + 14);
+    g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(k, x0, y + LRH / 2);
+    if (v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(v, 167, y + LRH / 2);
+    if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
+    else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
+    if (it.act) {
+      g.setColor(it.radio ? accent() : FG).drawCircle(160, y + 24, 7);
+      if (it.radio) g.fillCircle(160, y + 24, 4);
+    }
+    g.setColor(FG).drawLine(8, y + LRH - 1, 167, y + LRH - 1);
+  });
+  g.setClipRect(0, 0, 175, 175);
+  if (total > view) {                                   // barra di scorrimento
+    var bh = Math.max(12, view * view / total), by = LY0 + (view - bh) * L.off / (total - view);
+    g.setColor(accent()).fillRect(172, by, 174, by + bh);
+  }
+  pageTitle(L.icon, FG, L.title);
+  g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
+}
+
+function tapList(y) {
+  var k = L.keys[Math.floor((y - LY0 + L.off) / LRH)];
+  if (k === undefined) return;
+  var it = L.m[k];
+  LO[L.title] = L.off;
+  if (typeof it == "function") it();
+  else if (it.sub) it.sub();
+  else if (it.act) it.act();
+  else if (it.choices) showChoice(k, it);
+  else if (typeof it.value == "boolean") {
+    it.value = !it.value;
+    haptic("tick");
+    if (it.onchange) it.onchange(it.value);
+    drawList();
+  } else showNumEdit(k, it);
+}
+
+// Scelta tra più valori: elenco con pallini, un tocco sceglie e torna indietro
+function showChoice(k, it) {
+  var prev = L, m = { "": { title: k, sel: it.value, back: function () { showList(prev.m); } } };
+  it.choices.forEach(function (c, i) {
+    m[c] = { radio: i == it.value, act: function () {
+      it.value = i;
+      haptic("tick");
+      delete LO[k];
+      if (it.onchange) it.onchange(i);
+      showList(prev.m);
+    } };
+  });
+  showList(m);
+}
+
+// Modifica di un valore numerico: tocca a sinistra (-), a destra (+), al centro per confermare
+function showNumEdit(k, it) {
+  var v = it.value, prev = L;
+  L = null;
+  function draw() {
+    FG = g.theme.fg; BG = g.theme.bg;
+    g.reset().clear();
+    pageTitle(null, FG, k);
+    g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
+    g.setColor(FG).setFont("Vector", 30).setFontAlign(0, 0).drawString(it.format ? it.format(v) : String(v), 88, 90);
+    g.setColor(accent()).setFont("Vector", 36).drawString("-", 18, 90).drawString("+", 158, 90);
+    g.setColor(FG).setFont("6x8", 1).drawString(T("Tocca al centro per confermare"), 88, 150);
+  }
+  function step(d) {
+    v += d * (it.step || 1);
+    if (v > it.max) v = it.wrap ? it.min : it.max;
+    if (v < it.min) v = it.wrap ? it.max : it.min;
+    draw();
+  }
+  function done() {
+    it.value = v;
+    haptic("tick");
+    showList(prev.m);
+    if (it.onchange) it.onchange(v);
+  }
+  Bangle.setUI({
+    mode: "custom",
+    btn: showClock,
+    swipe: function (lr) { if (lr > 0) done(); },
+    touch: function (n, e) { if (!e) return; if (e.x < 60) step(-1); else if (e.x > 116) step(1); else done(); }
+  });
+  draw();
+}
+

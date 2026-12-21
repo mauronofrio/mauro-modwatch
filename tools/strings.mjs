@@ -1,0 +1,19 @@
+// Elenca i testi italiani usati dall'app che passano da T(): menu, titoli, pulsanti, avvisi.
+import { readFileSync, readdirSync } from "node:fs";
+const root = new URL("..", import.meta.url);
+export function strings() {
+  const out = new Set();
+  for (const f of readdirSync(new URL("src", root)).filter(f => /^[3-9]\d.*\.js$|^00/.test(f))) {
+    const s = readFileSync(new URL("src/" + f, root), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const add = re => { for (const m of s.matchAll(re)) out.add(m[1]); };
+    add(/\bT\("([^"]+)"\)/g);
+    add(/^\s*(?:else )?(?:if \(.*?\) )?m?\[?"([^"]+)"\]? ?[:=] ?(?:\{|function|opt|show)/gm);
+    add(/title: "([^"]+)"/g);
+    add(/(?:pageTitle|appHead)\([^;]*?"([^"]+)"\);/g);
+    for (const m of s.matchAll(/(?:choices: \[|LEVELS = \[|btns\(|a\.push\(\[|ACT = \[|ACC = \[|REP = \[|alarm \? |return v \? |paused \? )([^;\n]*(?:\n\s+\["[^;]*)?)/g))
+      for (const q of m[1].matchAll(/"([^"]+)"/g)) out.add(q[1]);
+  }
+  return [...out].filter(s => /[a-zàèìòù]{2}|^[A-Z]{4,}/i.test(s) && !/^(#|\d+ (s|min)$)/.test(s)
+    && !["una", "tutti", "lv", "we", "bell", "timer", "steps", "stopwatch", "list", "ModWatch"].includes(s)).sort();
+}
+if (process.argv[1].endsWith("strings.mjs")) console.log(JSON.stringify(strings()));

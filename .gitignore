@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+# dati personali letti dall orologio
+backup/
+*.png
+!docs/**/*.png
+node_modules/
+build/
+# piani commerciali: da non pubblicare
+ModWatch-progetto.md

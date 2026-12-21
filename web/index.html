@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b7c1bc">
+<title>ModWatch</title>
+<style>
+  :root {
+    --lcd: #b7c1bc;        /* schermo riflettente spento */
+    --lcd-light: #dbe2de;
+    --lcd-deep: #93a19a;
+    --ink: #14231f;
+    --ink-soft: #40534c;
+    --blue: #1226c4;
+    --red: #a81414;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--lcd); color: var(--ink); font: 16px/1.4 "Segoe UI Variable Text", Roboto, "Noto Sans", sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; }
+  h1 { margin: 0; line-height: 0; }
+  #logo { height: 26px; image-rendering: pixelated; }
+  h2 { font-size: 1.05rem; font-weight: 650; margin: 0 0 10px; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+
+  .btn { min-height: 44px; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; font-weight: 600; }
+  .btn.main { background: var(--ink); color: var(--lcd-light); }
+  .btn.danger { border-color: var(--red); color: var(--red); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  #link.on { border-color: var(--blue); color: var(--blue); }
+
+  main { display: grid; gap: 20px; padding: 0 16px 110px; max-width: 1040px; margin: auto; }
+  .stage { position: sticky; top: 0; z-index: 2; background: var(--lcd); padding: 4px 0 10px; text-align: center; }
+  .case { display: inline-block; background: #000; padding: 16px; border-radius: 34px; box-shadow: inset 0 0 0 3px #39433f, 0 2px 0 3px var(--lcd-deep); }
+  #screen { display: block; width: 264px; height: 264px; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  #screen:active { cursor: grabbing; }
+
+  nav { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); }
+  nav button { flex: 1; min-height: 44px; border: 0; border-radius: 8px 8px 0 0; background: transparent; font-weight: 600; }
+  nav button[aria-selected=true] { background: var(--ink); color: var(--lcd-light); }
+  [role=tabpanel] { padding-top: 16px; }
+
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; padding: 0; margin: 0 0 16px; list-style: none; }
+  .faces button { width: 100%; padding: 0; border: 0; background: none; text-align: center; }
+  .faces canvas { width: 100%; image-rendering: pixelated; border-radius: 14px; border: 6px solid #000; display: block; }
+  .faces [aria-pressed=true] canvas { outline: 4px solid var(--blue); outline-offset: 2px; }
+  .faces b { display: block; margin-top: 8px; font-weight: 600; }
+  .faces small { color: var(--ink-soft); }
+
+  .items { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .items button { min-height: 40px; padding: 4px 12px; border-radius: 20px; border: 1.5px solid var(--ink-soft); background: transparent; }
+  .items [aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 20px; background: var(--lcd-light); padding: 16px; border-radius: 8px; }
+  .fields:empty { display: none; }
+  .field > span { display: block; font-size: .92rem; color: var(--ink-soft); margin-bottom: 4px; }
+  select, input[type=text] { width: 100%; min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--ink-soft); border-radius: 6px; background: #fff; }
+  input[type=range] { width: 100%; height: 34px; accent-color: var(--blue); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { width: 38px; height: 38px; border-radius: 6px; border: 1.5px solid var(--ink-soft); padding: 0; font-size: .7rem; font-weight: 700; }
+  .chips [aria-pressed=true] { box-shadow: 0 0 0 2px var(--lcd-light), 0 0 0 5px var(--blue); }
+  .nudge { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px; }
+  .nudge button { height: 44px; border: 1.5px solid var(--ink-soft); border-radius: 6px; background: transparent; font-size: 1.1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; align-items: center; }
+  .langs label { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--lcd-deep); }
+  .langs input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+  .send { position: fixed; inset: auto 0 0; padding: 12px 16px; background: var(--lcd); border-top: 2px solid var(--ink); display: flex; justify-content: center; z-index: 3; }
+  .send .btn { width: 100%; max-width: 420px; }
+  #msg { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: 92vw; background: var(--ink); color: var(--lcd-light); padding: 12px 18px; border-radius: 8px; z-index: 4; }
+  #msg:empty { display: none; }
+  [hidden] { display: none !important; }
+
+  @media (max-height: 700px) { #screen { width: 176px; height: 176px; } }
+  @media (min-width: 820px) {
+    main { grid-template-columns: 400px 1fr; gap: 40px; padding-top: 12px; }
+    .stage { align-self: start; top: 12px; }
+    #screen { width: 352px; height: 352px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><canvas id="logo" width="118" height="26" role="img" aria-label="ModWatch"></canvas></h1>
+  <button class="btn" id="link">Collega l'orologio</button>
+</header>
+<main>
+  <section class="stage" aria-label="Anteprima">
+    <div class="case"><canvas id="screen" width="176" height="176" tabindex="0" aria-label="Anteprima del quadrante. Trascina un elemento per spostarlo, oppure usa le frecce."></canvas></div>
+  </section>
+  <div>
+    <nav role="tablist">
+      <button role="tab" id="t-faces" aria-controls="p-faces" aria-selected="true">Quadranti</button>
+      <button role="tab" id="t-edit" aria-controls="p-edit" aria-selected="false">Modifica</button>
+      <button role="tab" id="t-lang" aria-controls="p-lang" aria-selected="false">Lingua</button>
+    </nav>
+
+    <section role="tabpanel" id="p-faces" aria-labelledby="t-faces">
+      <ul class="faces" id="faces"></ul>
+      <div class="row">
+        <button class="btn" id="copy">Duplica</button>
+        <button class="btn danger" id="del">Elimina</button>
+        <button class="btn" id="export">Salva su file</button>
+        <button class="btn" id="import">Apri da file</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-edit" aria-labelledby="t-edit" hidden>
+      <label class="field"><span>Nome del quadrante</span><input type="text" id="name" maxlength="16"></label>
+      <div class="row"><select id="add" aria-label="Aggiungi un elemento" style="max-width:300px"></select></div>
+      <div class="items" id="items"></div>
+      <div class="fields" id="fields"></div>
+      <div class="row" id="itemActions">
+        <button class="btn" id="front">Porta davanti</button>
+        <button class="btn danger" id="rm">Togli elemento</button>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-lang" aria-labelledby="t-lang" hidden>
+      <p>Scegli la lingua dei menu dell'orologio. Le notifiche restano nella lingua in cui arrivano.</p>
+      <div class="langs" id="langs"></div>
+    </section>
+  </div>
+</main>
+<div class="send"><button class="btn main" id="send">Invia all'orologio</button></div>
+<div id="msg" role="status"></div>
+
+<script src="font.js"></script>
+<script src="watch-screen.js"></script>
+<script src="engine.js"></script>
+<script src="lang.js"></script>
+<script src="ble.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

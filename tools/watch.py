@@ -1,0 +1,188 @@
+"""Parla direttamente col Bangle.js via Bluetooth, senza l'IDE web.
+
+  python tools/watch.py info                     stato dell'orologio
+  python tools/watch.py backup                   copia tutti i file in backup/<data>/
+  python tools/watch.py push [--no-run]          compila src/, installa ModWatch e lo avvia
+  python tools/watch.py eval "E.getBattery()"    esegue un'espressione e stampa il risultato
+  python tools/watch.py shot schermo.png         cattura lo schermo
+  python tools/watch.py log [secondi]            mostra console ed errori in diretta
+"""
+import asyncio, base64, json, re, subprocess, sys, time, zlib
+from pathlib import Path
+from bleak import BleakClient, BleakScanner
+
+ROOT = Path(__file__).resolve().parent.parent
+RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+APP_FILE = "modwatch.app.js"
+FILES = [APP_FILE, "modwatch.5.boot.js", "modwatch.info"]
+CHUNK = 768
+
+
+class Watch:
+    async def __aenter__(self):
+        dev = await BleakScanner.find_device_by_filter(
+            lambda d, a: (a.local_name or d.name or "").startswith("Bangle.js"), timeout=20)
+        if not dev:
+            sys.exit("Orologio non trovato: è vicino? È già collegato all'IDE o al telefono?")
+        self.buf = bytearray()
+        self.go = asyncio.Event()
+        self.go.set()
+        self.client = BleakClient(dev)
+        await self.client.connect()
+        await self.client.start_notify(TX, self._rx)
+        await asyncio.sleep(0.5)
+        return self
+
+    async def __aexit__(self, *_):
+        await self.client.disconnect()
+
+    def _rx(self, _, data):
+        for b in data:
+            if b == 0x13: self.go.clear()      # XOFF: l'orologio chiede di aspettare
+            elif b == 0x11: self.go.set()      # XON
+            else: self.buf.append(b)
+
+    async def send(self, line):
+        data = b"\x10" + line.encode("latin-1") + b"\n"     # \x10 = senza eco
+        n = max(20, self.client.mtu_size - 3)
+        for i in range(0, len(data), n):
+            try: await asyncio.wait_for(self.go.wait(), 4)
+            except TimeoutError: self.go.set()     # XON perso: succede se l'orologio si è riavviato
+            await self.client.write_gatt_char(RX, data[i:i + n], response=True)
+
+    async def eval(self, expr, timeout=15):
+        """Valuta un'espressione JS e restituisce il valore (via JSON)."""
+        self.buf.clear()
+        await self.send("print('<'+'<<'+(()=>{try{return JSON.stringify({v:(%s)})}"
+                        "catch(e){return JSON.stringify({e:e.toString()})}})()+'>'+'>>')" % expr)
+        end = time.time() + timeout
+        while time.time() < end:
+            m = re.search(rb"<<<(.*?)>>>", self.buf, re.S)
+            if m:
+                r = json.loads(m[1].decode("latin-1"), strict=False)
+                if "e" in r: raise RuntimeError("Errore sull'orologio: " + r["e"])
+                return r.get("v")
+            await asyncio.sleep(0.02)
+        raise TimeoutError(f"Nessuna risposta a: {expr[:80]}\nRicevuto: {bytes(self.buf)[-300:]!r}")
+
+    async def read_file(self, name):
+        q, out, size = json.dumps(name), b"", 0
+        size = await self.eval(f"(require('Storage').read({q})||'').length")
+        while len(out) < size:
+            part = await self.eval(f"btoa(require('Storage').read({q},{len(out)},1536))")
+            out += base64.b64decode(part)
+        return out
+
+    async def crc(self, name):
+        return await self.eval(f"(d=>d===undefined?-1:E.CRC32(d))(require('Storage').read({json.dumps(name)}))")
+
+    async def write_file(self, name, data):
+        """Scrive un file e ne verifica il CRC. Restituisce False se era già identico."""
+        want = zlib.crc32(data)
+        if await self.crc(name) & 0xffffffff == want: return False
+        q = json.dumps(name)
+        for off in range(0, len(data), CHUNK):
+            # Testo quasi in chiaro: più compatto del base64
+            txt = "".join(c if 32 <= ord(c) < 127 and c not in '"\\' else "\\x%02x" % ord(c)
+                          for c in data[off:off + CHUNK].decode("latin-1"))
+            size = f",{len(data)}" if off == 0 else ""
+            await self.send(f'require("Storage").write({q},"{txt}",{off}{size})')
+        if await self.crc(name) & 0xffffffff != want:
+            raise RuntimeError(f"{name}: verifica CRC fallita, riprova")
+        return True
+
+
+async def info(w, *_):
+    for label, e in [("Firmware", "process.version"), ("Batteria", "E.getBattery()+'%'"),
+                     ("Data", "new Date().toString()"), ("App", "global.__FILE__||'(nessuna)'"),
+                     ("RAM", "process.memory(false).free+' blocchi liberi su '+process.memory(false).total"),
+                     ("Flash libera", "require('Storage').getStats().freeBytes"),
+                     ("Ultimo errore", "E.getErrorFlags()")]:
+        print(f"{label}: {await w.eval(e)}")
+
+
+async def backup(w, *_):
+    out = ROOT / "backup" / time.strftime("%Y%m%d-%H%M%S")
+    out.mkdir(parents=True)
+    names = await w.eval("require('Storage').list()")
+    index = {}
+    for i, name in enumerate(names):
+        data = await w.read_file(name)
+        fn = f"{i:03d}_" + re.sub(r"[^\w.\-]", "_", name)
+        (out / fn).write_bytes(data)
+        index[fn] = name
+    (out / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
+    print(f"{len(names)} file salvati in {out}")
+
+
+async def push(w, *args):
+    subprocess.run(["node", "tools/build.mjs"], cwd=ROOT, check=True)
+    t = time.time()
+    # Si ferma l'app prima di riscriverla: il codice viene eseguito direttamente dalla flash
+    await w.send("reset()")
+    await asyncio.sleep(1.5)
+    await w.eval(f"(setTime({time.time():.3f}),1)")
+    done = [f for f in FILES if await w.write_file(f, (ROOT / "build" / f).read_bytes())]
+    if done:
+        # Rigenera .boot0 adesso: farlo durante l'avvio darebbe un falso errore di sintassi
+        await w.send("eval(require('Storage').read('bootupdate.js'))")
+        await asyncio.sleep(1)
+        await w.eval("1", timeout=30)
+    print(f"Inviati {', '.join(done) or 'nessun file (tutti uguali)'} in {time.time() - t:.1f} s")
+    w.buf.clear()
+    await w.send("load()" if "--no-run" in args else f"load('{APP_FILE}')")
+    await asyncio.sleep(3)
+    txt = bytes(w.buf).decode("latin-1")
+    if re.search(r"Uncaught|Error", txt): sys.exit("ERRORE all'avvio:\n" + txt)
+    print("In esecuzione:", await w.eval("global.__FILE__||'(nessuna)'"))
+
+
+async def evaluate(w, expr, *_):
+    print(json.dumps(await w.eval(expr), ensure_ascii=False, indent=1))
+
+
+async def shot(w, path="schermo.png", *_):
+    import struct
+    n = await w.eval("(global.__s=g.asImage('string')).length")
+    raw = b""
+    while len(raw) < n:
+        raw += base64.b64decode(await w.eval(f"btoa(__s.substr({len(raw)},1536))"))
+    await w.eval("delete global.__s")
+    W, H, B, raw = raw[0], raw[1], raw[2], raw[3:]
+    if B != 3: sys.exit(f"Formato schermo inatteso: {B} bpp")
+    bits = int.from_bytes(raw, "big")
+    total = len(raw) * 8
+    k, rows = 2, b""
+    for y in range(H):
+        row = b""
+        for x in range(W):
+            p = bits >> (total - (y * W + x + 1) * B) & ((1 << B) - 1)
+            row += bytes([255 * (p >> 2 & 1), 255 * (p >> 1 & 1), 255 * (p & 1)]) * k
+        rows += (b"\0" + row) * k
+    ch = lambda t, b: struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b))
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", W * k, H * k, 8, 2, 0, 0, 0))
+                           + ch(b"IDAT", zlib.compress(rows)) + ch(b"IEND", b""))
+    print("Salvato", path)
+
+
+async def log(w, secs="30", *_):
+    end = time.time() + float(secs)
+    while time.time() < end:
+        if w.buf:
+            print(bytes(w.buf).decode("latin-1"), end="", flush=True)
+            w.buf.clear()
+        await asyncio.sleep(0.1)
+
+
+CMDS = {"info": info, "backup": backup, "push": push, "eval": evaluate, "shot": shot, "log": log}
+
+
+async def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in CMDS: sys.exit(__doc__)
+    async with Watch() as w:
+        await CMDS[sys.argv[1]](w, *sys.argv[2:])
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
+    asyncio.run(main())
