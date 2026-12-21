@@ -21,7 +21,7 @@ test("su un orologio nuovo ogni impostazione ha un valore", () => {
 });
 test("tutti i menu e tutte le voci", () => {
   let n = 0;
-  const seen = new Set(), todo = [["mode='menu';showMainMenu()"], ["showQuick()"], ["showNotifs()"], ["showActMenu()"], ["showHistory()"], ["showAlarms()"]];
+  const seen = new Set(), todo = [["mode='menu';showMainMenu()"], ["showQuick()"], ["showNotifs()"], ["showActMenu()"], ["showHistory()"], ["showAlarms()"], ["goApps()"]];
   while (todo.length) {
     const path = todo.pop(), s = open(path); n++;
     if (!s.run("!!L")) continue;
@@ -31,6 +31,14 @@ test("tutti i menu e tutte le voci", () => {
     for (let i = 0; i < s.run("L.keys.length"); i++) todo.push([...path, i]);
   }
   assert.ok(n > 80, "voci provate: " + n);
+});
+test("pagina App: al massimo 3 per schermata, swipe tra le pagine vicine", () => {
+  const s = simulate(); s.run(ALL + "goApps()");
+  assert.ok(s.run("(176-LY0)/LRH") <= 3);
+  assert.equal(s.run("L.keys.length"), 7);
+  s.w.ui.swipe(-1, 0); assert.equal(s.run("pages[page]"), "settings");
+  s.w.ui.swipe(1, 0); assert.equal(s.run("L.title"), "App");
+  s.w.ui.swipe(1, 0); assert.equal(s.run("pages[page]"), "wallet");
 });
 test("tutte le pagine e tutte le app, toccate ovunque", () => {
   const pages = simulate(); pages.run(ALL + "buildPages()");

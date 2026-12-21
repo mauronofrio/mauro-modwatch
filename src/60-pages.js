@@ -25,6 +25,7 @@ function goPage(i) {
   page = Math.max(0, Math.min(pages.length - 1, i));
   var p = pages[page];
   if (p == "face") return showClock();
+  if (p == "apps") return showApps();
   mode = "page";
   E.showMenu();
   Bangle.setUI({
@@ -40,7 +41,6 @@ function goPage(i) {
       else if (p == "weather") openForecast();
       else if (p == "settings") showMainMenu();
       else if (p == "wallet") walletTap();
-      else if (p == "apps") tapApps(e.x, e.y);
     }
   });
   drawPage();
@@ -57,7 +57,6 @@ function drawPage() {
   else if (p == "weather") drawWeather();
   else if (p == "settings") drawSettings();
   else if (p == "wallet") drawWallet();
-  else if (p == "apps") drawApps();
   // pallini di navigazione in basso
   var n = pages.length, x0 = 88 - (n - 1) * 5;
   for (var i = 0; i < n; i++) {

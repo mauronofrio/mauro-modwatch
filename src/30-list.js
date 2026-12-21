@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------
 //  LISTE (menu disegnati da noi, al posto di quelli di sistema)
 //  Stesso formato di E.showMenu: { "": {title, icon, back, btn}, "Voce": funzione | {value, ...} }
-//  In più: {sub: funzione} sottomenu, {value, choices: [...]} scelta, {radio, act} voce con pallino, {btn: 1, act} pulsante.
+//  In più: {sub: funzione} sottomenu, {value, choices: [...]} scelta, {radio, act} voce con pallino, {btn: 1, act} pulsante, {ico, act} app con icona grande.
 //  Le voci si scrivono in italiano: la traduzione (T) avviene qui. raw: 1 = non tradurre
 //  - trascina su/giù per scorrere, tocca una voce per attivarla
-//  - swipe a destra: indietro, tasto: quadrante
+//  - swipe a destra: indietro (a sinistra: next, se c'è), tasto: quadrante
 // ---------------------------------------------------------------
 var LO = {};                          // posizione di scorrimento dei menu superiori
 var L = null, LY0 = 32, LRH = 48;   // 3 voci visibili: righe alte, facili da toccare
@@ -12,7 +12,7 @@ var L = null, LY0 = 32, LRH = 48;   // 3 voci visibili: righe alte, facili da to
 function showList(m) {
   var t = m[""] || {};
   closeApp();
-  L = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
+  L = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, next: t.next, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
         closeUD: t.closeUD, dr: 0, atTop: 1, atBot: 1,
         keys: Object.keys(m).filter(function (k) { return k !== ""; }) };
   E.showMenu();
@@ -28,6 +28,7 @@ function showList(m) {
     swipe: function (lr, ud) {
       if (!L) return;
       if (lr > 0) listBack();
+      else if (lr < 0) { if (L.next) { delete LO[L.title]; L.next(); } }
       // chiusura con la gesture opposta a quella di apertura, solo se la lista è già al bordo
       else if (ud && ud == L.closeUD && (ud > 0 ? L.atTop : L.atBot)) showClock();
     },
@@ -70,12 +71,12 @@ function drawList() {
 
 // Prepara una riga: testo tradotto e accorciato, valore, grandezza del carattere
 function rowInfo(i) {
-  var k = L.keys[i], it = L.m[k], v = "", fs = 18, app = it.app !== undefined, x = app ? 42 : 8;
+  var k = L.keys[i], it = L.m[k], v = "", fs = it.ico ? 24 : 18, app = it.app !== undefined, x = app ? 42 : it.ico ? 56 : 8;
   if (it.txt) k = it.txt; else if (!it.raw) k = T(k);
   if (it.choices) v = T(it.choices[it.value]);
   else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
   g.setFont("Vector", fs);
-  var w = 166 - x - (v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0);
+  var w = 166 - x - (v ? g.stringWidth(v) + 8 : it.sub || it.act && !it.ico ? 22 : 0);
   if (app) k = fit(k, w);
   else while (fs > 11 && g.stringWidth(k) > w) g.setFont("Vector", --fs);
   return { k: k, v: v, fs: fs, x: x, app: app, it: it };
@@ -95,12 +96,17 @@ function drawRows(y0, y1) {
       appIcon(it.app, 7, y + 10, r);
       g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, r.x, y + 37);
     }
+    if (it.ico) {                                       // app: icona in un cerchio pieno
+      var bg = BG, a = accent();
+      g.setColor(a).fillCircle(28, y + 23, 19);
+      BG = a; icon(it.ico, 20, y + 15, bg); BG = bg;    // i vuoti dell'icona prendono il colore del cerchio
+    }
     g.setColor(FG).setFont("Vector", r.fs).setFontAlign(-1, 0).drawString(r.k, r.x, r.app ? y + 17 : y + 24)
      .drawLine(8, y + 47, 167, y + 47);
     if (r.v) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
     else if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
     else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
-    else if (it.act) {
+    else if (it.act && !it.ico) {
       g.setColor(it.radio ? accent() : FG).drawCircle(160, y + 24, 7);
       if (it.radio) g.fillCircle(160, y + 24, 4);
     }
