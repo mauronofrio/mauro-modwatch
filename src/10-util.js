@@ -15,7 +15,8 @@ function scrollArea(top, dy, paint) {
   var y0 = top, y1 = 175;
   if (!dy) return;
   if (Math.abs(dy) < 176 - top) {
-    g.reset().setClipRect(0, top, 170, 175).scroll(0, dy);
+    // A tutta larghezza: 4 ms. Escludendo la colonna della barra, che si ridisegna comunque: 49 ms
+    g.reset().setClipRect(0, top, 175, 175).scroll(0, dy);
     if (dy < 0) y0 = 176 + dy; else y1 = top + dy - 1;
   }
   g.reset().setClipRect(0, y0, 170, y1).clearRect(0, y0, 170, y1);
@@ -31,9 +32,13 @@ function scrollBar(top, off, maxOff) {
 // Accorcia un testo con ".." perché stia in w pixel, col font già impostato
 function fit(t, w) {
   t = String(t);
-  if (g.stringWidth(t) <= w) return t;
-  while (t.length > 1 && g.stringWidth(t + "..") > w) t = t.substr(0, t.length - 1);
-  return t.trim() + "..";
+  var tw = g.stringWidth(t), n;
+  if (tw <= w) return t;
+  w -= g.stringWidth("..");
+  n = Math.max(1, Math.floor(t.length * w / tw));       // stima, poi si aggiusta di poche lettere
+  while (n < t.length && g.stringWidth(t.substr(0, n + 1)) <= w) n++;
+  while (n > 1 && g.stringWidth(t.substr(0, n)) > w) n--;
+  return t.substr(0, n).trim() + "..";
 }
 function readLog() { return require("Storage").readJSON(LOGFILE, 1) || []; }
 

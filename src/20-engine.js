@@ -79,18 +79,14 @@ var ICONS = {
 };
 function icon(n, x, y, c) { g.setColor(c); if (ICONS[n]) ICONS[n](x, y, c); }
 
-// Ingranaggio: corpo + 8 denti + foro centrale
+// Ingranaggio: corpo + 4 barre incrociate (8 denti) + foro. Niente seni e coseni: sull'orologio sono lenti
 function drawGear(cx, cy, r, c) {
-  var r0 = r * 0.6, w = r * 0.2, k, a, dx, dy;
-  g.setColor(c).fillCircle(cx, cy, Math.round(r * 0.72));
-  for (k = 0; k < 8; k++) {
-    a = k * Math.PI / 4; dx = Math.cos(a); dy = Math.sin(a);
-    g.fillPoly([cx + dx * r0 - dy * w, cy + dy * r0 + dx * w,
-                cx + dx * r - dy * w, cy + dy * r + dx * w,
-                cx + dx * r + dy * w, cy + dy * r - dx * w,
-                cx + dx * r0 + dy * w, cy + dy * r0 - dx * w]);
-  }
-  g.setColor(BG).fillCircle(cx, cy, Math.max(1, Math.round(r * 0.3)));
+  var w = Math.max(1, Math.round(r * 0.2)), a = (r + w) * 0.707, b = (r - w) * 0.707;
+  g.setColor(c).fillCircle(cx, cy, Math.round(r * 0.72))
+   .fillRect(cx - r, cy - w, cx + r, cy + w).fillRect(cx - w, cy - r, cx + w, cy + r)
+   .fillPoly([cx + a, cy + b, cx + b, cy + a, cx - a, cy - b, cx - b, cy - a])
+   .fillPoly([cx - a, cy + b, cx - b, cy + a, cx + a, cy - b, cx + b, cy - a])
+   .setColor(BG).fillCircle(cx, cy, Math.max(1, Math.round(r * 0.3)));
 }
 
 function arc(cx, cy, r, w, f, c) {

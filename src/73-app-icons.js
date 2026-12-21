@@ -7,22 +7,24 @@
 // Il firmware 2v29 trova corrispondenze parziali a fine testo ("instagram".indexOf("messenger") = 8):
 // si controlla che la parola ci stia tutta
 function has(s, w) { var i = s.indexOf(w); return i >= 0 && i + w.length <= s.length; }
-function findApp(src) {
+var APPS = [               // [pezzo del nome, icona] oppure [pezzo del nome, colore, lettere]
+  ["whatsapp", "whatsapp"], ["telegram", "telegram"], ["messenger", "messenger"], ["signal", "signal"],
+  ["messag", "sms"], ["sms", "sms"],
+  ["gmail", "gmail"], ["outlook", "mail"], ["mail", "mail"],
+  ["instagram", "instagram"], ["threads", "threads"], ["facebook", "facebook"], ["tiktok", "tiktok"], ["twitter", "x"],
+  ["reddit", "reddit"], ["snapchat", "snapchat"], ["discord", "discord"], ["twitch", "twitch"],
+  ["youtube", "youtube"], ["netflix", "netflix"], ["spotify", "spotify"],
+  ["maps", "maps"], ["paypal", "paypal"],
+  ["calend", "calendar"], ["agenda", "calendar"],
+  ["telefon", "phone"], ["phone", "phone"], ["dialer", "phone"], ["chiamat", "phone"],
+  ["linkedin", "#00f", "in"], ["teams", "#00f", "T"], ["slack", "#f0f", "S"], ["amazon", "#ff0", "a"]
+];
+var appMemo = {};            // app già cercate: di solito sono sempre le stesse
+function findApp(src) { return appMemo[src] || (appMemo[src] = searchApp(src)); }
+function searchApp(src) {
   var n = String(src || "").toLowerCase();
-  var apps = [               // [pezzo del nome, icona] oppure [pezzo del nome, colore, lettere]
-    ["whatsapp", "whatsapp"], ["telegram", "telegram"], ["messenger", "messenger"], ["signal", "signal"],
-    ["messag", "sms"], ["sms", "sms"],
-    ["gmail", "gmail"], ["outlook", "mail"], ["mail", "mail"],
-    ["instagram", "instagram"], ["threads", "threads"], ["facebook", "facebook"], ["tiktok", "tiktok"], ["twitter", "x"],
-    ["reddit", "reddit"], ["snapchat", "snapchat"], ["discord", "discord"], ["twitch", "twitch"],
-    ["youtube", "youtube"], ["netflix", "netflix"], ["spotify", "spotify"],
-    ["maps", "maps"], ["paypal", "paypal"],
-    ["calend", "calendar"], ["agenda", "calendar"],
-    ["telefon", "phone"], ["phone", "phone"], ["dialer", "phone"], ["chiamat", "phone"],
-    ["linkedin", "#00f", "in"], ["teams", "#00f", "T"], ["slack", "#f0f", "S"], ["amazon", "#ff0", "a"]
-  ];
   if (n == "x") return ["", "x"];
-  for (var k = 0; k < apps.length; k++) if (has(n, apps[k][0])) return apps[k];
+  for (var k = 0; k < APPS.length; k++) if (has(n, APPS[k][0])) return APPS[k];
   return ["", accent(), (n[0] || "?").toUpperCase()];
 }
 function iconImage(name) { return require("Storage").read("modwatch.icons", "__ICONS__".split(" ").indexOf(name) * 298, 298); }

@@ -59,7 +59,7 @@ function showMsg(x, then, auto) {
     g.setClipRect(0, TOP - 4, 170, 175);
     body(TOP - 4, 175);
     g.setClipRect(0, 0, 175, 175);
-    scrollBar(TOP, off, maxOff);
+    scrollBar(TOP - 4, off, maxOff);
   }
   function body(y0, y1) {                               // righe di testo nella striscia y0-y1
     g.setColor(FG).setFont("Vector", 16).setFontAlign(-1, -1);
@@ -75,7 +75,7 @@ function showMsg(x, then, auto) {
     var dy = drawn - off;
     drawn = off;
     scrollArea(TOP - 4, dy, body);
-    scrollBar(TOP, off, maxOff);
+    scrollBar(TOP - 4, off, maxOff);
   }
 
   Bangle.setUI({

@@ -59,18 +59,26 @@ class Watch:
 
     async def eval(self, expr, timeout=15):
         """Valuta un'espressione JS e restituisce il valore (via JSON)."""
-        self.buf.clear()
-        await self.send("print('<'+'<<'+(()=>{try{return JSON.stringify({v:(%s)})}"
-                        "catch(e){return JSON.stringify({e:e.toString()})}})()+'>'+'>>')" % expr)
-        end = time.time() + timeout
-        while time.time() < end:
-            m = re.search(rb"<<<(.*?)>>>", self.buf, re.S)
-            if m:
-                r = json.loads(m[1].decode("latin-1"), strict=False)
+        # La risposta porta la propria lunghezza: se un pacchetto si perde la si fa ripetere
+        show = "print('<'+'<<'+__r.length+':'+__r+'>'+'>>')"
+        cmd = ("(()=>{let r;try{r=JSON.stringify({v:(%s)})}catch(e){r=JSON.stringify({e:e.toString()})}"
+               "global.__r=r})();" % expr) + show
+        for _ in range(4):
+            self.buf.clear()
+            await self.send(cmd)
+            end = time.time() + timeout
+            while time.time() < end:
+                m = re.search(rb"<<<(\d+):(.*?)>>>", self.buf, re.S)
+                if m: break
+                await asyncio.sleep(0.02)
+            else:
+                raise TimeoutError(f"Nessuna risposta a: {expr[:80]}\nRicevuto: {bytes(self.buf)[-300:]!r}")
+            if len(m[2]) == int(m[1]):
+                r = json.loads(m[2].decode("latin-1"), strict=False)
                 if "e" in r: raise RuntimeError("Errore sull'orologio: " + r["e"])
                 return r.get("v")
-            await asyncio.sleep(0.02)
-        raise TimeoutError(f"Nessuna risposta a: {expr[:80]}\nRicevuto: {bytes(self.buf)[-300:]!r}")
+            cmd = show                      # solo la risposta: l'espressione non va eseguita due volte
+        raise RuntimeError("Collegamento disturbato: avvicina l'orologio e riprova")
 
     async def read_file(self, name):
         q, out, size = json.dumps(name), b"", 0
@@ -78,6 +86,8 @@ class Watch:
         while len(out) < size:
             part = await self.eval(f"btoa(require('Storage').read({q},{len(out)},1536))")
             out += base64.b64decode(part)
+        if size and await self.crc(name) & 0xffffffff != zlib.crc32(out):
+            raise RuntimeError(f"{name}: lettura non riuscita, riprova")
         return out
 
     async def crc(self, name):
