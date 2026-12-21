@@ -104,10 +104,12 @@ function GB(e) {
     drawPage();
     return;
   }
-  // Notifica letta o cancellata sul telefono: la togliamo anche dall'orologio
+  // Letta o chiusa sul telefono: qui resta in elenco, ma non è più "da leggere".
+  // Si cancella solo con "Cancella tutte" o quando si supera il limite.
   if (e && e.t == "notify-") {
-    var all = readMsgs(), left = all.filter(function (m) { return m.id != e.id; });
-    if (left.length != all.length) { writeMsgs(left); drawClock(); }
+    var all = readMsgs(), hit = 0;
+    all.forEach(function (m) { if (m.id == e.id && m.u) { m.u = 0; hit = 1; } });
+    if (hit) { writeMsgs(all); drawClock(); }
     return;
   }
   if (!e || e.t != "notify") return;
@@ -144,6 +146,6 @@ function showNotifs() {
       };
     })(msgs[i], i);
   }
-  if (msgs.length) m["Cancella tutte"] = function () { writeMsgs([]); haptic("stop"); showNotifs(); };
+  if (msgs.length) m["Cancella tutte"] = { btn: 1, act: function () { writeMsgs([]); haptic("stop"); showNotifs(); } };
   showList(m);
 }

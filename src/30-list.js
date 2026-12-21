@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------
 //  LISTE (menu disegnati da noi, al posto di quelli di sistema)
 //  Stesso formato di E.showMenu: { "": {title, icon, back, btn}, "Voce": funzione | {value, ...} }
-//  In più: {sub: funzione} sottomenu, {value, choices: [...]} scelta, {radio, act} voce con pallino.
+//  In più: {sub: funzione} sottomenu, {value, choices: [...]} scelta, {radio, act} voce con pallino, {btn: 1, act} pulsante.
 //  Le voci si scrivono in italiano: la traduzione (T) avviene qui. raw: 1 = non tradurre
 //  - trascina su/giù per scorrere, tocca una voce per attivarla
 //  - swipe a destra: indietro, tasto: quadrante
@@ -86,6 +86,11 @@ function drawRows(y0, y1) {
   var i = Math.max(0, Math.floor((y0 - LY0 + L.off) / LRH)), end = Math.min(L.keys.length - 1, Math.floor((y1 - LY0 + L.off) / LRH));
   for (; i <= end; i++) {
     var y = LY0 + i * LRH - L.off, r = L.c[i] || (L.c[i] = rowInfo(i)), it = r.it;
+    if (it.btn) {                                       // pulsante rosso
+      g.setColor("#f00").fillRect({ x: 14, y: y + 7, x2: 161, y2: y + 40, r: 8 })
+       .setColor("#fff").setFont("Vector", r.fs).setFontAlign(0, 0).drawString(r.k, 88, y + 25);
+      continue;
+    }
     if (r.app) {                                        // notifica: icona, testo grande, riga piccola
       appIcon(it.app, 7, y + 10, r);
       g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, r.x, y + 37);

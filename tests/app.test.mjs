@@ -93,6 +93,14 @@ test("le notifiche conservate hanno un limite, nel numero e nel testo", () => {
   assert.deepEqual([run("readMsgs().length"), run("readMsgs()[4].id"), run("unreadCount()")], [5, 39, 5]);
   run("writeMsgs([])"); assert.equal(run("unreadCount()"), 0);
 });
+test("aprire una notifica, sull'orologio o sul telefono, la lascia in elenco come letta", () => {
+  const { w, run } = boot();
+  run("cfg.dnd=true"); run(N); run(N.replace("id:1", "id:2"));
+  run("showMsg(readMsgs()[0],showNotifs)"); run("GB({t:'notify-',id:2})");
+  assert.deepEqual([run("readMsgs().length"), run("unreadCount()")], [2, 0]);
+  run("showNotifs()"); assert.equal(run("L.keys[L.keys.length-1]"), "Cancella tutte");
+  run("L.m['Cancella tutte'].act()"); assert.equal(run("readMsgs().length"), 0);
+});
 test("i nomi troppo lunghi vengono tagliati, quelli corti no", () => {
   const { run } = boot();
   assert.equal(run("fit('Mario',130)"), "Mario");
