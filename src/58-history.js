@@ -8,17 +8,32 @@ function hasHealth() { return require("Storage").read("health") !== undefined; }
 function dayAgo(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
 function dayKey(d) { return "d" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
 
+// Legge un giorno direttamente dal file del sistema (formato HEALTH2: 10 byte ogni 10 minuti).
+// La libreria "health" crea un oggetto per blocco: comoda, ma richiederebbe secondi.
+// cb(blocco 0-143, testo, posizione)
+var EMPTY_HOUR = "\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF";
+EMPTY_HOUR += EMPTY_HOUR + EMPTY_HOUR; EMPTY_HOUR += EMPTY_HOUR;
+function eachBlock(d, from, to, cb) {
+  var f = require("Storage").read("health-" + d.getFullYear() + "-" + (d.getMonth() + 1) + ".raw"), h, k;
+  if (!f || f.substr(0, 7) != "HEALTH2") return;
+  f = f.substr(8 + 1450 * (d.getDate() - 1), 1440);
+  for (h = from; h < to; h++) {
+    if (f.substr(h * 60, 60) == EMPTY_HOUR) continue;
+    for (k = h * 6; k < h * 6 + 6; k++) if (f.substr(k * 10, 2) != "\xFF\xFF") cb(k, f, k * 10);
+  }
+}
+
 // Totali e valori ora per ora di un giorno
 function dayStats(d) {
-  var o = { s: 0, n: 0, b: 0, mn: 0, mx: 0, hs: [], hb: [] }, i, cnt = [];
-  for (i = 0; i < 24; i++) { o.hs.push(0); o.hb.push(0); cnt.push(0); }
-  if (hasHealth()) require("health").readDay(d, function (r) {
-    o.s += r.steps; o.hs[r.hr] += r.steps;
-    if (r.bpm > 30) {
-      o.b += r.bpm; o.n++; o.hb[r.hr] += r.bpm; cnt[r.hr]++;
-      if (!o.mn || r.bpmMin && r.bpmMin < o.mn) o.mn = r.bpmMin || r.bpm;
-      if (r.bpmMax > o.mx) o.mx = r.bpmMax;
-    }
+  var o = { s: 0, n: 0, b: 0, mn: 0, mx: 0, hs: new Uint16Array(24), hb: new Uint16Array(24) }, cnt = new Uint8Array(24), i;
+  eachBlock(d, 0, 24, function (k, f, p) {
+    var h = Math.floor(k / 6), st = f.charCodeAt(p) * 256 + f.charCodeAt(p + 1), a = f.charCodeAt(p + 2), z = f.charCodeAt(p + 3);
+    o.s += st; o.hs[h] += st;
+    if (z < 31) return;
+    if (a < 31) a = z;
+    o.b += (a + z) / 2; o.n++; o.hb[h] += (a + z) / 2; cnt[h]++;
+    if (!o.mn || a < o.mn) o.mn = a;
+    if (z > o.mx) o.mx = z;
   });
   o.b = o.n ? Math.round(o.b / o.n) : 0;
   for (i = 0; i < 24; i++) if (cnt[i]) o.hb[i] = Math.round(o.hb[i] / cnt[i]);
@@ -28,18 +43,12 @@ function dayStats(d) {
 // Notte che finisce il giorno d: dalle 18 della sera prima a mezzogiorno, in blocchi di 10 minuti.
 // Fasi stimate dal firmware in base al movimento. s: 0 sveglio, 1 leggero, 2 profondo
 function night(d) {
-  var s = [], i, best = null, a = -1, last = -1;
-  for (i = 0; i < 108; i++) s.push(0);
-  if (!hasHealth()) return null;
-  var prev = new Date(d.getTime() - 86400000);
-  function put(off) {
-    return function (r) {
-      var k = (r.hr + off) * 6 + r.min / 10;
-      if (k >= 0 && k < 108) s[k] = r.activity == "DEEP_SLEEP" ? 2 : r.activity == "LIGHT_SLEEP" ? 1 : 0;
-    };
+  var s = new Uint8Array(108), i, best = null, a = -1, last = -1;
+  function put(off) {                    // attività: 4 sonno leggero, 5 profondo
+    return function (k, f, p) { var act = f.charCodeAt(p + 7) >> 5; s[k + off] = act == 5 ? 2 : act == 4 ? 1 : 0; };
   }
-  require("health").readDay(prev, put(-18));
-  require("health").readDay(d, put(6));
+  eachBlock(new Date(d.getTime() - 86400000), 18, 24, put(-108));
+  eachBlock(d, 0, 12, put(36));
   // Il sonno principale è il tratto più lungo; un risveglio fino a un'ora non lo interrompe
   for (i = 0; i <= 108; i++) {
     if (i < 108 && s[i]) { if (a < 0) a = i; last = i; }
@@ -50,7 +59,7 @@ function night(d) {
   }
   if (!best || best.z - best.a < 11) return null;        // meno di due ore: non è una notte
   best.light = best.deep = best.awake = 0;
-  best.s = s.slice(best.a, best.z + 1);
+  best.s = [].slice.call(s, best.a, best.z + 1);
   best.s.forEach(function (x) { if (x == 2) best.deep += 10; else if (x) best.light += 10; else best.awake += 10; });
   return best;
 }
@@ -75,6 +84,18 @@ function lastWeek() {
   }
   return out;
 }
+
+// Prepara in sottofondo i giorni conclusi, uno alla volta, così lo storico si apre subito
+Bangle.on("health", function () {
+  if (!hasHealth()) return;
+  var cache = require("Storage").readJSON(DAYFILE, 1) || {};
+  for (var i = 1; i < 7; i++) if (!cache[dayKey(dayAgo(i))]) {
+    daySum(dayAgo(i), cache);
+    delete cache.dirty;
+    require("Storage").writeJSON(DAYFILE, cache);
+    return;
+  }
+});
 
 // Istogramma tra y0 e y1. base: valore alla linea di fondo
 function bars(v, c, y0, y1, base, line) {

@@ -31,6 +31,6 @@ npm run editor                                       editor su http://localhost:
 
 L'orologio accetta un solo collegamento Bluetooth alla volta. L'editor funziona con Chrome su Android e su PC; Safari su iPhone non ha il Web Bluetooth.
 
-Sull'orologio serve l'app **Scheduler** (già presente di serie) per sveglie e timer.
+Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (storico e sonno), già presenti di serie.
 
 `web/engine.js` è generato da `src/`: l'anteprima dell'editor usa lo stesso codice di disegno dell'orologio.

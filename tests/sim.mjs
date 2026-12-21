@@ -7,8 +7,19 @@ const web = f => readFileSync(new URL("../web/" + f, import.meta.url), "utf8");
 export function simulate() {
   const files = { "modwatch.icons": iconFile.toString("latin1") }, on = {}, timers = [];
   const w = { now: Date.UTC(2026, 11, 21, 12, 0, 0), ui: null, charging: false, hrm: 0, locked: true, light: false, buzz: 0, online: true, sent: [], health: [], steps: 6240 };
+  // Lo stesso formato binario che scrive il sistema
+  const healthRaw = f => {
+    const [, y, m] = f.match(/(\d+)-(\d+)/).map(Number), b = Buffer.alloc(8 + 1450 * 31, 255);
+    b.write("HEALTH2\0", 0, "latin1");
+    for (const h of w.health) if (h.date.getFullYear() == y && h.date.getMonth() + 1 == m) {
+      const p = 8 + 10 * (145 * (h.date.getDate() - 1) + h.date.getHours() * 6 + (h.date.getMinutes() / 10 | 0));
+      const act = ["UNKNOWN", "NOT_WORN", "WALKING", "EXERCISE", "LIGHT_SLEEP", "DEEP_SLEEP"].indexOf(h.activity);
+      b.set([h.steps >> 8, h.steps & 255, h.bpm, h.bpm, h.movement, 80, 40, act << 5, 0, 0], p);
+    }
+    return b.toString("latin1");
+  };
   const Storage = {
-    read: (f, o, n) => files[f] === undefined ? undefined : n ? files[f].substr(o, n) : files[f],
+    read: (f, o, n) => /^health-\d/.test(f) ? healthRaw(f) : files[f] === undefined ? undefined : n ? files[f].substr(o, n) : files[f],
     write: (f, d) => (files[f] = d, true), erase: f => { delete files[f]; },
     readJSON: f => files[f] === undefined ? undefined : JSON.parse(files[f]),
     writeJSON: (f, o) => (files[f] = JSON.stringify(o), true), list: re => Object.keys(files).filter(f => re.test(f)),

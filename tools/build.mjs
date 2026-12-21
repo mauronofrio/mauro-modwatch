@@ -23,7 +23,7 @@ async function build() {
     "modwatch.info": Buffer.from(JSON.stringify({
       id: "modwatch", name: "ModWatch", type: "clock", src: "modwatch.app.js", version, tags: "clock",
       files: "modwatch.info,modwatch.app.js,modwatch.5.boot.js,modwatch.icons",
-      data: "modwatch.json,modwatch.log.json,modwatch.msgs.json,modwatch.weather.json,modwatch.state.json,mwlang.json,mwface.*.json" }))
+      data: "modwatch.json,modwatch.log.json,modwatch.msgs.json,modwatch.weather.json,modwatch.state.json,modwatch.days.json,mwlang.json,mwface.*.json" }))
   };
   mkdirSync(new URL("build", root), { recursive: true });
   for (const f in out) writeFileSync(new URL("build/" + f, root), out[f]);

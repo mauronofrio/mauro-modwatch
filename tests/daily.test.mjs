@@ -99,3 +99,8 @@ test("allenamento: tracciato salvato, elencato, inviato, e cancellato se annulla
   gb(s, { t: "fetchRec", id: f.slice(12, 21) }); assert.equal(sent(s, "actTrk")[0].lines, "erase");
   s.run("startSport(1)"); s.w.now += 9000; fire(s, "GPS", { fix: 1, lat: 1, lon: 1, alt: NaN }); const g = s.run("sport.f"); assert.notEqual(g, f); s.run("endSport(false)"); assert.equal(s.files[g], undefined);
 });
+test("lo storico si prepara da solo, un giorno per volta", () => {
+  const s = simulate(); now(s, at(21, 18)); s.w.health.push({ date: at(20, 10), steps: 500, bpm: 70, movement: 1, activity: "WALKING" });
+  for (let i = 0; i < 6; i++) fire(s, "health", { steps: 50 });
+  const d = JSON.parse(s.files["modwatch.days.json"]); assert.equal(Object.keys(d).length, 6); assert.deepEqual(d.d20261220, [500, 70, 70, 70, 0]);
+});
