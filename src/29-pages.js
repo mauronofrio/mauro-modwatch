@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------
 //  PAGINE (swipe a sinistra dal quadrante)
-//  Ogni modulo registra la sua: PAGES.nome = { on, draw, tap } oppure { open }
-//    on    impostazione che la accende (senza: c'è sempre)
+//  Ogni modulo registra la sua: PAGES.nome = { mod, draw, tap } oppure { open }
+//    mod   impostazione che la accende (non "on": nel firmware ogni oggetto ha già una funzione on). Senza: c'è sempre
 //    draw  la disegna, tap(x, y) risponde al tocco
 //    open  apre una schermata propria
 //  Swipe a destra torna indietro, il tasto torna al quadrante.
@@ -10,7 +10,7 @@ var PAGES = {}, ORDER = ["hr", "steps", "sleep", "weather", "wallet", "apps", "s
 var page = 0, pages = ["face"];
 
 function buildPages() {
-  pages = ["face"].concat(ORDER.filter(function (k) { return !PAGES[k].on || cfg[PAGES[k].on]; }));
+  pages = ["face"].concat(ORDER.filter(function (k) { return !PAGES[k].mod || cfg[PAGES[k].mod]; }));
 }
 function goPage(i) {
   buildPages();

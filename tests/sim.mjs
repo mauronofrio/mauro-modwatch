@@ -91,6 +91,9 @@ export function simulate({ files: old, now, code = source } = {}) {
   });
   const run = c => vm.runInContext(c, ctx);
   ctx.global = run("globalThis");
+  // Nel firmware ogni oggetto ha già queste funzioni: un campo con lo stesso nome, se manca, non risulta vuoto
+  run(`for (const k of ["on", "emit", "removeListener", "removeAllListeners", "clone"])
+    Object.defineProperty(Object.prototype, k, { value() {}, writable: true, configurable: true })`);
   run(web("font.js") + web("watch-screen.js").split("// --- Ciò che engine.js")[0] + `
   class FullScreen extends Screen {
     constructor() { super(); this.theme = { fg: "#fff", bg: "#000" }; }

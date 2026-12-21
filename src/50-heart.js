@@ -67,4 +67,4 @@ function drawHR() {
   g.setColor(accent()).setFontAlign(0, 0);
   say(T("Tocca qui: storico"), 88, 159, 14);
 }
-PAGES.hr = { on: "cardio", draw: drawHR, tap: function (x, y) { if (y > 110) openHist("hr", "hr"); else startLiveHR(); } };
+PAGES.hr = { mod: "cardio", draw: drawHR, tap: function (x, y) { if (y > 110) openHist("hr", "hr"); else startLiveHR(); } };

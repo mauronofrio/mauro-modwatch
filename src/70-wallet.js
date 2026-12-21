@@ -18,7 +18,7 @@ function drawWallet() {
   g.setColor(cfg.payLocked ? "#f00" : FG).setFontAlign(0, 0);
   say(txt, 88, 142, 14);
 }
-PAGES.wallet = { on: "wallet", draw: drawWallet, tap: function () { walletTap(); } };
+PAGES.wallet = { mod: "wallet", draw: drawWallet, tap: function () { walletTap(); } };
 // Dal telefono: imposta il codice dei pagamenti e sblocca il portafoglio
 PHONE.paypin = function (e) {
   if (!/^[0-9]{4}$/.test(String(e.pin))) return;

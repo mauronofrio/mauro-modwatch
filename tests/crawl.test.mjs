@@ -32,6 +32,10 @@ test("tutti i menu e tutte le voci", () => {
   }
   assert.ok(n > 80, "voci provate: " + n);
 });
+test("App e Impostazioni ci sono sempre, anche a moduli spenti", () => {
+  const s = simulate(); s.run("cfg.cardio=cfg.passi=cfg.sleep=cfg.meteo=cfg.wallet=false;buildPages()");
+  assert.equal(s.run("pages.join()"), "face,apps,settings");
+});
 test("pagina App: al massimo 3 per schermata, swipe tra le pagine vicine", () => {
   const s = simulate(); s.run(ALL + "goApps()");
   assert.ok(s.run("(176-LY0)/LRH") <= 3);

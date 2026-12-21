@@ -177,4 +177,4 @@ function drawSleep() {
   }
   g.setColor(accent()).setFont("6x8", 1).setFontAlign(0, 0).drawString(T("Tocca: 7 giorni"), 88, 162);
 }
-PAGES.sleep = { on: "sleep", draw: drawSleep, tap: function () { openHist("sleep", "sleep"); } };
+PAGES.sleep = { mod: "sleep", draw: drawSleep, tap: function () { openHist("sleep", "sleep"); } };
