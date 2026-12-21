@@ -3,7 +3,7 @@ var VERSION = "__VERSION__";
 var APP = "modwatch", APPFILE = "modwatch.app.js";
 var FILE = "modwatch.json";
 var LOGFILE = "modwatch.log.json";       // ultimi 20 allenamenti
-var MSGFILE = "modwatch.msgs.json";      // ultime 10 notifiche
+var MSGFILE = "modwatch.msgs.json";      // ultime notifiche (quante: cfg.notifMax)
 var WFILE = "modwatch.weather.json";     // ultimo meteo ricevuto dal telefono
 var STFILE = "modwatch.state.json";      // timer, cronometro, allenamento: sopravvivono al riavvio
 var KCAL_PER_STEP = 0.04;                // stima grossolana, solo indicativa
@@ -14,7 +14,7 @@ var cfg = Object.assign({
   timer: false, timerMin: 5,
   sport: false,
   faceFile: "mwface.blu.json", accent: 3, dark: true,
-  dnd: false, notifBuzz: true, notifLight: true, meteo: true, wallet: true,
+  dnd: false, notifBuzz: true, notifLight: true, notifMax: 10, meteo: true, wallet: true,
   h12: false,           // formato 12 ore
   tz: "it",             // "it": Italia con ora legale automatica, "phone": lo decide il telefono
   payPin: "0000",       // codice provvisorio: lo imposta il telefono

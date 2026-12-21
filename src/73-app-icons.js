@@ -24,10 +24,12 @@ function findApp(src) {
   for (var k = 0; k < APPS.length; k++) if (has(n, APPS[k][0])) return APPS[k];
   return ["", accent(), (n[0] || "?").toUpperCase()];
 }
-function appIcon(src, x, y) {
-  var a = findApp(src);
+// memo: oggetto in cui ricordare icona e disegno, per non ricalcolarli mentre si scorre
+function appIcon(src, x, y, memo) {
+  memo = memo || {};
+  var a = memo.ico || (memo.ico = findApp(src));
   if (!a[2]) {
-    g.drawImage(atob(APPIMG[a[1]]), x, y);
+    g.drawImage(memo.img || (memo.img = atob(APPIMG[a[1]])), x, y);
     if (a[1] == "calendar")
       g.setColor("#000").setFont("Vector", 16).setFontAlign(0, 0).drawString(new Date().getDate(), x + 15, y + 19);
     return;

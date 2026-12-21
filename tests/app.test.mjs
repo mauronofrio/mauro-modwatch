@@ -87,6 +87,15 @@ test("ogni app in elenco ha un'immagine valida", () => {
   assert.deepEqual([...run("findApp('Instagram')")], ["instagram", "instagram"]);
   assert.equal(run("findApp('Banca')")[2], "B");
 });
+test("le notifiche conservate hanno un limite, nel numero e nel testo", () => {
+  const { run } = boot();
+  run("cfg.dnd=true");
+  for (let i = 0; i < 40; i++) run(N.replace("id:1", "id:" + i).replace("Ciao", "x".repeat(5000)));
+  assert.deepEqual([run("readMsgs().length"), run("readMsgs()[9].id"), run("readMsgs()[0].body.length"), run("unreadCount()")], [10, 39, 400, 10]);
+  run("cfg.notifMax=5;writeMsgs(readMsgs())");
+  assert.deepEqual([run("readMsgs().length"), run("readMsgs()[4].id"), run("unreadCount()")], [5, 39, 5]);
+  run("writeMsgs([])"); assert.equal(run("unreadCount()"), 0);
+});
 test("i nomi troppo lunghi vengono tagliati, quelli corti no", () => {
   const { run } = boot();
   assert.equal(run("fit('Mario',130)"), "Mario");

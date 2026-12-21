@@ -61,11 +61,11 @@ function drawList() {
     var fs = 18, x0 = it.app === undefined ? 8 : 42, yt = y + LRH / 2;
     g.setFont("Vector", fs);
     var vw = v ? g.stringWidth(v) + 8 : it.sub || it.act ? 22 : 0;
-    if (it.app !== undefined) k = fit(k, 166 - x0 - vw);
-    while (fs > 11 && g.setFont("Vector", fs).stringWidth(k) + vw > 166 - x0) fs--;
+    if (it.app !== undefined) k = it.cut || (it.cut = fit(k, 166 - x0 - vw));
+    while (fs > 11 && it.app === undefined && g.setFont("Vector", fs).stringWidth(k) + vw > 166 - x0) fs--;
     if (it.app !== undefined) {                          // notifica: icona, testo grande, riga piccola
       yt = y + 17;
-      appIcon(it.app, 7, y + 10);
+      appIcon(it.app, 7, y + 10, it);
       g.setColor(FG).setFont("6x8", 1).setFontAlign(-1, 0).drawString(it.note, x0, y + 37);
     }
     g.setColor(FG).setFont("Vector", fs).setFontAlign(-1, 0).drawString(k, x0, yt);

@@ -10,14 +10,25 @@
 function goHome() { if (sport) backToSport(); else showClock(); }
 function readMsgs() { return require("Storage").readJSON(MSGFILE, 1) || []; }
 
+// Unico punto in cui si salvano: qui valgono i limiti, così la memoria non si riempie mai.
+// Oltre cfg.notifMax si eliminano le più vecchie.
+var BODYMAX = 400;                  // caratteri di testo conservati per notifica
+var unread;                         // conteggio tenuto a mente: il quadrante lo chiede a ogni disegno
+function writeMsgs(msgs) {
+  while (msgs.length > cfg.notifMax) msgs.shift();
+  unread = undefined;
+  if (msgs.length) require("Storage").writeJSON(MSGFILE, msgs);
+  else require("Storage").erase(MSGFILE);
+}
 function unreadCount() {
-  return readMsgs().filter(function (m) { return m.u; }).length;
+  if (unread === undefined) unread = readMsgs().filter(function (m) { return m.u; }).length;
+  return unread;
 }
 
 function markRead(x) {
   var msgs = readMsgs(), changed = false;
   msgs.forEach(function (m) { if (m.d == x.d && m.u) { m.u = 0; changed = true; } });
-  if (changed) require("Storage").writeJSON(MSGFILE, msgs);
+  if (changed) writeMsgs(msgs);
 }
 
 // Schermata di una notifica: app in alto, mittente centrato, testo a capo automatico.
@@ -86,17 +97,16 @@ function GB(e) {
   // Notifica letta o cancellata sul telefono: la togliamo anche dall'orologio
   if (e && e.t == "notify-") {
     var all = readMsgs(), left = all.filter(function (m) { return m.id != e.id; });
-    if (left.length != all.length) { require("Storage").writeJSON(MSGFILE, left); drawClock(); }
+    if (left.length != all.length) { writeMsgs(left); drawClock(); }
     return;
   }
   if (!e || e.t != "notify") return;
   var msgs = readMsgs();
   // Stessa notifica aggiornata (es. chat con nuovi messaggi): sostituisce la vecchia
   msgs = msgs.filter(function (m) { return e.id === undefined || m.id != e.id; });
-  var x = { id: e.id, u: 1, d: Date.now(), src: e.src || "", title: e.title || e.sender || "", body: e.body || "" };
+  var x = { id: e.id, u: 1, d: Date.now(), src: String(e.src || "").substr(0, 24), title: String(e.title || e.sender || "").substr(0, 40), body: String(e.body || "").substr(0, BODYMAX) };
   msgs.push(x);
-  while (msgs.length > 10) msgs.shift();
-  require("Storage").writeJSON(MSGFILE, msgs);
+  writeMsgs(msgs);
   if (cfg.dnd) { drawClock(); return; }            // non disturbare: salva in silenzio
   if (cfg.notifBuzz) Bangle.buzz(200);
   // Schermo sbloccato = orologio in uso: basta la vibrazione, senza interrompere.
@@ -124,6 +134,6 @@ function showNotifs() {
       };
     })(msgs[i], i);
   }
-  if (msgs.length) m["Cancella tutte"] = function () { require("Storage").erase(MSGFILE); haptic("stop"); showNotifs(); };
+  if (msgs.length) m["Cancella tutte"] = function () { writeMsgs([]); haptic("stop"); showNotifs(); };
   showList(m);
 }

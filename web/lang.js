@@ -48,6 +48,7 @@ Colore|Color|Color|Couleur|Farbe
 Corsa|Running|Carrera|Course|Laufen
 Crono|Stopwatch|Crono|Chrono|Stoppuhr
 Cronometro|Stopwatch|Cronómetro|Chronomètre|Stoppuhr
+Da conservare|Keep|Conservar|À garder|Behalten
 Dal telefono|From phone|Del móvil|Du téléphone|Vom Handy
 Demo completata|Demo complete|Demo completada|Démo terminée|Demo beendet
 Dettaglio|Details|Detalle|Détail|Details

@@ -113,12 +113,17 @@ function showHeartMenu() {
 }
 
 function showNotifMenu() {
+  var keep = [5, 10, 20, 30];
   showList({
     "": { title: "Notifiche", back: showMainMenu },
     "Non disturbare": opt("dnd"),
     "Vibra all'arrivo": opt("notifBuzz"),
     "Accendi lo schermo": opt("notifLight"),
-    "Cancella tutte": function () { require("Storage").erase(MSGFILE); haptic("stop"); }
+    "Da conservare": {
+      value: Math.max(0, keep.indexOf(cfg.notifMax)), choices: keep.map(String),
+      onchange: function (v) { cfg.notifMax = keep[v]; save(); writeMsgs(readMsgs()); }
+    },
+    "Cancella tutte": function () { writeMsgs([]); haptic("stop"); }
   });
 }
 
