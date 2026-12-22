@@ -46,6 +46,18 @@ function defaultFaces() { return {
     { t: "circle", k: "goal", l: "META", x: 88, y: 140, r: 23, c: "#f0f", tc: "#fff" },
     { t: "circle", k: "bpm", i: "heart", x: 140, y: 140, r: 23, c: "#f00", tc: "#fff" }
   ]},
+  digitale: { name: "Digitale", bg: "#000", fg: "#fff", items: [
+    { t: "stat", k: "kcal", i: "flame", x: 6, y: 12, s: 20, c: "#ff0" },
+    { t: "stat", k: "steps", i: "steps", x: 6, y: 44, s: 20, c: "#0f0" },
+    { t: "stat", k: "bpm", i: "heart", x: 6, y: 76, s: 20, c: "#f0f" },
+    { t: "stat", k: "dist", i: "pin", u: "KM", x: 6, y: 108, s: 20, c: "#0ff" },
+    { t: "time", fmt: "HH", x: 172, y: 41, a: 1, s: 68, f: "lcd" },
+    { t: "time", fmt: "MM", x: 172, y: 111, a: 1, s: 68, f: "lcd" },
+    { t: "status", x: 6, y: 127 },
+    { t: "battery", x: 6, y: 150, w: 30 },
+    { t: "bt", x: 44, y: 149 },
+    { t: "date", fmt: "DDD dd/mo", x: 172, y: 162, a: 1, s: 18 }
+  ]},
   blu: { name: "Blu", bg: "#000", fg: "#fff", items: [
     { t: "stat", k: "kcal", i: "flame", x: 6, y: 12, s: 20, c: "#ff0" },
     { t: "stat", k: "steps", i: "steps", x: 6, y: 44, s: 20, c: "#0f0" },

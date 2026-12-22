@@ -127,9 +127,39 @@ function hand(cx, cy, a, len, w, c) {
                           cx - co * w, cy - s * w, cx - s * 10, cy + co * 10]);
 }
 
+// Cifre digitali a segmenti, squadrate (f: "lcd" negli elementi del quadrante): le disegna il quadrante,
+// non il font scelto. h come la grandezza del carattere, y il centro, a l'allineamento (-1, 0, 1).
+// Le lettere, se ci sono, usano il font normale.
+var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+function drawLCD(s, x, y, h, a, c) {
+  var H = Math.round(h * 0.9), w = Math.round(h * 0.55), t = Math.max(2, Math.round(w * 0.27)), gap = Math.max(2, Math.round(h * 0.1)),
+      i, ch, X, tot = 0, top = Math.round(y - H / 2), m = top + Math.round((H - t) / 2), sg;
+  g.setColor(c).setFontMW(h).setFontAlign(-1, 0);
+  function cw(ch) { return SEG[ch] ? w : ch == ":" ? t : ch == " " ? w / 2 : g.stringWidth(ch); }
+  for (i = 0; i < s.length; i++) tot += cw(s[i]) + (i ? gap : 0);
+  X = a < 0 ? x : a > 0 ? x - tot : Math.round(x - tot / 2);
+  for (i = 0; i < s.length; i++) {
+    ch = s[i]; sg = SEG[ch];
+    if (sg) {
+      if (sg.indexOf("a") >= 0) g.fillRect(X, top, X + w - 1, top + t - 1);
+      if (sg.indexOf("d") >= 0) g.fillRect(X, top + H - t, X + w - 1, top + H - 1);
+      if (sg.indexOf("g") >= 0) g.fillRect(X + (ch == 3 ? Math.round(w * 0.3) : 0), m, X + w - 1, m + t - 1);
+      if (sg.indexOf("f") >= 0) g.fillRect(X, top, X + t - 1, m + t - 1);
+      if (sg.indexOf("e") >= 0) g.fillRect(X, m, X + t - 1, top + H - 1);
+      if (sg.indexOf("b") >= 0) g.fillRect(X + w - t, top, X + w - 1, m + t - 1);
+      if (sg.indexOf("c") >= 0) g.fillRect(X + w - t, m, X + w - 1, top + H - 1);
+    } else if (ch == ":") {
+      g.fillRect(X, top + Math.round(H * 0.28), X + t - 1, top + Math.round(H * 0.28) + t - 1)
+       .fillRect(X, top + Math.round(H * 0.72) - t, X + t - 1, top + Math.round(H * 0.72) - 1);
+    } else if (ch != " ") g.drawString(ch, X, y);
+    X += cw(ch) + gap;
+  }
+}
+
 // Un disegnatore per ogni tipo di elemento. c: colore già risolto
 var ITEMS = {
   time: function (it, c, d) {
+    if (it.f == "lcd") return drawLCD(fmtTime(it.fmt || "HH:MM", d), it.x, it.y, it.s || 40, it.a || 0, c);
     g.setColor(c).setFontMW(it.s || 40).setFontAlign(it.a || 0, 0)
      .drawString(fmtTime(it.fmt || "HH:MM", d), it.x, it.y);
   },
@@ -284,6 +314,18 @@ function defaultFaces() { return {
     { t: "circle", k: "steps", i: "steps", x: 36, y: 140, r: 23, c: "#0f0", tc: "#000" },
     { t: "circle", k: "goal", l: "META", x: 88, y: 140, r: 23, c: "#f0f", tc: "#fff" },
     { t: "circle", k: "bpm", i: "heart", x: 140, y: 140, r: 23, c: "#f00", tc: "#fff" }
+  ]},
+  digitale: { name: "Digitale", bg: "#000", fg: "#fff", items: [
+    { t: "stat", k: "kcal", i: "flame", x: 6, y: 12, s: 20, c: "#ff0" },
+    { t: "stat", k: "steps", i: "steps", x: 6, y: 44, s: 20, c: "#0f0" },
+    { t: "stat", k: "bpm", i: "heart", x: 6, y: 76, s: 20, c: "#f0f" },
+    { t: "stat", k: "dist", i: "pin", u: "KM", x: 6, y: 108, s: 20, c: "#0ff" },
+    { t: "time", fmt: "HH", x: 172, y: 41, a: 1, s: 68, f: "lcd" },
+    { t: "time", fmt: "MM", x: 172, y: 111, a: 1, s: 68, f: "lcd" },
+    { t: "status", x: 6, y: 127 },
+    { t: "battery", x: 6, y: 150, w: 30 },
+    { t: "bt", x: 44, y: 149 },
+    { t: "date", fmt: "DDD dd/mo", x: 172, y: 162, a: 1, s: 18 }
   ]},
   blu: { name: "Blu", bg: "#000", fg: "#fff", items: [
     { t: "stat", k: "kcal", i: "flame", x: 6, y: 12, s: 20, c: "#ff0" },

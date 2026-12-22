@@ -21,11 +21,13 @@ test("il file delle impostazioni di prima si legge ancora", () => {
 test("un aggiornamento non riporta i quadranti eliminati e non tocca le modifiche", () => {
   const mio = { name: "Il mio blu", items: [{ t: "time", x: 5, y: 5 }] };
   const s = simulate({ files: { "modwatch.json": J({ facesVer: 2 }), "mwface.blu.json": J(mio) } }), f = JSON.parse(s.files["mwface.blu.json"]);
-  assert.deepEqual([s.run("faceFiles().length"), f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
+  // Arriva solo il quadrante nuovo (Digitale, versione 4): quelli eliminati non tornano
+  assert.deepEqual(s.run("faceFiles()").sort(), ["mwface.blu.json", "mwface.digitale.json"]);
+  assert.deepEqual([s.run("faceFiles().length") - 1, f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
   const t = simulate({ files: s.files }); assert.equal(JSON.parse(t.files["mwface.blu.json"]).items.length, 2);
 });
 test("gli stati attivi compaiono su ogni quadrante predefinito", () => {
-  for (const k of ["classico", "analogico", "anelli", "cerchi", "blu"]) {
+  for (const k of ["classico", "analogico", "anelli", "cerchi", "blu", "digitale"]) {
     const s = simulate(); s.run(`mwFaceChanged('mwface.${k}.json')`); const p = s.pixels(); s.run("cfg.dnd=true;cfg.alarms=[{h:7,m:0,on:true,r:'tutti'}];drawClock()"); assert.notEqual(s.pixels(), p, k);
   }
 });

@@ -1,6 +1,6 @@
 // Da quale versione esiste ogni quadrante predefinito (chi manca c'è da sempre):
 // un aggiornamento aggiunge solo quelli nuovi, senza riportare quelli eliminati.
-var FACES_VER = 3, FACES_NEW = {};
+var FACES_VER = 4, FACES_NEW = { digitale: 4 };
 function installDefaults(old) {
   var d = defaultFaces(), S = require("Storage");
   for (var k in d) {

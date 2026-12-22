@@ -8,7 +8,7 @@
   python tools/watch.py trust                    autorizza questo PC: altrimenti l'orologio accetta solo il telefono
   python tools/watch.py pair                     abbina questo PC con un codice (va fatto prima che il blocco sia attivo)
   python tools/watch.py log [secondi]            mostra console ed errori in diretta
-  python tools/watch.py font <id>|serie          mette un font di assets/fonts sull'orologio (come l'app)
+  python tools/watch.py font <id>|<file.bin>|serie  mette un font sull'orologio (come l'app)
 """
 import asyncio, base64, json, re, subprocess, sys, time, zlib
 from pathlib import Path
@@ -165,7 +165,8 @@ async def font(w, fid="serie", *_):
     await w.eval("(require('Storage').list(/^mwfont\\./).forEach(f=>require('Storage').erase(f)),1)", timeout=30)
     files = {}
     if fid != "serie":
-        pack, o = (ROOT / "assets" / "fonts" / f"{fid}.bin").read_bytes(), 0
+        src = Path(fid) if fid.endswith(".bin") else ROOT / "assets" / "fonts" / f"{fid}.bin"
+        pack, o = src.read_bytes(), 0
         while o < len(pack):
             n = pack[o]; name = pack[o + 1:o + 1 + n].decode("latin-1")
             size = int.from_bytes(pack[o + 1 + n:o + 5 + n], "little")
