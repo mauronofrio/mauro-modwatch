@@ -34,12 +34,43 @@ function scrollBar(top, off, maxOff) {
   var view = 176 - top, bh = Math.max(12, Math.round(view * view / (view + maxOff))), by = top + Math.round((view - bh) * off / maxOff);
   g.setColor(g.theme.bg).fillRect(171, top, 175, 175).setColor(accent()).fillRect(172, by, 174, by + bh - 1);
 }
-// Accorcia un testo con ".." perché stia in w pixel, col font già impostato
+// Emoji: il telefono le manda come "\x01" + 8 cifre esadecimali e salva a parte l'immagine (mwe.<cifre>).
+// Qui il segnaposto diventa l'immagine ("\0" + immagine: drawString, stringWidth e wrapString la sanno disegnare).
+// Un segnaposto troncato o senza immagine sparisce.
+function emo(s) {
+  s = String(s);
+  var i = s.indexOf("\x01"), o = "", j = 0, k, im;
+  if (i < 0) return s;
+  while (i >= 0) {
+    o += s.substring(j, i);
+    k = s.substr(i + 1, 8);
+    im = k.length == 8 && require("Storage").read("mwe." + k);
+    if (im) o += "\0" + im;
+    j = i + 9;
+    i = s.indexOf("\x01", j);
+  }
+  return o + s.substring(j);
+}
+// Accorcia un testo con ".." perché stia in w pixel, col font già impostato. Con le emoji, a pezzi interi
 function fit(t, w) {
   t = String(t);
-  var tw = g.stringWidth(t), n;
+  if (t.indexOf("\0") < 0) t = emo(t);
+  var tw = g.stringWidth(t), n, u = [], i = 0, l, b;
   if (tw <= w) return t;
   w -= g.stringWidth("..");
+  if (t.indexOf("\0") >= 0) {
+    while (i < t.length) {
+      l = 1;
+      if (t[i] == "\0") {                                // immagine: intestazione, tavolozza, punti
+        b = t.charCodeAt(i + 3);
+        l = 4 + (b & 128 ? 1 : 0) + (b & 64 ? 2 << (b & 31) : 0) + Math.ceil(t.charCodeAt(i + 1) * t.charCodeAt(i + 2) * (b & 31) / 8);
+      }
+      u.push(t.substr(i, l));
+      i += l;
+    }
+    while (u.length > 1 && g.stringWidth(u.join("")) > w) u.pop();
+    return u.join("").trim() + "..";
+  }
   n = Math.max(1, Math.floor(t.length * w / tw));       // stima, poi si aggiusta di poche lettere
   while (n < t.length && g.stringWidth(t.substr(0, n + 1)) <= w) n++;
   while (n > 1 && g.stringWidth(t.substr(0, n)) > w) n--;
@@ -47,8 +78,8 @@ function fit(t, w) {
 }
 // Scrive una riga che sta sempre in w pixel: se serve la rimpicciolisce. Colore e allineamento già impostati
 function say(s, x, y, size, w) {
-  g.setFont("Vector", size);
-  while (size > 9 && g.stringWidth(s) > (w || 168)) g.setFont("Vector", --size);
+  g.setFontMW(size);
+  while (size > 9 && g.stringWidth(s) > (w || 168)) g.setFontMW(--size);
   g.drawString(s, x, y);
 }
 function readLog() { return require("Storage").readJSON(LOGFILE, 1) || []; }

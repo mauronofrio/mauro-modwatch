@@ -11,9 +11,9 @@ function drawSwApp(tick) {
     g.reset().clearRect(0, 40, 175, 84);
   } else appHead("stopwatch", "Cronometro");
   var t = swTime(), txt = fmtSw(t);
-  g.setColor(FG).setFont("Vector", txt.length > 7 ? 28 : 36).setFontAlign(0, 0).drawString(txt, 88, 62);
+  g.setColor(FG).setFontMW(txt.length > 7 ? 28 : 36).setFontAlign(0, 0).drawString(txt, 88, 62);
   if (tick) return;
-  g.setFont("Vector", 15);
+  g.setFontMW(15);
   for (var i = sw.laps.length - 1, row = 0; i >= 0 && row < 3; i--, row++) {
     var lap = sw.laps[i] - (i ? sw.laps[i - 1] : 0);
     g.setColor(row ? FG : accent()).setFontAlign(-1, 0).drawString(T("Giro") + " " + (i + 1), 14, 95 + row * 17);

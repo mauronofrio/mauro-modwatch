@@ -21,8 +21,15 @@ export async function release(dir = "release") {
     writeFileSync(join(dir, "editor-" + f), data);
     return { name: f, asset: "editor-" + f, size: data.length, sha256: createHash("sha256").update(data).digest("hex") };
   });
+  // I font (tools/fonts.py): un pacchetto per font, che l'app scarica e scrive sull'orologio quando lo si sceglie
+  const index = JSON.parse(readFileSync(new URL("../assets/fonts/fonts.json", import.meta.url)));
+  const fonts = index.map(({ id, name }) => {
+    const data = readFileSync(new URL(`../assets/fonts/${id}.bin`, import.meta.url));
+    writeFileSync(join(dir, `font-${id}.bin`), data);
+    return { id, name, asset: `font-${id}.bin`, size: data.length, sha256: createHash("sha256").update(data).digest("hex") };
+  });
   // L'app avvia questo file dopo l'installazione
-  const manifest = { app: "mauro-modwatch", version, start: "modwatch.app.js", files, editor };
+  const manifest = { app: "mauro-modwatch", version, start: "modwatch.app.js", files, editor, fonts };
   writeFileSync(join(dir, "modwatch-release.json"), JSON.stringify(manifest, null, 1));
   return manifest;
 }

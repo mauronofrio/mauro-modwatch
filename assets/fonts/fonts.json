@@ -1,0 +1,18 @@
+[
+ {
+  "id": "pixel",
+  "name": "Pixel"
+ },
+ {
+  "id": "tondo",
+  "name": "Arrotondato"
+ },
+ {
+  "id": "stretto",
+  "name": "Stretto"
+ },
+ {
+  "id": "leggibile",
+  "name": "Leggibile"
+ }
+]

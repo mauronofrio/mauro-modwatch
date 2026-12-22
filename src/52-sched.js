@@ -130,7 +130,7 @@ function nextRing() {
   ringStop = function () { end(0); };
   appHead(alarm ? "bell" : find ? "phone" : "timer", alarm ? "Sveglia" : find ? "Orologio" : "Timer");
   g.setColor(FG).setFontAlign(0, 0);
-  if (alarm) g.setFont("Vector", cfg.h12 ? 36 : 56).drawString(clk(new Date()), 88, 72);
+  if (alarm) g.setFontMW(cfg.h12 ? 36 : 56).drawString(clk(new Date()), 88, 72);
   else say(find ? T("Sono qui!") : T("Tempo scaduto!"), 88, 76, 22);
   if (alarm) say(T("Tasto: spegni"), 88, 118, 18);
   btns(alarm ? "POSTICIPA 10'" : "FERMA");

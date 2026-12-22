@@ -72,6 +72,7 @@ class Screen {
   }
 
   setFont(f, s) { this.font = f; this.size = s || 1; return this; }
+  setFontMW(h) { return this.setFont("Vector", h); }    // sull'orologio: il font scelto dal telefono
   setFontAlign(x, y) { this.ax = x; this.ay = y; return this; }
   charWidth(c) {
     if (this.font != "Vector") return 6 * this.size;

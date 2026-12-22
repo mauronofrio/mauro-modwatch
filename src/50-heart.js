@@ -48,7 +48,7 @@ function startLiveHR() {
 
 function drawHR() {
   pageTitle("heart", "#f00", "Battito");
-  g.setColor(FG).setFont("Vector", 56).setFontAlign(0, 0).drawString(lastBpm ? String(lastBpm) : "--", 88, 56);
+  g.setColor(FG).setFontMW(56).setFontAlign(0, 0).drawString(lastBpm ? String(lastBpm) : "--", 88, 56);
   say("bpm", 88, 86, 14);
   var st = hrLive ? T("Misura in corso...") : T("Tocca per misurare ora");
   g.setColor(hrLive ? "#f00" : FG);

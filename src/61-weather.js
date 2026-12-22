@@ -75,15 +75,15 @@ function drawWeather() {
     return;
   }
   var t = String(Math.round(w.temp - 273.15)), tw;
-  g.setFont("Vector", 52).drawString(t, 82, 54);
+  g.setFontMW(52).drawString(t, 82, 54);
   tw = g.stringWidth(t);
   g.drawCircle(82 + tw / 2 + 8, 36, 4);                 // simbolo dei gradi
   skyIcon(w.k === undefined ? -1 : w.k, 12, 46);
   if (w.hi !== undefined) {
-    g.setFont("Vector", 16).setColor("#f00").drawString(deg(Math.round(w.hi - 273.15)), 156, 42);
+    g.setFontMW(16).setColor("#f00").drawString(deg(Math.round(w.hi - 273.15)), 156, 42);
     g.setColor(g.theme.dark ? "#0ff" : "#00f").drawString(deg(Math.round(w.lo - 273.15)), 156, 64);
   }
-  g.setColor(FG).setFont("Vector", 18).drawString(fit(w.txt || "", 164), 88, 92);
+  g.setColor(FG).setFontMW(18).drawString(fit(w.txt || "", 164), 88, 92);
   if (w.hum !== undefined) say(T("Umidità") + " " + w.hum + "%", 88, 112, 14);
   if (w.wind !== undefined) say(T("Vento") + " " + Math.round(w.wind) + " km/h", 88, 127, 14);
   say(T("Aggiornato") + " " + clk(new Date(w.time)), 88, 142, 14);
@@ -96,10 +96,10 @@ function openForecast() {
     var d0 = new Date(weather.dt);
     weather.days.slice(0, 5).forEach(function (x, i) {  // il primo è domani
       var y = 45 + i * 28, d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1 + i, 12);
-      g.setColor(FG).setFont("Vector", 18).setFontAlign(-1, 0).drawString(GIORNI[d.getDay()], 8, y);
+      g.setColor(FG).setFontMW(18).setFontAlign(-1, 0).drawString(GIORNI[d.getDay()], 8, y);
       skyIcon(x.k, 48, y - 8);
-      g.setColor(FG).setFont("Vector", 18).setFontAlign(1, 0).drawString(deg(x.h), 104, y);
-      g.setColor(g.theme.dark ? "#0ff" : "#00f").setFont("Vector", 16).drawString(deg(x.l), 140, y);
+      g.setColor(FG).setFontMW(18).setFontAlign(1, 0).drawString(deg(x.h), 104, y);
+      g.setColor(g.theme.dark ? "#0ff" : "#00f").setFontMW(16).drawString(deg(x.l), 140, y);
       say(x.r + "%", 174, y, 12);
     });
   }, function () {}, 0, function () { goTo("weather"); });

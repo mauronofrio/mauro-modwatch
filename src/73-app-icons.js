@@ -36,10 +36,10 @@ function appIcon(src, x, y, memo) {
   if (!a[2]) {
     g.drawImage(memo.img || (memo.img = iconImage(a[1])), x, y);
     if (a[1] == "calendar")
-      g.setColor("#000").setFont("Vector", 16).setFontAlign(0, 0).drawString(new Date().getDate(), x + 15, y + 19);
+      g.setColor("#000").setFontMW(16).setFontAlign(0, 0).drawString(new Date().getDate(), x + 15, y + 19);
     return;
   }
   g.setColor(a[1]).fillRect({ x: x, y: y, x2: x + 27, y2: y + 27, r: 6 });
   g.setColor(a[1] == "#00f" || a[1] == "#f00" || a[1] == "#f0f" ? "#fff" : "#000")
-   .setFont("Vector", 20).setFontAlign(0, 0).drawString(a[2], x + 15, y + 15);
+   .setFontMW(20).setFontAlign(0, 0).drawString(a[2], x + 15, y + 15);
 }

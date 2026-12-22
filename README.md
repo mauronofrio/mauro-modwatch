@@ -6,7 +6,7 @@ Orologio modulare per Bangle.js 2, in stile Amazfit Bip: quadranti, notifiche, t
 | --- | --- |
 | `src/` | L'app dell'orologio, un file per modulo, uniti in ordine numerico |
 | `web/` | Editor di quadranti e lingue: si collega all'orologio via Bluetooth |
-| `assets/` | Icone delle app, generate da `tools/icons.mjs` |
+| `assets/` | Icone delle app (`tools/icons.mjs`) e font a pixel (`tools/fonts.py`) |
 | `tools/` | Compilazione e invio all'orologio |
 | `tests/` | Controlli automatici su traduzioni, quadranti e invio |
 
@@ -27,6 +27,7 @@ python -m venv .venv
 .venv/Scripts/python tools/watch.py pair             abbina questo PC con un codice (prima di attivare il blocco)
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
+.venv/Scripts/python tools/watch.py font tondo       mette un font sull'orologio (serie = quello di serie)
 npm run emu                                          orologio virtuale su http://localhost:8090
 npx bangle-emulator push | eval | screenshot | tap | swipe   come watch.py, sull'orologio virtuale
 npm test                                             controlli automatici
@@ -36,6 +37,8 @@ npm run editor                                       editor su http://localhost:
 L'orologio accetta un solo collegamento Bluetooth alla volta. L'editor funziona con Chrome su Android e su PC; Safari su iPhone non ha il Web Bluetooth.
 
 Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (storico e sonno), già presenti di serie.
+
+Font ed emoji: l'app del telefono scrive sull'orologio un solo font alla volta, scelto tra quelli della versione pubblicata (`assets/fonts/`); senza, ModWatch usa il carattere Vector. Le emoji le disegna il telefono e le manda come piccole immagini (file `mwe.*`), che l'orologio inserisce nel testo.
 
 `web/engine.js` è generato da `src/`: l'anteprima dell'editor usa lo stesso codice di disegno dell'orologio.
 

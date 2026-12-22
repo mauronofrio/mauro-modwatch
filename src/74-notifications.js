@@ -34,8 +34,8 @@ function showMsg(x, then, auto) {
   function seen() { if (to) clearTimeout(to); if (msgAuto) { msgAuto = 0; markRead(x); } }
   if (!auto) markRead(x);
   var off = 0, drawn = 0, q, to, LH = 19, TOP = 44;
-  g.setFont("Vector", 16);
-  var lines = g.wrapString(x.body || "", 158);
+  g.setFontMW(16);
+  var lines = g.wrapString(emo(x.body || ""), 158);
   var maxOff = Math.max(0, lines.length * LH - (176 - TOP - 4));
   var d = new Date(x.d);
 
@@ -43,9 +43,9 @@ function showMsg(x, then, auto) {
     FG = g.theme.fg; BG = g.theme.bg;
     g.reset().clear();
     appIcon(x.src, 7, 5);
-    g.setColor(accent()).setFont("Vector", 14).setFontAlign(-1, 0);
+    g.setColor(accent()).setFontMW(14).setFontAlign(-1, 0);
     g.drawString(fit(clk(d) + "  " + (x.src || T("Notifica")), 130), 42, 9);
-    g.setColor(FG).setFont("Vector", 18);
+    g.setColor(FG).setFontMW(18);
     g.drawString(fit(x.title || "", 130), 42, 27);
     g.setColor(accent()).drawLine(8, TOP - 6, 167, TOP - 6);
     drawn = off;
@@ -55,7 +55,7 @@ function showMsg(x, then, auto) {
     scrollBar(TOP - 4, off, maxOff);
   }
   function body(y0, y1) {                               // righe di testo nella striscia y0-y1
-    g.setColor(FG).setFont("Vector", 16).setFontAlign(-1, -1);
+    g.setColor(FG).setFontMW(16).setFontAlign(-1, -1);
     for (var i = Math.max(0, Math.floor((y0 - TOP + off) / LH)); i < lines.length; i++) {
       var y = TOP + i * LH - off;
       if (y > y1) return;
@@ -142,7 +142,7 @@ function showNotifs() {
     (function (x, i) {
       var d = new Date(x.d);
       m["n" + i] = {
-        txt: String(x.title || x.src || T("Notifica")).substr(0, 24), note: clk(d) + " " + String(x.src || "").substr(0, 13),
+        txt: String(x.title || x.src || T("Notifica")).substr(0, 60), note: clk(d) + " " + String(x.src || "").substr(0, 13),
         app: x.src, dot: x.u, sub: function () { showMsg(x, showNotifs); }
       };
     })(msgs[i], i);

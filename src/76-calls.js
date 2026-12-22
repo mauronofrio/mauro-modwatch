@@ -23,7 +23,7 @@ function endCall() {
 function callHead() {
   if (!callNow.src) return appHead("phone", "Chiamata");
   FG = g.theme.fg; BG = g.theme.bg;
-  g.reset().clear().setFont("Vector", 18);
+  g.reset().clear().setFontMW(18);
   var t = fit(callNow.src, 120), x = Math.round(88 - (32 + g.stringWidth(t)) / 2);
   appIcon(callNow.src, x, 1);
   g.setColor(FG).setFontAlign(-1, 0).drawString(t, x + 32, 15);
@@ -49,8 +49,8 @@ function showCall() {
   }
   function draw() {
     callHead();
-    g.setFont("Vector", 24);
-    var l = g.wrapString(callNow.name, 164), y = l.length > 1 ? 62 : 74;
+    g.setFontMW(24);
+    var l = g.wrapString(emo(callNow.name), 164), y = l.length > 1 ? 62 : 74;
     g.setColor(FG).setFontAlign(0, 0).drawString(fit(l[0], 164), 88, y);
     if (l[1]) g.drawString(fit(l.slice(1).join(" "), 164), 88, y + 28);
     say(callNow.number, 88, 118, 16);

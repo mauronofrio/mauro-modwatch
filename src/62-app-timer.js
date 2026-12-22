@@ -13,10 +13,10 @@ function drawTimerApp(tick) {
   else g.reset().clearRect(46, 72, 130, 97);
   if (all) arc(88, 86, 50, 5, ring / 60, accent());
   ringAt = ring;
-  g.setColor(FG).setFont("Vector", 30).setFontAlign(0, 0).drawString(txt, 88, 86);
+  g.setColor(FG).setFontMW(30).setFontAlign(0, 0).drawString(txt, 88, 86);
   if (tick) return;
   if (idle) {
-    g.setColor(accent()).setFont("Vector", 32).drawString("-", 16, 86).drawString("+", 160, 86);
+    g.setColor(accent()).setFontMW(32).drawString("-", 16, 86).drawString("+", 160, 86);
     btns("AVVIA");
   } else btns("AZZERA", timerEnd ? "PAUSA" : "RIPRENDI");
 }
@@ -27,7 +27,7 @@ function openTimer() {
     cfg.timerMin = Math.max(1, Math.min(120, cfg.timerMin + d));
     if (wide || cfg.timerMin > 99) return drawTimerApp();
     g.reset().clearRect(46, 72, 130, 97);               // solo le cifre: tenendo premuto va veloce
-    g.setColor(FG).setFont("Vector", 30).setFontAlign(0, 0).drawString(pad(cfg.timerMin) + ":00", 88, 86);
+    g.setColor(FG).setFontMW(30).setFontAlign(0, 0).drawString(pad(cfg.timerMin) + ":00", 88, 86);
   }
   var h = holder(function (x, y) { return y > 134 || y < LY0 || !idle() ? 0 : x < 60 ? -1 : x > 116 ? 1 : 0; }, min);
   openApp(drawTimerApp, function (x, y) {

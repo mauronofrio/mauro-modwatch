@@ -22,7 +22,7 @@ global.mwPass = function (k) {
     appHead("bt", "Abbinamento");
     g.setColor(FG).setFontAlign(0, 0);
     say(k.substr(0, 3) + " " + k.substr(3), 88, 84, 44);
-    g.setFont("Vector", 16);
+    g.setFontMW(16);
     g.wrapString(T("Inseriscilo sul telefono"), 164).forEach(function (l, i) { g.drawString(l, 88, 136 + i * 20); });
   }, goHome, 0, goHome, { awake: 40, busy: 1, close: function () { passOn = 0; } });
   passOn = 1;
@@ -31,7 +31,7 @@ global.mwPassDone = function () { if (passOn) { haptic("ok"); goHome(); } };
 function showNewPhone(back) {
   openApp(function () {
     appHead("phone", "Nuovo telefono");
-    g.setColor(FG).setFont("Vector", 16).setFontAlign(0, 0);
+    g.setColor(FG).setFontMW(16).setFontAlign(0, 0);
     g.wrapString(T("Per collegarlo si cancellano prima tutti i dati dell'orologio"), 164)
       .forEach(function (l, i) { g.drawString(l, 88, 52 + i * 20); });
     btns("RIFIUTA", "CANCELLA");

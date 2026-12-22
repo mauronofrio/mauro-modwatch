@@ -141,7 +141,7 @@ function openHist(kind, pageName) {
       g.setFont("6x8", 1).setFontAlign(0, 0);
       [0, 6, 12, 18].forEach(function (h) { g.drawString(h, 12 + h * 6.67, 153); });
     }
-    g.setColor(FG).setFont("Vector", 26).setFontAlign(0, 0).drawString(txt, 88, 45);
+    g.setColor(FG).setFontMW(26).setFontAlign(0, 0).drawString(txt, 88, 45);
     say(sub, 88, 67, 14);
     if (kind != "sleep") g.setColor(accent()).drawString(T(week ? "Tocca: oggi" : "Tocca: 7 giorni"), 88, 168);
   }
@@ -160,7 +160,7 @@ function drawSleep() {
     say(T("Nessun dato per stanotte"), 88, 72, 16);
     say(T("Indossalo mentre dormi"), 88, 94, 16);
   } else {
-    g.setFont("Vector", 32).drawString(fmtHM(n.light + n.deep), 88, 43);
+    g.setFontMW(32).drawString(fmtHM(n.light + n.deep), 88, 43);
     say(nightClock(n.a) + " - " + nightClock(n.z + 1), 88, 67, 14);
     var w = 160 / n.s.length;
     n.s.forEach(function (x, i) {

@@ -3,6 +3,17 @@
 //  Questo file è usato anche dall'editor sul telefono (web/), che
 //  fornisce un proprio "g": l'anteprima usa quindi lo stesso codice.
 // ---------------------------------------------------------------
+// Carattere di tutto l'orologio: quello scelto dal telefono (mwfont.json, mwfont.<h> e mwfont.<h>w nella
+// memoria dei file: non occupa RAM), altrimenti Vector. Di un font si usa la grandezza più grande che non supera h.
+// L'editor sul telefono non ha require né Graphics: lì resta Vector.
+var FONT = typeof require == "function" && require("Storage").readJSON("mwfont.json", 1), FONTC = {};
+if (typeof Graphics != "undefined") Graphics.prototype.setFontMW = function (h) {
+  if (!FONT) return this.setFont("Vector", h);
+  var a = FONT.sizes, s = a[0], i, c;
+  for (i = 0; i < a.length; i++) if (a[i] <= h) s = a[i];
+  c = FONTC[s] || (FONTC[s] = [require("Storage").read("mwfont." + s), require("Storage").read("mwfont." + s + "w")]);
+  return this.setFontCustom(c[0], 32, c[1], s);
+};
 function fmtTime(f, d) {
   var H = d.getHours();
   return f.replace("HH", pad(cfg.h12 ? H % 12 || 12 : H)).replace("hh", pad(H % 12 || 12))
@@ -118,29 +129,29 @@ function hand(cx, cy, a, len, w, c) {
 // Un disegnatore per ogni tipo di elemento. c: colore già risolto
 var ITEMS = {
   time: function (it, c, d) {
-    g.setColor(c).setFont("Vector", it.s || 40).setFontAlign(it.a || 0, 0)
+    g.setColor(c).setFontMW(it.s || 40).setFontAlign(it.a || 0, 0)
      .drawString(fmtTime(it.fmt || "HH:MM", d), it.x, it.y);
   },
   date: function (it, c, d) {
-    g.setColor(c).setFont("Vector", it.s || 16).setFontAlign(it.a || 0, 0)
+    g.setColor(c).setFontMW(it.s || 16).setFontAlign(it.a || 0, 0)
      .drawString(fmtDate(it.fmt || "dd/mo", d), it.x, it.y);
   },
   text: function (it, c, d) {
-    g.setColor(c).setFont("Vector", it.s || 14).setFontAlign(it.a || 0, 0)
+    g.setColor(c).setFontMW(it.s || 14).setFontAlign(it.a || 0, 0)
      .drawString(it.k ? val(it.k) : it.v, it.x, it.y);
   },
   stat: function (it, c, d) {
     var v, tx;
     tx = it.x + (it.i ? 20 : 0); v = val(it.k);
     if (it.i) icon(it.i, it.x, it.y, c);
-    g.setColor(col(it.tc)).setFont("Vector", it.s || 18).setFontAlign(-1, 0).drawString(v, tx, it.y + 8);
+    g.setColor(col(it.tc)).setFontMW(it.s || 18).setFontAlign(-1, 0).drawString(v, tx, it.y + 8);
     if (it.u) { tx += g.stringWidth(v) + 3; g.setFont("6x8", 1).drawString(it.u, tx, it.y + 11); }
   },
   tile: function (it, c, d) {
     var tx;
     tx = it.x + it.w / 2;
     g.setColor(c).setFont("6x8", 1).setFontAlign(0, 0).drawString(it.l, tx, it.y + 16);
-    g.setFont("Vector", it.s || 22).drawString(val(it.k), tx, it.y + 40);
+    g.setFontMW(it.s || 22).drawString(val(it.k), tx, it.y + 40);
     if (it.bar) {
       var bx = it.x + 8, bw = it.w - 16;
       g.setColor(FG).drawRect(bx, it.y + 56, bx + bw, it.y + 61);
@@ -160,7 +171,7 @@ var ITEMS = {
       g.setColor(tc).setFont("6x8", 1).setFontAlign(0, 0).drawString(val(it.k), it.x, it.y + 9);
     } else {
       if (it.l) g.setColor(tc).setFont("6x8", 1).setFontAlign(0, 0).drawString(it.l, it.x, it.y - 7);
-      g.setColor(tc).setFont("Vector", 14).setFontAlign(0, 0).drawString(val(it.k), it.x, it.y + (it.l ? 7 : 0));
+      g.setColor(tc).setFontMW(14).setFontAlign(0, 0).drawString(val(it.k), it.x, it.y + (it.l ? 7 : 0));
     }
   },
   // Percentuale dentro la batteria (p: 0 per toglierla), con sotto una barretta del livello

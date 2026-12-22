@@ -255,7 +255,7 @@ function showInfo() {
      [T("Telefono"), own ? T("Abbinato") : T("Nessuno")]
     ].forEach(function (r, i) {
       var y = LY0 + 60 + i * 18;
-      g.setFont("Vector", 14).setFontAlign(-1, 0).setColor(FG).drawString(fit(r[0], 80), 12, y);
+      g.setFontMW(14).setFontAlign(-1, 0).setColor(FG).drawString(fit(r[0], 80), 12, y);
       g.setFontAlign(1, 0).setColor(accent()).drawString(fit(r[1], 80), 164, y);
     });
   }, function () {}, 0, showMainMenu);

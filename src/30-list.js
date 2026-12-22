@@ -73,11 +73,11 @@ function rowInfo(i) {
   if (it.txt) k = it.txt; else if (!it.raw) k = T(k);
   if (it.choices) v = T(it.choices[it.value]);
   else if (typeof it == "object" && it.value !== undefined) v = T(it.format ? it.format(it.value) : String(it.value));
-  g.setFont("Vector", fs);
+  g.setFontMW(fs);
   var w = 166 - x - (v ? g.stringWidth(v) + 8 : it.sub || it.act && !it.ico ? 22 : 0);
   if (app) k = fit(k, w);
-  else while (fs > 11 && g.stringWidth(k) > w) g.setFont("Vector", --fs);
-  if (app) { g.setFont("Vector", 13); v = fit(it.note, it.dot ? 112 : 124); }
+  else while (fs > 11 && g.stringWidth(k) > w) g.setFontMW(--fs);
+  if (app) { g.setFontMW(13); v = fit(it.note, it.dot ? 112 : 124); }
   return { k: k, v: v, fs: fs, x: x, app: app, it: it };
 }
 
@@ -88,21 +88,21 @@ function drawRows(y0, y1) {
     var y = LY0 + i * LRH - L.off, r = L.c[i] || (L.c[i] = rowInfo(i)), it = r.it;
     if (it.btn) {                                       // pulsante rosso
       g.setColor("#f00").fillRect({ x: 14, y: y + 7, x2: 161, y2: y + 40, r: 8 })
-       .setColor("#fff").setFont("Vector", r.fs).setFontAlign(0, 0).drawString(r.k, 88, y + 25);
+       .setColor("#fff").setFontMW(r.fs).setFontAlign(0, 0).drawString(r.k, 88, y + 25);
       continue;
     }
     if (r.app) {                                        // notifica: icona, testo grande, riga piccola
       appIcon(it.app, 7, y + 10, r);
-      g.setColor(FG).setFont("Vector", 13).setFontAlign(-1, 0).drawString(r.v, r.x, y + 37);
+      g.setColor(FG).setFontMW(13).setFontAlign(-1, 0).drawString(r.v, r.x, y + 37);
     }
     if (it.ico) {                                       // app: icona in un cerchio pieno
       var bg = BG, a = accent();
       g.setColor(a).fillCircle(28, y + 23, 19);
       BG = a; icon(it.ico, 20, y + 15, bg); BG = bg;    // i vuoti dell'icona prendono il colore del cerchio
     }
-    g.setColor(FG).setFont("Vector", r.fs).setFontAlign(-1, 0).drawString(r.k, r.x, r.app ? y + 17 : y + 24)
+    g.setColor(FG).setFontMW(r.fs).setFontAlign(-1, 0).drawString(r.k, r.x, r.app ? y + 17 : y + 24)
      .drawLine(8, y + 47, 167, y + 47);
-    if (r.v && !r.app) g.setColor(accent()).setFont("Vector", 18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
+    if (r.v && !r.app) g.setColor(accent()).setFontMW(18).setFontAlign(1, 0).drawString(r.v, 167, y + 24);
     else if (it.dot) g.setColor(accent()).fillCircle(161, y + 24, 5);      // da leggere
     else if (it.sub) g.setColor(accent()).drawPoly([158, y + 17, 165, y + 24, 158, y + 31]).drawPoly([159, y + 17, 166, y + 24, 159, y + 31]);
     else if (it.act && !it.ico) {
@@ -180,7 +180,7 @@ function showNumEdit(k, it) {
     touch: function (n, e) { if (e && !h.tap(e.x, e.y) && e.y > 134) done(); }
   });
   appHead(null, k);
-  g.setColor(accent()).setFont("Vector", 40).setFontAlign(0, 0).drawString("-", 20, 90).drawString("+", 156, 90);
+  g.setColor(accent()).setFontMW(40).setFontAlign(0, 0).drawString("-", 20, 90).drawString("+", 156, 90);
   btns("OK");
   num();
 }

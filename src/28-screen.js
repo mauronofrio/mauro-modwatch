@@ -55,11 +55,11 @@ function openApp(draw, touch, ms, back, o) {
 // Titolo centrato in alto: icona + testo, come blocco unico
 function pageTitle(ic, c, txt) {
   txt = T(txt);
-  g.setFont("Vector", 18);
+  g.setFontMW(18);
   var iw = ic ? 22 : 0;
   var x0 = Math.round(88 - (iw + g.stringWidth(txt)) / 2);
   if (ic) icon(ic, x0, 6, c);
-  g.setColor(FG).setFont("Vector", 18).setFontAlign(-1, 0).drawString(txt, x0 + iw, 14);
+  g.setColor(FG).setFontMW(18).setFontAlign(-1, 0).drawString(txt, x0 + iw, 14);
 }
 function appHead(ic, txt) {
   FG = g.theme.fg; BG = g.theme.bg;

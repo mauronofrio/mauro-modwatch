@@ -8,6 +8,7 @@
   python tools/watch.py trust                    autorizza questo PC: altrimenti l'orologio accetta solo il telefono
   python tools/watch.py pair                     abbina questo PC con un codice (va fatto prima che il blocco sia attivo)
   python tools/watch.py log [secondi]            mostra console ed errori in diretta
+  python tools/watch.py font <id>|serie          mette un font di assets/fonts sull'orologio (come l'app)
 """
 import asyncio, base64, json, re, subprocess, sys, time, zlib
 from pathlib import Path
@@ -158,6 +159,28 @@ async def push(w, *args):
     print("In esecuzione:", await w.eval("global.__FILE__||'(nessuna)'"))
 
 
+async def font(w, fid="serie", *_):
+    """Come l'app: toglie il font attuale, scrive i file del pacchetto (mwfont.json per ultimo) e ricarica."""
+    t = time.time()
+    await w.eval("(require('Storage').list(/^mwfont\\./).forEach(f=>require('Storage').erase(f)),1)", timeout=30)
+    files = {}
+    if fid != "serie":
+        pack, o = (ROOT / "assets" / "fonts" / f"{fid}.bin").read_bytes(), 0
+        while o < len(pack):
+            n = pack[o]; name = pack[o + 1:o + 1 + n].decode("latin-1")
+            size = int.from_bytes(pack[o + 1 + n:o + 5 + n], "little")
+            files[name] = pack[o + 5 + n:o + 5 + n + size]; o += 5 + n + size
+    for name in sorted(files, key=lambda k: k == "mwfont.json"):
+        data, q = files[name], json.dumps(name)
+        for off in range(0, len(data), CHUNK):
+            b64 = base64.b64encode(data[off:off + CHUNK]).decode()
+            size = f",{len(data)}" if off == 0 else ""
+            await w.send(f'require("Storage").write({q},atob("{b64}"),{off}{size})')
+        await w.eval("1", timeout=30)
+    print(f"{len(files)} file in {time.time() - t:.1f} s")
+    await w.send(f"load('{APP_FILE}')")
+
+
 async def trust(w, *_):
     n = await w.eval("(()=>{let S=require('Storage'),f='modwatch.trust.json',t=S.readJSON(f,1)||{},a=NRF.getSecurityStatus().connected_addr;"
                      "t.dev=(t.dev||[]).filter(x=>x!=a).concat(a);S.writeJSON(f,t);return t.dev.length})()")
@@ -222,7 +245,7 @@ async def log(w, secs="30", *_):
         await asyncio.sleep(0.1)
 
 
-CMDS = {"info": info, "pair": pair, "backup": backup, "push": push, "trust": trust, "eval": evaluate, "shot": shot, "log": log}
+CMDS = {"info": info, "pair": pair, "backup": backup, "push": push, "trust": trust, "eval": evaluate, "shot": shot, "log": log, "font": font}
 
 
 async def main():
