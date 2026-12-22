@@ -104,3 +104,11 @@ test("lo storico si prepara da solo, un giorno per volta", () => {
   for (let i = 0; i < 6; i++) fire(s, "health", { steps: 50 });
   const d = JSON.parse(s.files["modwatch.days.json"]); assert.equal(Object.keys(d).length, 6); assert.deepEqual(d.d20261220, [500, 70, 70, 70, 0]);
 });
+test("chiamate delle app: l'icona dell'app al posto del telefono, e le versioni di Telegram hanno quella di Telegram", () => {
+  const a = simulate(); gb(a, { t: "call", cmd: "incoming", name: "Giulia" }); const phone = a.pixels();
+  const b = simulate(); gb(b, { t: "call", cmd: "incoming", name: "Giulia", src: "Telegram" });
+  assert.equal(b.run("mode"), "call");
+  assert.equal(b.run("callNow.src"), "Telegram");
+  assert.notEqual(b.pixels(), phone, "intestazione con l'icona e il nome dell'app");
+  for (const n of ["Plus Messenger", "Telegram X", "Nekogram", "Telegram"]) assert.equal(b.run(`findApp(${JSON.stringify(n)})[1]`), "telegram", n);
+});

@@ -8,7 +8,8 @@
 // si controlla che la parola ci stia tutta
 function has(s, w) { var i = s.indexOf(w); return i >= 0 && i + w.length <= s.length; }
 var APPS = [               // [pezzo del nome, icona] oppure [pezzo del nome, colore, lettere]
-  ["whatsapp", "whatsapp"], ["telegram", "telegram"], ["messenger", "messenger"], ["signal", "signal"],
+  ["whatsapp", "whatsapp"], ["telegram", "telegram"], ["plus messenger", "telegram"], ["nekogram", "telegram"],
+  ["nagram", "telegram"], ["exteragram", "telegram"], ["cherrygram", "telegram"], ["forkgram", "telegram"], ["ayugram", "telegram"], ["messenger", "messenger"], ["signal", "signal"],
   ["messag", "sms"], ["sms", "sms"],
   ["gmail", "gmail"], ["outlook", "mail"], ["mail", "mail"],
   ["instagram", "instagram"], ["threads", "threads"], ["facebook", "facebook"], ["tiktok", "tiktok"], ["twitter", "x"],

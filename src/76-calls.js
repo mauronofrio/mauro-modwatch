@@ -6,7 +6,8 @@
 var callNow, callIv, callTO;
 PHONE.call = function (e) {
   if (e.cmd == "incoming") {
-    callNow = { name: String(e.name || e.number || T("Sconosciuto")), number: String(e.name && e.number || "") };
+    // src: l'app da cui arriva (WhatsApp, Telegram...): al posto del telefono se ne mostra l'icona
+    callNow = { name: String(e.name || e.number || T("Sconosciuto")), number: String(e.name && e.number || ""), src: String(e.src || "") };
     if (mode != "ring") showCall();
   } else {                              // risposto, rifiutato o terminato sul telefono
     callNow = undefined;
@@ -17,6 +18,16 @@ function callQuiet() { if (callIv) clearInterval(callIv); callIv = undefined; }
 function endCall() {
   callNow = undefined;
   nextRing();                           // eventuale sveglia rimasta in attesa, altrimenti quadrante
+}
+// Intestazione: il telefono e "Chiamata", oppure l'icona e il nome dell'app
+function callHead() {
+  if (!callNow.src) return appHead("phone", "Chiamata");
+  FG = g.theme.fg; BG = g.theme.bg;
+  g.reset().clear().setFont("Vector", 18);
+  var t = fit(callNow.src, 120), x = Math.round(88 - (32 + g.stringWidth(t)) / 2);
+  appIcon(callNow.src, x, 1);
+  g.setColor(FG).setFontAlign(-1, 0).drawString(t, x + 32, 15);
+  g.setColor(accent()).drawLine(8, LY0 - 3, 167, LY0 - 3);
 }
 function showCall() {
   var loud = !isDnd();
@@ -37,7 +48,7 @@ function showCall() {
     callIv = setInterval(function () { Bangle.buzz(600); }, 1500);
   }
   function draw() {
-    appHead("phone", "Chiamata");
+    callHead();
     g.setFont("Vector", 24);
     var l = g.wrapString(callNow.name, 164), y = l.length > 1 ? 62 : 74;
     g.setColor(FG).setFontAlign(0, 0).drawString(fit(l[0], 164), 88, y);
