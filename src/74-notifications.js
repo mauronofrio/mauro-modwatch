@@ -100,7 +100,6 @@ PHONE.notify = function (e) {
   if (e.subject && e.subject != title) body = e.subject + "\n" + body;           // oggetto delle email
   // Millisecondi interi: con i decimali, riletto dal file, il numero può non essere più identico
   var x = { id: e.id, u: 1, d: Math.round(Date.now()), src: String(e.src || "").substr(0, 24), title: title.substr(0, 40), body: body.substr(0, BODYMAX) };
-  if (e.reply) x.r = 1;                // il telefono può rispondere a questa notifica
   msgs.push(x);
   writeMsgs(msgs);
   if (isDnd()) { drawClock(); return; }            // non disturbare: salva in silenzio
@@ -116,19 +115,11 @@ PHONE.notify = function (e) {
   showMsg(x, goHome, 1);
 };
 
-// Toccando una notifica aperta: rispondi (se il telefono può), elimina (anche dal telefono), indietro
+// Toccando una notifica aperta: elimina (anche dal telefono, se l'app lo prevede) o torna indietro
 function msgActions(x, back) {
   var m = { "": { title: x.title || x.src || "Notifica", back: back } };
-  if (x.r && connected()) m["Rispondi"] = { sub: function () { showReplies(x, back); } };
   m["Elimina"] = { btn: 1, act: function () { delMsg(x); haptic("stop"); showNotifs(); } };
   m["Indietro"] = back;
-  showList(m);
-}
-function showReplies(x, back) {
-  var m = { "": { title: "Rispondi", back: function () { msgActions(x, back); } } };
-  cfg.replies.forEach(function (r) {
-    m[r] = function () { gbSend({ t: "notify", id: x.id, n: "REPLY", msg: r }); haptic("ok"); showNotifs(); };
-  });
   showList(m);
 }
 // Elimina dall'orologio; il telefono decide se cancellarla anche lì (impostazione dell'app)
