@@ -67,6 +67,10 @@ L'orologio accetta comandi solo da chi si è abbinato con il codice a 6 cifre ch
 - Computer: `pair` lo abbina finché il blocco non è attivo (è il PC a scegliere il codice e a comunicarlo all'orologio). Con il blocco già attivo, lo si abbina da Impostazioni di Windows → Bluetooth → Aggiungi dispositivo, digitando il codice mostrato dall'orologio.
 - Se nessuno riesce più a collegarsi: riavviare l'orologio tenendo premuto il tasto finché non riparte senza programmi. Il blocco si riattiva al riavvio successivo.
 
+## App per il telefono
+
+L'app Android di ModWatch è nel repository [mauro-modwatch-android](https://github.com/mauronofrio/mauro-modwatch-android), con il suo progetto in `docs/design.md`.
+
 ## Licenza
 
 Doppia licenza: [GPL v3](LICENSE), gratuita, oppure una licenza commerciale per chi vuole rivenderlo senza gli obblighi della GPL. I dettagli, i contributi e il materiale di terzi sono in [COMMERCIAL.md](COMMERCIAL.md).
