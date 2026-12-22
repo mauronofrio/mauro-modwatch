@@ -1,0 +1,25 @@
+# Quando si pubblica un tag vX.Y.Z: controlli automatici, poi una versione (Release) con i file
+# che l'app ModWatch per Android scarica e installa sull'orologio.
+name: Versione
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Il tag deve corrispondere alla versione di package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: node tools/release.mjs release
+      - name: Pubblica la versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --title "ModWatch ${GITHUB_REF_NAME#v}" --generate-notes
