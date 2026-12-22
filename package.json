@@ -12,7 +12,7 @@
     "editor": "python -m http.server 8080 -d web"
   },
   "devDependencies": {
-    "bangle-emulator": "file:../bangle-emulator",
+    "bangle-emulator": "github:mauronofrio/bangle-emulator",
     "simple-icons": "^16.41.0",
     "terser": "^5.51.4"
   }

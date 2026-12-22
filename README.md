@@ -49,7 +49,7 @@ Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (stori
 
 ## Orologio virtuale
 
-`npm run emu` avvia l'orologio virtuale del pacchetto [bangle-emulator](../bangle-emulator): il firmware vero del Bangle.js 2 sul PC, con la pagina su http://localhost:8090 (clic per toccare, trascinare per gli swipe, tasto a destra). Cosa installare, i pulsanti della pagina (notifica, chiamata, musica) e il punto di partenza sono in `bangle-emulator.config.mjs`: una copia dell'ultimo backup dell'orologio vero, senza i dati di salute, o le app di fabbrica se non ce ne sono. Lo stato resta in `build/emu-flash.bin` (`npm run emu -- --clean` per ripartire da zero).
+`npm run emu` avvia l'orologio virtuale del pacchetto [bangle-emulator](https://github.com/mauronofrio/bangle-emulator): il firmware vero del Bangle.js 2 sul PC, con la pagina su http://localhost:8090 (clic per toccare, trascinare per gli swipe, tasto a destra). Cosa installare, i pulsanti della pagina (notifica, chiamata, musica) e il punto di partenza sono in `bangle-emulator.config.mjs`: una copia dell'ultimo backup dell'orologio vero, senza i dati di salute, o le app di fabbrica se non ce ne sono. Lo stato resta in `build/emu-flash.bin` (`npm run emu -- --clean` per ripartire da zero).
 
 `tests/firmware*.test.mjs` usano lo stesso emulatore: installano ModWatch su un orologio di fabbrica e aprono ogni pagina, app e menu, controllando che non compaiano errori.
 

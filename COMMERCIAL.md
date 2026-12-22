@@ -17,7 +17,7 @@ Per poter continuare a offrire entrambe le licenze, l'autore deve avere i diritt
 ## Materiale di terzi
 
 - Le icone delle app (`assets/app-icons.json`) derivano da [Simple Icons](https://simpleicons.org) (CC0). I loghi sono marchi dei rispettivi proprietari e servono solo a riconoscere da quale app arriva una notifica.
-- L'orologio virtuale usato nei test è il pacchetto separato [bangle-emulator](https://github.com/) (MIT), che scarica il firmware Espruino con le sue licenze.
+- L'orologio virtuale usato nei test è il pacchetto separato [bangle-emulator](https://github.com/mauronofrio/bangle-emulator) (MIT), che scarica il firmware Espruino con le sue licenze.
 
 ---
 
