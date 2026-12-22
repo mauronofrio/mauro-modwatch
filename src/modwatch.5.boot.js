@@ -42,3 +42,21 @@
   let s = NRF.getSecurityStatus();
   if (s.connected && s.connected_addr) check(s.connected_addr);
 }
+{
+  // Batteria stabile: la percentuale del Bangle viene dalla tensione e balla di 1-3 punti a ogni lettura.
+  // Media di una lettura al minuto; fuori carica non risale (se non di 3 punti); vale per tutti, telefono compreso.
+  let S = require("Storage"), F = "modwatch.batt.json", raw = E.getBattery, o = S.readJSON(F, 1) || {}, avg, shown, n = 0;
+  let read = () => {
+    let r = raw();
+    if (Bangle.isCharging()) { avg = shown = r; n = 0; return; }
+    avg = avg === undefined ? r : avg * 0.75 + r * 0.25;
+    let v = Math.round(avg);
+    if (shown === undefined || n++ < 5 || v < shown || v >= shown + 3) shown = v;
+  };
+  if (o.v != undefined && Date.now() - o.t < 3600000 && !Bangle.isCharging()) { avg = shown = o.v; n = 5; }
+  read();
+  setInterval(read, 60000);
+  E.getBattery = () => shown;
+  Bangle.on("charging", c => { if (!c) avg = shown = undefined; n = 0; read(); });
+  E.on("kill", () => { if (shown != o.v) S.writeJSON(F, { v: shown, t: Date.now() }); });
+}

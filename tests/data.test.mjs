@@ -116,3 +116,16 @@ test("Bluetooth: il telefono conosciuto ma non abbinato riceve la richiesta di a
   s.connect(PHONE); s.go(4000); assert.equal(s.w.asked, 1, "abbinamento chiesto");
   s.connect(PHONE); s.w.enc = "mitm"; s.go(4000); assert.equal(s.w.asked, 1, "già abbinato: niente");
 });
+test("batteria: le letture ballerine diventano un valore stabile che fuori carica non risale", () => {
+  const s = simulate(); s.w.batt = 98; s.boot();
+  const seen = [];
+  for (const b of [97, 99, 98, 97, 99, 98, 99, 97, 98, 99, 98, 97, 99, 98]) { s.w.batt = b; s.go(60000); seen.push(s.run("E.getBattery()")); }
+  const late = seen.slice(6);
+  assert.ok(late.every((v, i) => i == 0 || v <= late[i - 1]), "non risale: " + seen);
+  assert.ok(Math.max(...late) - Math.min(...late) <= 1, "stabile: " + seen);
+  s.w.batt = 60; for (let i = 0; i < 10; i++) s.go(60000);
+  assert.ok(s.run("E.getBattery()") <= 62, "un calo vero si vede");
+  s.w.charging = true; s.w.batt = 70; s.fire("charging", true); assert.equal(s.run("E.getBattery()"), 70, "in carica sale subito");
+  s.w.charging = false; s.w.batt = 69; s.fire("charging", false); s.fire("kill");
+  const t = simulate({ files: s.files }); t.w.batt = 64; t.boot(); assert.equal(t.run("E.getBattery()"), 68, "dopo un riavvio riparte dal valore di prima");
+});
