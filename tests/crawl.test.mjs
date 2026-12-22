@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { simulate } from "./sim.mjs";
 import { source } from "../tools/build.mjs";
-const ALL = "cfg.cardio=cfg.sport=cfg.timer=cfg.sleep=cfg.meteo=cfg.wallet=cfg.passi=true;cfg.alarms=[{h:7,m:0,on:true,r:'lv'}];" +
+const ALL = "cfg.cardio=cfg.sport=cfg.timer=cfg.sleep=cfg.meteo=cfg.passi=true;cfg.alarms=[{h:7,m:0,on:true,r:'lv'}];" +
   "require('Storage').writeJSON(LOGFILE,[{d:1e12,t:0,s:600,m:2000,bpm:140}]);GB({t:'notify',id:1,src:'X',title:'a',body:'b'});";
 function open(path) {                    // path: indici delle voci da toccare a partire da un punto d'ingresso
   const s = simulate(); s.run(ALL + path[0]);
@@ -33,7 +33,7 @@ test("tutti i menu e tutte le voci", () => {
   assert.ok(n > 80, "voci provate: " + n);
 });
 test("App e Impostazioni ci sono sempre, anche a moduli spenti", () => {
-  const s = simulate(); s.run("cfg.cardio=cfg.passi=cfg.sleep=cfg.meteo=cfg.wallet=false;buildPages()");
+  const s = simulate(); s.run("cfg.cardio=cfg.passi=cfg.sleep=cfg.meteo=false;buildPages()");
   assert.equal(s.run("pages.join()"), "face,apps,settings");
 });
 test("pagina App: al massimo 3 per schermata, swipe tra le pagine vicine", () => {
@@ -42,7 +42,7 @@ test("pagina App: al massimo 3 per schermata, swipe tra le pagine vicine", () =>
   assert.equal(s.run("L.keys.length"), 7);
   s.w.ui.swipe(-1, 0); assert.equal(s.run("pages[page]"), "settings");
   s.w.ui.swipe(1, 0); assert.equal(s.run("L.title"), "App");
-  s.w.ui.swipe(1, 0); assert.equal(s.run("pages[page]"), "wallet");
+  s.w.ui.swipe(1, 0); assert.equal(s.run("pages[page]"), "weather");
 });
 test("tutte le pagine e tutte le app, toccate ovunque", () => {
   const pages = simulate(); pages.run(ALL + "buildPages()");

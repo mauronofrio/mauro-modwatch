@@ -1,3 +1,5 @@
+// Portafoglio dimostrativo, tolto da ModWatch il 2026-12-22: il Bangle.js 2 non ha NFC.
+// Per rimetterlo: riportarlo in src/, aggiungere "wallet" a ORDER (29-pages.js) e cfg.wallet.
 // --- Portafoglio (DIMOSTRATIVO) ------------------------------------
 // Il Bangle.js 2 non ha NFC: questa è solo l'interfaccia del futuro orologio,
 // non effettua nessun pagamento reale.

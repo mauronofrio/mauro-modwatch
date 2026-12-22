@@ -126,7 +126,6 @@ function showModMenu() {
     "Promemoria": { sub: showRemindMenu },
     "Allenamento GPS": opt("sport"),
     "Meteo": opt("meteo"),
-    "Pagamenti (demo)": opt("wallet"),
     "Timer sul quadrante": opt("timer"),
     "Dati al telefono": opt("sync", undefined, function (v) { if (!v) PHONE.act({}); })
   });

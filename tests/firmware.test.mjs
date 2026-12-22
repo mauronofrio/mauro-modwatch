@@ -18,7 +18,7 @@ test("firmware vero: pagine, quadranti e app", { timeout: 120000 }, t => withWat
   for (const f of ["classico", "analogico", "anelli", "cerchi", "blu"])
     assert.deepEqual(await e.run(`mwFaceChanged('mwface.${f}.json')`, 300), [], "quadrante " + f);
   await visit(e, [
-    "goTo('hr')", "goTo('steps')", "goTo('sleep')", "goTo('weather')", "goTo('wallet')", "goTo('apps')", "goTo('settings')",
+    "goTo('hr')", "goTo('steps')", "goTo('sleep')", "goTo('weather')", "goTo('apps')", "goTo('settings')",
     "openHist('steps','steps')", "openForecast()", "openTimer()", "openSw()", "showAlarms()", "openMusic()",
     "showActMenu()", "showHistory()", "showSportMenu()", "showQuick()", "showClock()"
   ]);

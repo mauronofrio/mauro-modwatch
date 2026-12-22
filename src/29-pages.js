@@ -6,7 +6,7 @@
 //    open  apre una schermata propria
 //  Swipe a destra torna indietro, il tasto torna al quadrante.
 // ---------------------------------------------------------------
-var PAGES = {}, ORDER = ["hr", "steps", "sleep", "weather", "wallet", "apps", "settings"];
+var PAGES = {}, ORDER = ["hr", "steps", "sleep", "weather", "apps", "settings"];
 var page = 0, pages = ["face"];
 
 function buildPages() {

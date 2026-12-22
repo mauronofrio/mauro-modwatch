@@ -34,7 +34,6 @@ Bangle.on("health", function (h) {
 // Per provarli senza telefono, dalla console:
 //  GB({t:"notify", src:"WhatsApp", title:"Mario", body:"Ci vediamo alle 8?"})
 //  GB({t:"weather", temp:290, hum:60, txt:"Nuvoloso", wind:12, loc:"Roma"})
-//  GB({t:"paypin", pin:"1234"})   <- nuovo codice pagamenti + sblocco
 var GB0 = global.GB;                    // "Android Integration", se c'è: riceve ciò che ModWatch non gestisce
 global.GB = function (e) {
   if (!e) return;

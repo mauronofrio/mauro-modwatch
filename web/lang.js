@@ -97,17 +97,13 @@ Arriva dal telefono|Comes from the phone|Llega del móvil|Vient du téléphone|K
 Aspetto|Appearance|Aspecto|Apparence|Aussehen
 Attiva|Enabled|Activa|Active|Aktiv
 Attivo|Enabled|Activo|Actif|Aktiv
-Avvicina al POS|Hold near reader|Acerca al TPV|Approchez du TPE|Ans Terminal halten
 Avvio automatico|Start on boot|Inicio automático|Démarrage auto|Autostart
 Azioni|Actions|Acciones|Actions|Aktionen
 Batteria|Battery|Batería|Batterie|Akku
 Battito|Heart rate|Pulso|Pouls|Puls
 Battito medio|Average HR|Pulso medio|Pouls moyen|Mittlerer Puls
 Bici|Cycling|Bici|Vélo|Rad
-Bloccato|Locked|Bloqueado|Bloqué|Gesperrt
-Bloccato: sblocca dal telefono|Locked: unlock on phone|Bloqueado: usa el móvil|Bloqué : voir téléphone|Gesperrt: am Handy lösen
 Blu|Blue|Azul|Bleu|Blau
-CARTA DEMO|DEMO CARD|TARJETA DEMO|CARTE DEMO|DEMO-KARTE
 Camminata|Walking|Caminata|Marche|Gehen
 Cancella tutte|Clear all|Borrar todas|Tout effacer|Alle löschen
 Cardio|Heart rate|Pulso|Cardio|Puls
@@ -120,12 +116,10 @@ Crono|Stopwatch|Crono|Chrono|Stoppuhr
 Cronometro|Stopwatch|Cronómetro|Chronomètre|Stoppuhr
 Da conservare|Keep|Conservar|À garder|Behalten
 Dal telefono|From phone|Del móvil|Du téléphone|Vom Handy
-Demo completata|Demo complete|Demo completada|Démo terminée|Demo beendet
 Dettaglio|Details|Detalle|Détail|Details
 Durata|Duration|Duración|Durée|Dauer
 Elimina|Delete|Eliminar|Supprimer|Löschen
 Energia|Power|Energía|Énergie|Energie
-Errato. Tentativi rimasti:|Wrong. Tries left:|Error. Intentos:|Erreur. Essais :|Falsch. Versuche:
 Ferma timer|Stop timer|Parar timer|Arrêter minuteur|Timer stoppen
 Formato|Format|Formato|Format|Format
 Forte|Strong|Fuerte|Fort|Stark
@@ -137,7 +131,6 @@ In uso|In use|En uso|Utilisé|Actif
 In uso:|In use:|En uso:|Utilisé :|In Betrieb:
 Info|About|Info|À propos|Info
 Inseriscilo sul telefono|Enter it on your phone|Introdúcelo en el móvil|Saisissez-le sur le téléphone|Am Handy eingeben
-Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
 Italia|Italy|Italia|Italie|Italien
 Ignora|Ignore|Ignorar|Ignorer|Ignorieren
 Lette sul telefono|Read on phone|Leídas en el móvil|Lues au téléphone|Am Handy gelesen
@@ -159,7 +152,6 @@ Misura ogni|Measure every|Medir cada|Mesurer toutes|Messen alle
 Moduli|Modules|Módulos|Modules|Module
 Nessun allenamento|No workouts|Sin ejercicios|Aucun sport|Kein Training
 Nessun dato meteo|No weather data|Sin datos del tiempo|Pas de météo|Keine Wetterdaten
-Nessun pagamento reale:|No real payment:|Ningún pago real:|Aucun paiement réel :|Keine echte Zahlung:
 Nessuna notifica|No notifications|Sin avisos|Aucune notif.|Keine Mitteilung
 No|No|No|Non|Nein
 Non disturbare|Do not disturb|No molestar|Ne pas déranger|Nicht stören
@@ -170,10 +162,8 @@ Obiettivo|Goal|Objetivo|Objectif|Ziel
 Ogni giorno|Every day|Cada día|Chaque jour|Täglich
 Ora|Hour|Hora|Heure|Stunde
 Ora e lingua|Time & language|Hora e idioma|Heure et langue|Zeit & Sprache
-Pagamenti (demo)|Payments (demo)|Pagos (demo)|Paiements (démo)|Zahlen (Demo)
 Passi|Steps|Pasos|Pas|Schritte
 Pausa|Pause|Pausa|Pause|Pause
-Portafoglio|Wallet|Cartera|Portefeuille|Wallet
 Quadrante|Watch face|Esfera|Cadran|Zifferblatt
 Rapide|Quick|Rápidos|Rapide|Schnell
 Riavvia|Restart|Reiniciar|Redémarrer|Neustart
@@ -181,7 +171,6 @@ Ripeti|Repeat|Repetir|Répéter|Wiederholen
 Riprendi|Resume|Seguir|Reprendre|Fortsetzen
 Rosso|Red|Rojo|Rouge|Rot
 Salvato|Saved|Guardado|Enregistré|Gespeichert
-Sbloccalo dall'app|Unlock it in the app|Desbloquea en la app|Débloquez dans l'app|In der App entsperren
 Schermo|Display|Pantalla|Écran|Bildschirm
 Scuro|Dark|Oscuro|Sombre|Dunkel
 Si cambia dal telefono|Change it on your phone|Se cambia en el móvil|À changer sur le téléphone|Am Handy ändern
@@ -193,7 +182,6 @@ Sveglie|Alarms|Alarmas|Alarmes|Wecker
 Sì|Yes|Sí|Oui|Ja
 Tasto|Button|Botón|Bouton|Taste
 Tasto: menu|Button: menu|Botón: menú|Bouton : menu|Taste: Menü
-Tasto: quadrante|Button: watch face|Botón: esfera|Bouton : cadran|Taste: Zifferblatt
 Tasto: spegni|Button: stop|Botón: apagar|Bouton : arrêter|Taste: aus
 Tema|Theme|Tema|Thème|Design
 Tempo scaduto!|Time's up!|¡Tiempo!|C'est fini !|Zeit um!
@@ -201,13 +189,10 @@ Termina e salva|Finish and save|Terminar y guardar|Finir et garder|Beenden, sich
 Timer|Timer|Timer|Minuteur|Timer
 Timer 5 minuti|5-minute timer|Timer 5 minutos|Minuteur 5 min|Timer 5 Minuten
 Timer sul quadrante|Timer on face|Timer en esfera|Minuteur au cadran|Timer anzeigen
-Tocca e inserisci il codice|Tap and enter your code|Toca y pon el código|Touchez, puis le code|Tippen, dann Code
 Tocca per aprire|Tap to open|Toca para abrir|Touchez pour ouvrir|Zum Öffnen tippen
 Tocca per scegliere|Tap to choose|Toca para elegir|Touchez pour choisir|Zum Wählen tippen
 Tocca per misurare ora|Tap to measure now|Toca para medir|Touchez pour mesurer|Zum Messen tippen
-Tocca per pagare (demo)|Tap to pay (demo)|Toca para pagar (demo)|Touchez : payer (démo)|Tippen: zahlen (Demo)
 Torcia|Flashlight|Linterna|Lampe|Taschenlampe
-Troppi codici errati.|Too many wrong codes.|Demasiados errores.|Trop d'erreurs.|Zu viele Fehler.
 Umidità|Humidity|Humedad|Humidité|Feuchte
 Una volta|Once|Una vez|Une fois|Einmal
 Vento|Wind|Viento|Vent|Wind
@@ -217,11 +202,9 @@ Vibrazione|Vibration|Vibración|Vibration|Vibration
 Weekend|Weekend|Fin de semana|Week-end|Wochenende
 cardio ogni|heart rate every|pulso cada|pouls toutes|Puls alle
 cronometro attivo|stopwatch running|crono activo|chrono actif|Stoppuhr läuft
-il Bangle.js 2 non ha NFC.|Bangle.js 2 has no NFC.|el Bangle.js 2 no tiene NFC|Bangle.js 2 sans NFC.|Bangle.js 2 hat kein NFC.
 in carica|charging|cargando|en charge|lädt
 niente|nothing|nada|rien|nichts
 obiettivo|goal|objetivo|objectif|Ziel
-sul telefono.|on your phone.|en el móvil.|du téléphone.|auf dem Handy.
 timer attivo|timer running|timer activo|minuteur actif|Timer läuft`.trim().split("\n").map(r => r.split("|"));
 
 // Pacchetto da scrivere sull'orologio. null = italiano, già incluso nell'app

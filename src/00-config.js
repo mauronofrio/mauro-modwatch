@@ -17,7 +17,7 @@ function defaults() { return {
   faceFile: "mwface.blu.json", accent: 3, dark: true,
   dnd: false, notifBuzz: true, notifLight: true, notifMax: 10,
   notifSync: 1,         // notifica letta o chiusa sul telefono: 0 ignora, 1 segna come letta, 2 rimuovi
-  meteo: true, wallet: true,
+  meteo: true,
   h12: false,           // formato 12 ore
   tz: "it",             // "it": Italia con ora legale automatica, "phone": lo decide il telefono
   payPin: "0000",       // codice provvisorio: lo imposta il telefono
