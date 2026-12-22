@@ -111,3 +111,8 @@ test("Bluetooth: comandi solo a chi è abbinato con il codice mostrato sull'orol
   assert.deepEqual([s.run("mode"), s.w.kicked], ["clock", k], "abbinato: torna al quadrante");
   s.connect(PHONE); s.secure("plain"); assert.equal(s.w.kicked, k + 1, "abbinamento senza codice rifiutato");
 });
+test("Bluetooth: il telefono conosciuto ma non abbinato riceve la richiesta di abbinamento", () => {
+  const s = simulate({ files: { "modwatch.trust.json": J({ own: PHONE }) } }); s.boot();
+  s.connect(PHONE); s.go(4000); assert.equal(s.w.asked, 1, "abbinamento chiesto");
+  s.connect(PHONE); s.w.enc = "mitm"; s.go(4000); assert.equal(s.w.asked, 1, "già abbinato: niente");
+});

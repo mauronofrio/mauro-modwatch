@@ -78,7 +78,7 @@ export function simulate({ files: old, now, code = source } = {}) {
       on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online, connected_addr: w.online ? w.peer : undefined, encrypted: !!w.enc, mitm_protected: w.enc == "mitm" }),
       setSecurity: o => { w.security = o; },
       resolveAddress: a => w.bonds[a], disconnect() { w.kicked++; w.online = false; }, eraseBonds() { w.bonds = {}; },
-      startBonding: () => ({ then(f) { w.bond = f; return { catch() {} }; } })
+      startBonding: () => { w.asked = (w.asked || 0) + 1; return { then(f) { w.bond = f; return { catch() {} }; }, catch() {} }; }
     },
     E: {
       on: (e, f) => (on[e] ||= []).push(f), removeAllListeners: e => { on[e] = []; }, reboot() { w.rebooted = true; },

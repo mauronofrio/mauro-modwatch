@@ -6,7 +6,12 @@
   let check = a => {
     let t = S.readJSON(F, 1) || {}, i = id(a);
     let adopt = i => { if (i.endsWith("resolvable")) return; t.own = i; S.writeJSON(F, t); };
-    if (i == t.own || t.dev && t.dev.includes(i)) return;
+    // Telefono o PC conosciuti ma non ancora abbinati: è l'orologio a chiedere l'abbinamento (e il codice),
+    // altrimenti alcuni telefoni restano fermi ad aspettare
+    if (i == t.own || t.dev && t.dev.includes(i)) return setTimeout(() => {
+      let s = NRF.getSecurityStatus();
+      if (s.connected && !s.encrypted) { let p = NRF.startBonding(); if (p) p.catch(() => {}); }
+    }, 3000);
     if (t.own) { NRF.disconnect(); if (global.mwNew) mwNew(); return; }
     adopt(i);
     if (t.own || Date.now() - tried < 600000) return;
