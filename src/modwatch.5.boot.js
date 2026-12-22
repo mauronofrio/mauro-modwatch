@@ -3,16 +3,19 @@
   // Un solo telefono: vedi 78-devices.js. Chi cambia indirizzo di continuo si riconosce solo se abbinato
   let S = require("Storage"), F = "modwatch.trust.json", tried = 0;
   let id = a => a.endsWith("resolvable") && NRF.resolveAddress(a) || a;
+  // Registro dei collegamenti, solo in memoria (global.mwBle, ultimi 30): per capire chi si collega e perché cade
+  let log = e => { let l = global.mwBle || (global.mwBle = []); l.push(new Date().toISOString().substr(11, 8) + " " + e); if (l.length > 30) l.shift(); };
   let check = a => {
     let t = S.readJSON(F, 1) || {}, i = id(a);
+    log("collegato " + a + (i != a ? " = " + i : ""));
     let adopt = i => { if (i.endsWith("resolvable")) return; t.own = i; S.writeJSON(F, t); };
     // Telefono o PC conosciuti ma non ancora abbinati: è l'orologio a chiedere l'abbinamento (e il codice),
     // altrimenti alcuni telefoni restano fermi ad aspettare
-    if (i == t.own || t.dev && t.dev.includes(i)) return setTimeout(() => {
+    if (i == t.own || t.dev && t.dev.includes(i)) return log("conosciuto"), setTimeout(() => {
       let s = NRF.getSecurityStatus();
-      if (s.connected && !s.encrypted) { let p = NRF.startBonding(); if (p) p.catch(() => {}); }
+      if (s.connected && !s.encrypted) { log("chiede abbinamento"); let p = NRF.startBonding(); if (p) p.catch(() => {}); }
     }, 3000);
-    if (t.own) { NRF.disconnect(); if (global.mwNew) mwNew(); return; }
+    if (t.own) { log("sconosciuto: fuori"); NRF.disconnect(); if (global.mwNew) mwNew(); return; }
     adopt(i);
     if (t.own || Date.now() - tried < 600000) return;
     tried = Date.now();
@@ -28,17 +31,28 @@
   let shown;
   NRF.on("passkey", k => {
     Bangle.setLocked(0); Bangle.setLCDPower(1);
+    log("codice mostrato");
     if (global.mwPass) return mwPass(k);
     shown = 1; Bangle.buzz(); E.showMessage(k.substr(0, 3) + " " + k.substr(3), "Bluetooth");
   });
   NRF.on("security", () => {
     let s = NRF.getSecurityStatus();
+    log("sicurezza " + (s.mitm_protected ? "con codice" : s.encrypted ? "senza codice: fuori" : "nessuna"));
     if (s.encrypted && !s.mitm_protected) return NRF.disconnect();
     if (!s.mitm_protected) return;
     if (global.mwPassDone) mwPassDone();
     else if (shown) { shown = 0; load(); }
   });
   NRF.on("connect", check);
+  // Dopo una disconnessione l'orologio si annuncia più spesso per 5 minuti (100 ms invece di 375):
+  // il telefono che lo cerca lo ritrova prima. Poi torna al ritmo normale, che consuma meno
+  let slow;
+  NRF.on("disconnect", r => {
+    log("scollegato " + r);
+    NRF.setAdvertising({}, { interval: 100 });
+    if (slow) clearTimeout(slow);
+    slow = setTimeout(() => { slow = 0; NRF.setAdvertising({}, { interval: 375 }); }, 300000);
+  });
   let s = NRF.getSecurityStatus();
   if (s.connected && s.connected_addr) check(s.connected_addr);
 }
