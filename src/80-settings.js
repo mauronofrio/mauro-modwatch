@@ -41,15 +41,44 @@ function showMainMenu() {
   });
 }
 
-// Sull'orologio il quadrante si sceglie soltanto: si modifica dal telefono
+// Sull'orologio il quadrante si sceglie soltanto: si modifica dal telefono.
+// Anteprima a schermo intero: swipe sinistra/destra cambia, tocco sceglie, tasto torna indietro.
+// Il nome resta in basso per 2 s a ogni cambio, poi il quadrante si vede intero.
 function showFaceMenu() {
-  var fs = faceFiles(), m = { "": { title: "Quadrante", back: showMainMenu, sel: fs.indexOf(cfg.faceFile) } };
-  fs.forEach(function (f) {
-    var n = faceName(f);
-    if (m[n]) n += " (" + f.slice(7, -5) + ")";
-    m[n] = { raw: 1, radio: f == cfg.faceFile, act: function () { mwFaceChanged(f); } };
+  var fs = faceFiles(), i = Math.max(0, fs.indexOf(cfg.faceFile)), f, band;
+  function draw(lbl) {
+    if (band) clearTimeout(band);
+    band = undefined;
+    drawFace(f, new Date());
+    if (!lbl) return;
+    var cur = fs[i] == cfg.faceFile;
+    var c = accent();
+    g.setColor(c).fillRect(0, 140, 175, 175);
+    g.setColor(c == "#00f" || c == "#f00" ? "#fff" : "#000").setFontAlign(0, 0);
+    say((fs.length > 1 ? "< " : "") + f.name + (fs.length > 1 ? " >" : ""), 88, 152, 18, 170);
+    var tip = cur ? T("In uso") : T("Tocca per scegliere");
+    say(fs.length > 1 ? (i + 1) + "/" + fs.length + "  " + tip : tip, 88, 168, 12, 170);
+    band = setTimeout(function () { band = undefined; if (mode == "faces") draw(); }, 2000);
+  }
+  function show(d) {
+    i = (i + d + fs.length) % fs.length;
+    f = require("Storage").readJSON(fs[i], 1);
+    if (!f || !Array.isArray(f.items)) f = { name: fs[i].slice(7, -5), items: [] };
+    f.name = f.name || fs[i].slice(7, -5);
+    draw(1);
+  }
+  screen("faces", {
+    awake: 30,
+    btn: showMainMenu,
+    close: function () { if (band) clearTimeout(band); band = undefined; },
+    swipe: function (lr) { if (lr) { keepAwake(30); haptic("tick"); show(lr < 0 ? 1 : -1); } },
+    touch: function (n, e) {
+      if (!e) return;
+      if (fs[i] == cfg.faceFile) return showClock();
+      mwFaceChanged(fs[i]);
+    }
   });
-  showList(m);
+  show(0);
 }
 
 function showLookMenu() {

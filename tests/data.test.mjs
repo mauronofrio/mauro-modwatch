@@ -86,3 +86,19 @@ test("l'editor conosce tutti gli elementi, i dati e le icone dell'orologio", () 
   for (const k of s.run("Object.keys(VALS)")) has("DATA", k);
   for (const k of s.run("Object.keys(ICONS)")) has("ICON_NAMES", k);
 });
+test("quadranti: anteprima a schermo intero, swipe per cambiarli, tocco per sceglierli", () => {
+  const s = simulate(), first = s.run("cfg.faceFile"), files = s.run("faceFiles()");
+  s.run("showFaceMenu()");
+  assert.equal(s.run("mode"), "faces");
+  const a = s.pixels();
+  s.w.ui.swipe(-1, 0); s.flush();
+  assert.notEqual(s.pixels(), a, "lo swipe mostra un altro quadrante");
+  const next = files[(files.indexOf(first) + 1) % files.length];
+  assert.equal(s.run("cfg.faceFile"), first, "guardare non cambia il quadrante");
+  s.w.ui.swipe(1, 0); s.w.ui.swipe(-1, 0); s.flush();
+  s.w.ui.touch(1, { x: 88, y: 88 }); s.flush();
+  assert.deepEqual([s.run("cfg.faceFile"), s.run("mode")], [next, "clock"]);
+  s.run("showFaceMenu()"); s.w.ui.btn(); s.flush();
+  assert.notEqual(s.run("mode"), "faces", "il tasto torna indietro");
+  assert.equal(s.run("cfg.faceFile"), next);
+});

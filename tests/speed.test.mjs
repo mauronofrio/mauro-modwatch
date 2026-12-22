@@ -17,7 +17,7 @@ function sameAsFull(s, full, nome) {
   }
 }
 test("scorrimento delle liste", () => {
-  for (const open of ["showMainMenu()", "showFaceMenu()", "showNotifs()", "showNotifMenu()"]) for (const dark of [true, false]) {
+  for (const open of ["showMainMenu()", "showScreenMenu()", "showNotifs()", "showNotifMenu()"]) for (const dark of [true, false]) {
     const s = simulate(); s.run(`cfg.dark=${dark};applyTheme()`); notifications(s, 8); s.run("mode=\"menu\";" + open);
     sameAsFull(s, "drawList()", open + dark);
   }

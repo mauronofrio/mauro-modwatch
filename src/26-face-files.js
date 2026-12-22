@@ -14,7 +14,6 @@ function installDefaults(old) {
   }
 }
 function faceFiles() { return require("Storage").list(/^mwface\..*\.json$/); }
-function faceName(f) { var o = require("Storage").readJSON(f, 1); return (o && o.name) || f; }
 
 function loadFace() {
   if ((cfg.facesVer || 0) < FACES_VER) { installDefaults(cfg.facesVer || 0); cfg.facesVer = FACES_VER; save(); }

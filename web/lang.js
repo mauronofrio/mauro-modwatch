@@ -129,6 +129,7 @@ Fuso orario|Time zone|Zona horaria|Fuseau|Zeitzone
 Giallo|Yellow|Amarillo|Jaune|Gelb
 Giro|Lap|Vuelta|Tour|Runde
 Impostazioni|Settings|Ajustes|Réglages|Einstellungen
+In uso|In use|En uso|Utilisé|Actif
 In uso:|In use:|En uso:|Utilisé :|In Betrieb:
 Informazioni|About|Información|Infos|Info
 Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
@@ -196,6 +197,7 @@ Timer 5 minuti|5-minute timer|Timer 5 minutos|Minuteur 5 min|Timer 5 Minuten
 Timer sul quadrante|Timer on face|Timer en esfera|Minuteur au cadran|Timer anzeigen
 Tocca e inserisci il codice|Tap and enter your code|Toca y pon el código|Touchez, puis le code|Tippen, dann Code
 Tocca per aprire|Tap to open|Toca para abrir|Touchez pour ouvrir|Zum Öffnen tippen
+Tocca per scegliere|Tap to choose|Toca para elegir|Touchez pour choisir|Zum Wählen tippen
 Tocca per misurare ora|Tap to measure now|Toca para medir|Touchez pour mesurer|Zum Messen tippen
 Tocca per pagare (demo)|Tap to pay (demo)|Toca para pagar (demo)|Touchez : payer (démo)|Tippen: zahlen (Demo)
 Torcia|Flashlight|Linterna|Lampe|Taschenlampe
