@@ -8,3 +8,5 @@ node_modules/
 build/
 # piani commerciali: da non pubblicare
 ModWatch-progetto.md
+# emulatore scaricato da tools/emu.mjs
+tools/emu/

@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs && node --test",
+    "emu": "node tools/emu.mjs serve",
     "editor": "python -m http.server 8080 -d web"
   },
   "devDependencies": {

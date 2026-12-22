@@ -27,6 +27,8 @@ python -m venv .venv
 .venv/Scripts/python tools/watch.py pair             abbina questo PC con un codice (prima di attivare il blocco)
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
+npm run emu                                          orologio virtuale su http://localhost:8090
+node tools/emu.mjs push | eval | shot | tap | swipe  come watch.py, ma sull'orologio virtuale
 npm test                                             controlli automatici
 npm run editor                                       editor su http://localhost:8080
 ```
@@ -44,6 +46,14 @@ Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (stori
 - **Messaggi del telefono**: ogni modulo registra i suoi in `PHONE` (`src/35-phone.js`).
 - **Impostazioni**: i valori di partenza sono in `defaults()` (`src/00-config.js`). Si salvano solo quelli cambiati; se cambia il formato si aumenta `CFGV` e si aggiunge un passo in `migrate()`.
 - **Quadranti predefiniti**: per aggiungerne uno si aumenta `FACES_VER` e lo si elenca in `FACES_NEW` (`src/26-face-files.js`).
+
+## Orologio virtuale
+
+`npm run emu` fa girare sul PC il firmware vero del Bangle.js 2: è l'emulatore dell'IDE Espruino (Apache 2.0, [EspruinoWebIDE](https://github.com/espruino/EspruinoWebIDE)), scaricato al primo avvio in `tools/emu/` alla versione fissata in `tools/emu.mjs` e verificato con SHA-256. Parte da una copia dell'ultimo backup dell'orologio vero (senza i dati di salute), o dalle app di fabbrica se non ce ne sono, e ricorda il suo stato in `build/emu-flash.bin` (`serve --pulito` per ripartire da zero).
+
+La pagina mostra lo schermo dal vivo: clic per toccare, trascinare per gli swipe, il tasto è sul lato destro; i pulsanti accanto fingono notifiche, chiamate e musica dal telefono. Non ha il Bluetooth: un piccolo file di avvio, installato solo lì, sostituisce le funzioni che mancano e tiene la batteria all'80%.
+
+`tests/firmware*.test.mjs` usano lo stesso emulatore: installano ModWatch su un orologio di fabbrica e aprono ogni pagina, app e menu, controllando che non compaiano errori.
 
 ## Un solo telefono
 

@@ -145,7 +145,8 @@ async def push(w, *args):
     done = [f for f in FILES if await w.write_file(f, (ROOT / "build" / f).read_bytes())]
     if done:
         # Rigenera .boot0 adesso: farlo durante l'avvio darebbe un falso errore di sintassi
-        await w.send("eval(require('Storage').read('bootupdate.js'))")
+        # Timer e gestori di chiusura del vecchio .boot0 punterebbero a codice appena riscritto: via prima
+        await w.send("E.removeAllListeners('kill');clearInterval();clearTimeout();eval(require('Storage').read('bootupdate.js'))")
         await asyncio.sleep(1)
         await w.eval("1", timeout=30)
     print(f"Inviati {', '.join(done) or 'nessun file (tutti uguali)'} in {time.time() - t:.1f} s")
