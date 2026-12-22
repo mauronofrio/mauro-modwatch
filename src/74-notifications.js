@@ -74,7 +74,7 @@ function showMsg(x, then, auto) {
   screen("msg", {
     close: function () { if (to) clearTimeout(to); },
     btn: function () { seen(); goHome(); },
-    touch: seen,
+    touch: function (n, e) { seen(); if (e) msgActions(x, function () { showMsg(x, then); }); },
     drag: function (e) { seen(); if (e.dy && maxOff) { off = Math.max(0, Math.min(maxOff, off - e.dy)); if (!q) q = setTimeout(scroll, 0); } },
     swipe: function (lr) { seen(); if (lr > 0) then(); }
   });
@@ -100,6 +100,7 @@ PHONE.notify = function (e) {
   if (e.subject && e.subject != title) body = e.subject + "\n" + body;           // oggetto delle email
   // Millisecondi interi: con i decimali, riletto dal file, il numero può non essere più identico
   var x = { id: e.id, u: 1, d: Math.round(Date.now()), src: String(e.src || "").substr(0, 24), title: title.substr(0, 40), body: body.substr(0, BODYMAX) };
+  if (e.reply) x.r = 1;                // il telefono può rispondere a questa notifica
   msgs.push(x);
   writeMsgs(msgs);
   if (isDnd()) { drawClock(); return; }            // non disturbare: salva in silenzio
@@ -115,7 +116,33 @@ PHONE.notify = function (e) {
   showMsg(x, goHome, 1);
 };
 
-function clearMsgs(back) { ask("Cancella tutte?", function () { writeMsgs([]); back(); }, back); }
+// Toccando una notifica aperta: rispondi (se il telefono può), elimina (anche dal telefono), indietro
+function msgActions(x, back) {
+  var m = { "": { title: x.title || x.src || "Notifica", back: back } };
+  if (x.r && connected()) m["Rispondi"] = { sub: function () { showReplies(x, back); } };
+  m["Elimina"] = { btn: 1, act: function () { delMsg(x); haptic("stop"); showNotifs(); } };
+  m["Indietro"] = back;
+  showList(m);
+}
+function showReplies(x, back) {
+  var m = { "": { title: "Rispondi", back: function () { msgActions(x, back); } } };
+  cfg.replies.forEach(function (r) {
+    m[r] = function () { gbSend({ t: "notify", id: x.id, n: "REPLY", msg: r }); haptic("ok"); showNotifs(); };
+  });
+  showList(m);
+}
+// Elimina dall'orologio; il telefono decide se cancellarla anche lì (impostazione dell'app)
+function delMsg(x) {
+  // Orario e numero insieme: due notifiche possono arrivare nello stesso millisecondo
+  writeMsgs(readMsgs().filter(function (m) { return m.d != x.d || m.id !== x.id; }));
+  if (x.id !== undefined) gbSend({ t: "notify", id: x.id, n: "DISMISS" });
+}
+function clearMsgs(back) {
+  ask("Cancella tutte?", function () {
+    readMsgs().forEach(function (m) { if (m.id !== undefined) gbSend({ t: "notify", id: m.id, n: "DISMISS" }); });
+    writeMsgs([]); back();
+  }, back);
+}
 function showNotifs() {
   var msgs = readMsgs();
   var m = { "": { title: "Notifiche", back: showClock, closeUD: 1 } };

@@ -112,3 +112,21 @@ test("chiamate delle app: l'icona dell'app al posto del telefono, e le versioni 
   assert.notEqual(b.pixels(), phone, "intestazione con l'icona e il nome dell'app");
   for (const n of ["Plus Messenger", "Telegram X", "Nekogram", "Telegram"]) assert.equal(b.run(`findApp(${JSON.stringify(n)})[1]`), "telegram", n);
 });
+test("messaggi: dall'orologio si risponde con una risposta rapida e si elimina anche dal telefono", () => {
+  const s = simulate(); s.run("cfg.dnd=true");
+  gb(s, { t: "notify", id: 7, src: "WhatsApp", title: "Giulia", body: "Ci sei?", reply: true });
+  gb(s, { t: "notify", id: 8, src: "Gmail", title: "Banca", body: "Estratto conto" });
+  s.run("showMsg(readMsgs()[0],showNotifs)"); s.w.locked = false;
+  s.w.ui.touch(1, { x: 88, y: 100 }); assert.equal(s.run("L.title"), "Giulia", "tocco: azioni della notifica");
+  assert.ok(s.run("L.keys.indexOf('Rispondi')") >= 0);
+  s.run("L.m['Rispondi'].sub()"); assert.equal(s.run("L.title"), "Rispondi");
+  s.w.sent = []; s.run("L.m['Arrivo']()");
+  assert.deepEqual(J(s.w.sent.filter(o => o.t == "notify")), J([{ t: "notify", id: 7, n: "REPLY", msg: "Arrivo" }]));
+  s.run("showMsg(readMsgs()[1],showNotifs)"); s.w.ui.touch(1, { x: 88, y: 100 });
+  assert.ok(s.run("L.keys.indexOf('Rispondi')") < 0, "senza risposta dal telefono, niente Rispondi");
+  s.w.sent = []; s.run("L.m['Elimina'].act()");
+  assert.deepEqual(J(s.w.sent.filter(o => o.t == "notify")), J([{ t: "notify", id: 8, n: "DISMISS" }]));
+  assert.deepEqual(s.run("readMsgs().map(m=>m.id)"), [7]);
+  s.w.sent = []; s.run("clearMsgs(showNotifs);L.m['Sì, cancella'].act()");
+  assert.deepEqual(J(s.w.sent.filter(o => o.t == "notify")), J([{ t: "notify", id: 7, n: "DISMISS" }]), "Cancella tutte: anche sul telefono");
+});

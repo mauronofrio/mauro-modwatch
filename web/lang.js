@@ -166,6 +166,7 @@ Passi|Steps|Pasos|Pas|Schritte
 Pausa|Pause|Pausa|Pause|Pause
 Quadrante|Watch face|Esfera|Cadran|Zifferblatt
 Rapide|Quick|Rápidos|Rapide|Schnell
+Rispondi|Reply|Responder|Répondre|Antworten
 Riavvia|Restart|Reiniciar|Redémarrer|Neustart
 Ripeti|Repeat|Repetir|Répéter|Wiederholen
 Riprendi|Resume|Seguir|Reprendre|Fortsetzen

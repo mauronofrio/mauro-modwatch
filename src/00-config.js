@@ -29,7 +29,8 @@ function defaults() { return {
   goalNote: true, move: false,           // promemoria: obiettivo raggiunto, un'ora senza muoversi
   sync: true,           // invia salute e allenamenti al telefono
   dayLight: 0.3,        // luminosità massima di giorno (8-18); 1: sempre quella impostata
-  alarms: []
+  alarms: [],
+  replies: ["Ok", "Arrivo", "Ti chiamo dopo", "Sì", "No", "Grazie"]   // risposte rapide ai messaggi (dall'app)
 }; }
 // Nel file si salva solo ciò che è diverso dai valori di partenza (vedi save):
 // così, se un aggiornamento cambia un valore di partenza, arriva anche a chi ha già l'app.
