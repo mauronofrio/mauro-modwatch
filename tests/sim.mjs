@@ -75,7 +75,8 @@ export function simulate({ files: old, now, code = source } = {}) {
     atob, Bluetooth: { println: s => { if (s) w.sent.push(JSON.parse(s)); } }, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, load() {}, Date: FakeDate,
     setTimeout: later, clearTimeout: cancel, setInterval: (f, ms) => later(f, ms, ms), clearInterval: cancel,
     NRF: {
-      on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online, connected_addr: w.online ? w.peer : undefined }),
+      on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online, connected_addr: w.online ? w.peer : undefined, encrypted: !!w.enc, mitm_protected: w.enc == "mitm" }),
+      setSecurity: o => { w.security = o; },
       resolveAddress: a => w.bonds[a], disconnect() { w.kicked++; w.online = false; }, eraseBonds() { w.bonds = {}; },
       startBonding: () => ({ then(f) { w.bond = f; return { catch() {} }; } })
     },
@@ -145,6 +146,8 @@ export function simulate({ files: old, now, code = source } = {}) {
     flush: () => until(w.now),
     kill: () => { fire("kill"); return files; },
     boot: () => run(bootFile),
-    connect(peer) { w.online = true; w.peer = peer; fire("connect", peer); }
+    connect(peer) { w.online = true; w.peer = peer; w.enc = 0; fire("connect", peer); },
+    // Abbinamento finito: enc "mitm" con il codice, "plain" senza ("just works")
+    secure(enc) { w.enc = enc; fire("security", {}); }
   };
 }

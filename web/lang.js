@@ -4,6 +4,7 @@ const DAYS = { en: "Sun Mon Tue Wed Thu Fri Sat", es: "Dom Lun Mar Mié Jue Vie 
 const MONTHS = { en: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", es: "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic",
   fr: "Jan Fév Mar Avr Mai Jun Jul Aoû Sep Oct Nov Déc", de: "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez" };
 const TEXTS = `
+Abbinamento|Pairing|Emparejamiento|Appairage|Kopplung
 Abbinato. Altri telefoni non possono collegarsi.|Paired. Other phones cannot connect.|Vinculado. Otros móviles no pueden conectarse.|Associé. Les autres téléphones sont refusés.|Gekoppelt. Andere Handys werden abgewiesen.
 Annulla?|Cancel it?|¿Anular?|Annuler ?|Abbrechen?
 Batteria scarica|Low battery|Batería baja|Batterie faible|Akku schwach
@@ -132,6 +133,7 @@ Impostazioni|Settings|Ajustes|Réglages|Einstellungen
 In uso|In use|En uso|Utilisé|Actif
 In uso:|In use:|En uso:|Utilisé :|In Betrieb:
 Informazioni|About|Información|Infos|Info
+Inseriscilo sul telefono|Enter it on your phone|Introdúcelo en el móvil|Saisissez-le sur le téléphone|Am Handy eingeben
 Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
 Italia|Italy|Italia|Italie|Italien
 Ignora|Ignore|Ignorar|Ignorer|Ignorieren

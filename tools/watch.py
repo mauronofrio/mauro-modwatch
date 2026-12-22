@@ -6,6 +6,7 @@
   python tools/watch.py eval "E.getBattery()"    esegue un'espressione e stampa il risultato
   python tools/watch.py shot schermo.png         cattura lo schermo
   python tools/watch.py trust                    autorizza questo PC: altrimenti l'orologio accetta solo il telefono
+  python tools/watch.py pair                     abbina questo PC con un codice (va fatto prima che il blocco sia attivo)
   python tools/watch.py log [secondi]            mostra console ed errori in diretta
 """
 import asyncio, base64, json, re, subprocess, sys, time, zlib
@@ -162,6 +163,27 @@ async def trust(w, *_):
     print(f"Questo PC è autorizzato ({n} in tutto)")
 
 
+async def pair(w, *_):
+    """Abbina questo PC con un codice (serve una volta, finché l'orologio accetta ancora collegamenti non abbinati).
+    Il codice lo sceglie il PC e lo comunica all'orologio sul collegamento già aperto."""
+    import secrets
+    from winrt.windows.devices.enumeration import DeviceInformation, DevicePairingKinds, DevicePairingResultStatus
+    st = await w.eval("NRF.getSecurityStatus()")
+    if st.get("bonded"): return print("Questo PC è già abbinato")
+    pin = f"{secrets.randbelow(10**6):06d}"
+    await w.eval(f"NRF.setSecurity({{passkey:'{pin}',mitm:1,display:1}})")
+    info = await DeviceInformation.create_from_id_async(w.client._backend._requester.device_information.id)
+    custom = info.pairing.custom
+    kinds = DevicePairingKinds.CONFIRM_ONLY | DevicePairingKinds.PROVIDE_PIN | DevicePairingKinds.CONFIRM_PIN_MATCH
+    tok = custom.add_pairing_requested(lambda _, a: a.accept(pin) if a.pairing_kind == DevicePairingKinds.PROVIDE_PIN else a.accept())
+    try: res = await custom.pair_async(kinds)
+    finally: custom.remove_pairing_requested(tok)
+    if res.status not in (DevicePairingResultStatus.PAIRED, DevicePairingResultStatus.ALREADY_PAIRED):
+        sys.exit(f"Abbinamento non riuscito: {res.status.name}")
+    await asyncio.sleep(1)
+    print("Abbinato:", json.dumps(await w.eval("NRF.getSecurityStatus()")))
+
+
 async def evaluate(w, expr, *_):
     print(json.dumps(await w.eval(expr), ensure_ascii=False, indent=1))
 
@@ -199,7 +221,7 @@ async def log(w, secs="30", *_):
         await asyncio.sleep(0.1)
 
 
-CMDS = {"info": info, "backup": backup, "push": push, "trust": trust, "eval": evaluate, "shot": shot, "log": log}
+CMDS = {"info": info, "pair": pair, "backup": backup, "push": push, "trust": trust, "eval": evaluate, "shot": shot, "log": log}
 
 
 async def main():

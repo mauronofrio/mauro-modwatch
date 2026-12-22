@@ -102,3 +102,12 @@ test("quadranti: anteprima a schermo intero, swipe per cambiarli, tocco per sceg
   assert.notEqual(s.run("mode"), "faces", "il tasto torna indietro");
   assert.equal(s.run("cfg.faceFile"), next);
 });
+test("Bluetooth: comandi solo a chi è abbinato con il codice mostrato sull'orologio", () => {
+  const s = simulate({ files: { "modwatch.trust.json": J({ own: PHONE }) } }); s.boot();
+  assert.equal(J(s.w.security), J({ display: 1, mitm: 1, bond: 1, encryptUart: 1 }));
+  s.connect(PHONE); s.fire("passkey", "123456"); s.flush();
+  assert.deepEqual([s.run("mode"), s.run("UI.busy")], ["app", 1], "il codice resta sullo schermo");
+  const k = s.w.kicked; s.secure("mitm"); s.flush();
+  assert.deepEqual([s.run("mode"), s.w.kicked], ["clock", k], "abbinato: torna al quadrante");
+  s.connect(PHONE); s.secure("plain"); assert.equal(s.w.kicked, k + 1, "abbinamento senza codice rifiutato");
+});

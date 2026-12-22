@@ -13,6 +13,21 @@ global.mwNew = function () {
   if (!isDnd()) haptic("pause");
   showNewPhone(goHome);
 };
+// Codice di abbinamento (lo chiede il file di boot): va digitato sul telefono, entro 30 s
+var passOn;
+global.mwPass = function (k) {
+  if (sport) return;
+  if (!isDnd()) haptic("pause");
+  openApp(function () {
+    appHead("bt", "Abbinamento");
+    g.setColor(FG).setFontAlign(0, 0);
+    say(k.substr(0, 3) + " " + k.substr(3), 88, 84, 44);
+    g.setFont("Vector", 16);
+    g.wrapString(T("Inseriscilo sul telefono"), 164).forEach(function (l, i) { g.drawString(l, 88, 136 + i * 20); });
+  }, goHome, 0, goHome, { awake: 40, busy: 1, close: function () { passOn = 0; } });
+  passOn = 1;
+};
+global.mwPassDone = function () { if (passOn) { haptic("ok"); goHome(); } };
 function showNewPhone(back) {
   openApp(function () {
     appHead("phone", "Nuovo telefono");

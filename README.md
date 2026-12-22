@@ -24,6 +24,7 @@ python -m venv .venv
 .venv/Scripts/python tools/watch.py push             compila, installa e avvia
 .venv/Scripts/python tools/watch.py shot foto.png    cattura lo schermo
 .venv/Scripts/python tools/watch.py trust            autorizza questo PC (da fare prima di abbinare il telefono)
+.venv/Scripts/python tools/watch.py pair             abbina questo PC con un codice (prima di attivare il blocco)
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
 npm test                                             controlli automatici
@@ -49,3 +50,11 @@ Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (stori
 Il primo telefono che si collega diventa il proprietario. Gli altri dispositivi vengono scollegati subito e, se ModWatch è aperto, l'orologio chiede cosa fare: per accettarne uno nuovo si cancellano prima tutti i dati (impostazioni, notifiche, salute, tracciati, quadranti). Lo stesso si avvia da Impostazioni → Sistema → Cambia telefono.
 
 I telefoni che cambiano indirizzo Bluetooth si riconoscono solo dopo l'abbinamento, che l'orologio richiede al primo collegamento: finché non lo si accetta, l'orologio resta aperto a chiunque. I computer autorizzati con `trust` restano validi anche dopo il cambio di telefono.
+
+### Codice di abbinamento
+
+L'orologio accetta comandi solo da chi si è abbinato con il codice a 6 cifre che compare sul suo schermo: un dispositivo collegato ma non abbinato non può leggere né scrivere niente, e un abbinamento senza codice viene interrotto. Il collegamento è cifrato.
+
+- Telefono: al primo collegamento compare il codice sull'orologio, lo si digita sul telefono.
+- Computer: `pair` lo abbina finché il blocco non è attivo (è il PC a scegliere il codice e a comunicarlo all'orologio). Con il blocco già attivo, lo si abbina da Impostazioni di Windows → Bluetooth → Aggiungi dispositivo, digitando il codice mostrato dall'orologio.
+- Se nessuno riesce più a collegarsi: riavviare l'orologio tenendo premuto il tasto finché non riparte senza programmi. Il blocco si riattiva al riavvio successivo.

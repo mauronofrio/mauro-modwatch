@@ -17,6 +17,22 @@
       if (p) p.then(() => setTimeout(() => adopt(id(a)), 1000)).catch(() => {});
     }, 3000);
   };
+  // Codice di abbinamento: chi non è abbinato con il codice mostrato sull'orologio non può mandare comandi.
+  // Un abbinamento senza codice ("just works") viene rifiutato. Per uscirne: riavvio tenendo premuto il tasto.
+  NRF.setSecurity({ display: 1, mitm: 1, bond: 1, encryptUart: 1 });
+  let shown;
+  NRF.on("passkey", k => {
+    Bangle.setLocked(0); Bangle.setLCDPower(1);
+    if (global.mwPass) return mwPass(k);
+    shown = 1; Bangle.buzz(); E.showMessage(k.substr(0, 3) + " " + k.substr(3), "Bluetooth");
+  });
+  NRF.on("security", () => {
+    let s = NRF.getSecurityStatus();
+    if (s.encrypted && !s.mitm_protected) return NRF.disconnect();
+    if (!s.mitm_protected) return;
+    if (global.mwPassDone) mwPassDone();
+    else if (shown) { shown = 0; load(); }
+  });
   NRF.on("connect", check);
   let s = NRF.getSecurityStatus();
   if (s.connected && s.connected_addr) check(s.connected_addr);
