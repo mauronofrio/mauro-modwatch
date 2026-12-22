@@ -272,7 +272,7 @@ async function busy(btn, fn) {
   finally { btn.disabled = false; }
 }
 async function connect() {
-  if (!navigator.bluetooth) throw new Error("Questo browser non può usare il Bluetooth. Apri la pagina con Chrome su Android o su PC.");
+  if (!navigator.bluetooth && !window.ModWatchApp) throw new Error("Questo browser non può usare il Bluetooth. Apri la pagina con Chrome su Android o su PC.");
   await link.connect();
   say("Collegato. Leggo i quadranti dell'orologio...");
   const ac = await link.eval("global.cfg&&global.ACC?ACC[cfg.accent][1]:null");
@@ -317,3 +317,5 @@ $("send").onclick = () => busy($("send"), async () => {
 })();
 tab("faces");
 draw();
+// Dentro l'app Android il collegamento c'è già: si leggono subito quadranti e lingua dell'orologio
+if (typeof window != "undefined" && window.ModWatchApp) busy($("link"), connect);

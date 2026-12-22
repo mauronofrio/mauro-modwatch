@@ -102,3 +102,28 @@ class WatchLink {
     return this.eval(`global.mwReload?(setTimeout(mwReload,200),true):false`);
   }
 }
+
+// Dentro l'app Mauro ModWatch per Android: il collegamento è quello dell'app (window.ModWatchApp),
+// che chiede all'orologio e risponde con window.__mwReply(id, json, errore). Niente Web Bluetooth.
+if (typeof window != "undefined" && window.ModWatchApp) {
+  const calls = {};
+  let next = 1;
+  window.__mwReply = (id, json, err) => {
+    const c = calls[id];
+    delete calls[id];
+    if (!c) return;
+    if (err) return c.no(new Error(err));
+    const r = JSON.parse(json);
+    if (r && "e" in r) c.no(new Error("L'orologio ha risposto: " + r.e));
+    else c.ok(r ? r.v : undefined);
+  };
+  WatchLink.prototype.connect = async function () { this.connected = true; this.onChange(); };
+  WatchLink.prototype.disconnect = function () {};
+  WatchLink.prototype.eval = function (expr) {
+    return new Promise((ok, no) => {
+      const id = next++;
+      calls[id] = { ok, no };
+      window.ModWatchApp.ask(id, expr);
+    });
+  };
+}
