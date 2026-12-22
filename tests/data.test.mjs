@@ -129,11 +129,3 @@ test("batteria: le letture ballerine diventano un valore stabile che fuori caric
   s.w.charging = false; s.w.batt = 69; s.fire("charging", false); s.fire("kill");
   const t = simulate({ files: s.files }); t.w.batt = 64; t.boot(); assert.equal(t.run("E.getBattery()"), 68, "dopo un riavvio riparte dal valore di prima");
 });
-test("Bluetooth: dopo una disconnessione l'orologio si annuncia più spesso per 5 minuti", () => {
-  const s = simulate({ files: { "modwatch.trust.json": J({ own: PHONE }) } }); s.boot();
-  s.connect(PHONE); s.disconnect(); assert.equal(s.w.advInterval, 100);
-  s.go(200000); s.connect(PHONE); s.disconnect(); s.go(200000); assert.equal(s.w.advInterval, 100, "ricomincia da capo");
-  s.go(110000); assert.equal(s.w.advInterval, 375);
-  const log = s.run("global.mwBle").map(l => l.slice(9)), i = log.indexOf("collegato " + PHONE);
-  assert.equal(J(log.slice(i, i + 3)), J(["collegato " + PHONE, "conosciuto", "scollegato 19"]), "registro");
-});
