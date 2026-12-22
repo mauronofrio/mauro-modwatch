@@ -1,5 +1,5 @@
 // Configurazione, stato e testi. I file di src/ vengono uniti in ordine da tools/build.mjs.
-var VERSION = "__VERSION__";
+var VERSION = "__VERSION__", NAME = "mauro-modwatch";
 var APP = "modwatch", APPFILE = "modwatch.app.js";
 var FILE = "modwatch.json";
 var LOGFILE = "modwatch.log.json";       // ultimi 20 allenamenti

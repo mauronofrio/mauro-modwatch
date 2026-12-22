@@ -7,6 +7,7 @@ const TEXTS = `
 Abbinamento|Pairing|Emparejamiento|Appairage|Kopplung
 Abbinato. Altri telefoni non possono collegarsi.|Paired. Other phones cannot connect.|Vinculado. Otros móviles no pueden conectarse.|Associé. Les autres téléphones sont refusés.|Gekoppelt. Andere Handys werden abgewiesen.
 Annulla?|Cancel it?|¿Anular?|Annuler ?|Abbrechen?
+Abbinato|Paired|Vinculado|Associé|Gekoppelt
 Batteria scarica|Low battery|Batería baja|Batterie faible|Akku schwach
 CANCELLA|ERASE|BORRAR|EFFACER|LÖSCHEN
 Cambia telefono|Change phone|Cambiar móvil|Changer de tél.|Handy wechseln
@@ -18,6 +19,7 @@ Elimina allenamento|Delete workout|Borrar ejercicio|Supprimer sport|Training lö
 Elimina?|Delete?|¿Eliminar?|Supprimer ?|Löschen?
 GPS spento|GPS off|GPS apagado|GPS éteint|GPS aus
 Luce di giorno|Daytime light|Luz de día|Lumière de jour|Licht am Tag
+Nessuno|None|Ninguno|Aucun|Keins
 Nessuno abbinato: il primo che si collega diventa il tuo.|None paired: the first to connect becomes yours.|Ninguno: el primero que se conecte será el tuyo.|Aucun : le premier connecté sera le vôtre.|Keins: Das erste verbundene wird deins.
 Nuovo telefono|New phone|Móvil nuevo|Nouveau tél.|Neues Handy
 POSTICIPA 10'|SNOOZE 10'|POSPONER 10'|RAPPEL 10'|SCHLUMMERN 10'
@@ -25,6 +27,7 @@ Per collegarlo si cancellano prima tutti i dati dell'orologio|To connect it, all
 Posticipata|Snoozed|Pospuesta|Reportée|Schlummert
 Sveglia persa|Missed alarm|Alarma perdida|Alarme manquée|Wecker verpasst
 Sì, cancella|Yes, erase|Sí, borrar|Oui, effacer|Ja, löschen
+Spazio|Storage|Espacio|Stockage|Speicherplatz
 Telefono|Phone|Móvil|Téléphone|Handy
 A orari|On schedule|Con horario|Selon l'heure|Nach Zeitplan
 Alle|Until|Hasta|Jusqu'à|Bis
@@ -132,7 +135,7 @@ Giro|Lap|Vuelta|Tour|Runde
 Impostazioni|Settings|Ajustes|Réglages|Einstellungen
 In uso|In use|En uso|Utilisé|Actif
 In uso:|In use:|En uso:|Utilisé :|In Betrieb:
-Informazioni|About|Información|Infos|Info
+Info|About|Info|À propos|Info
 Inseriscilo sul telefono|Enter it on your phone|Introdúcelo en el móvil|Saisissez-le sur le téléphone|Am Handy eingeben
 Inserisci il codice|Enter your code|Introduce el código|Entrez le code|Code eingeben
 Italia|Italy|Italia|Italie|Italien
@@ -147,6 +150,7 @@ Lun-Ven|Mon-Fri|Lun-Vie|Lun-Ven|Mo-Fr
 Lunghezza passo|Step length|Largo del paso|Longueur du pas|Schrittlänge
 Magenta|Magenta|Magenta|Magenta|Magenta
 Manca lo Scheduler|Scheduler missing|Falta Scheduler|Scheduler absent|Scheduler fehlt
+Versione|Version|Versión|Version|Version
 Memoria|Memory|Memoria|Mémoire|Speicher
 Meteo|Weather|Tiempo|Météo|Wetter
 Minuti|Minutes|Minutos|Minutes|Minuten

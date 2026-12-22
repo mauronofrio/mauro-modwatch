@@ -37,7 +37,8 @@ function showMainMenu() {
     "Notifiche": { sub: showNotifMenu },
     "Vibrazione": { sub: showBuzzMenu },
     "Ora e lingua": { sub: showTimeMenu },
-    "Sistema": { sub: showSystemMenu }
+    "Sistema": { sub: showSystemMenu },
+    "Info": { sub: showInfo }
   });
 }
 
@@ -235,12 +236,30 @@ function showSystemMenu() {
     "Telefono": { sub: showPhoneMenu },
     "Cambia telefono": { sub: function () { showNewPhone(showSystemMenu); } },
     "App del Bangle": function () { Bangle.showLauncher(); },
-    "Riavvia": function () { load(); },
-    "Informazioni": function () {
-      E.showAlert("ModWatch " + VERSION + "\nFirmware " + process.version + "\n" +
-        T("Memoria") + " " + Math.round(process.memory(false).free * 14 / 1024) + " KB", T("Informazioni")).then(showSystemMenu);
-    }
+    "Riavvia": function () { load(); }
   });
+}
+
+// Info: nome e versione in grande, sotto lo stato dell'orologio. Swipe a destra: Impostazioni
+function showInfo() {
+  openApp(function () {
+    var S = require("Storage"), own = (S.readJSON(TRFILE, 1) || {}).own;
+    appHead("gear", "Info");
+    g.setColor(accent()).setFontAlign(0, 0);
+    say(NAME, 88, LY0 + 14, 22);
+    g.setColor(FG);
+    say(T("Versione") + " " + VERSION, 88, LY0 + 36, 16);
+    [["Firmware", process.version],
+     [T("Memoria"), Math.round(process.memory(false).free * 14 / 1024) + " KB"],
+     [T("Spazio"), Math.round(S.getStats().freeBytes / 1024) + " KB"],
+     [T("Batteria"), E.getBattery() + "%"],
+     [T("Telefono"), own ? T("Abbinato") : T("Nessuno")]
+    ].forEach(function (r, i) {
+      var y = LY0 + 60 + i * 18;
+      g.setFont("Vector", 14).setFontAlign(-1, 0).setColor(FG).drawString(fit(r[0], 80), 12, y);
+      g.setFontAlign(1, 0).setColor(accent()).drawString(fit(r[1], 80), 164, y);
+    });
+  }, function () {}, 0, showMainMenu);
 }
 
 function showEnergy(then) {

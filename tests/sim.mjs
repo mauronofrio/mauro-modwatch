@@ -38,6 +38,7 @@ export function simulate({ files: old, now, code = source } = {}) {
     return b.toString("latin1");
   };
   const Storage = {
+    getStats: () => ({ freeBytes: 4000000 - Object.values(files).reduce((n, f) => n + f.length, 0) }),
     read: (f, o, n) => /^health-\d/.test(f) ? healthRaw(f) : files[f] === undefined ? undefined : n ? files[f].substr(o, n) : files[f],
     write: (f, d) => (files[f] = d, true), erase: f => { delete files[f]; },
     readJSON: f => files[f] === undefined ? undefined : JSON.parse(files[f]),
