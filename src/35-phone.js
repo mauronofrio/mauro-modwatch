@@ -18,7 +18,7 @@ function askForecast() {                // previsioni dei prossimi giorni, al ma
 }
 NRF.on("connect", function () {
   setTimeout(function () {
-    if (ownLink) gbSend({ t: "ver", fw: process.env.VERSION, hw: process.env.HWVERSION });
+    if (ownLink) gbSend({ t: "ver", fw: process.env.VERSION, hw: process.env.HWVERSION, mw: VERSION });
     sendStatus();
     askForecast();
   }, 2000);

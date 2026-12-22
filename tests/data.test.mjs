@@ -129,3 +129,8 @@ test("batteria: le letture ballerine diventano un valore stabile che fuori caric
   s.w.charging = false; s.w.batt = 69; s.fire("charging", false); s.fire("kill");
   const t = simulate({ files: s.files }); t.w.batt = 64; t.boot(); assert.equal(t.run("E.getBattery()"), 68, "dopo un riavvio riparte dal valore di prima");
 });
+test("collegandosi, l'orologio dice anche la versione di ModWatch (l'app la usa per gli aggiornamenti)", () => {
+  const s = simulate(); s.w.sent = []; s.fire("connect", "aa:00:00:00:00:01 public"); s.go(2500);
+  const v = s.w.sent.find(o => o.t == "ver");
+  assert.equal(v && v.mw, s.run("VERSION"));
+});
