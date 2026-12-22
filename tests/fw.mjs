@@ -1,15 +1,15 @@
 // Orologio virtuale con il firmware vero, per i test: app di fabbrica + ModWatch appena compilato
 import assert from "node:assert/strict";
-import { Emu } from "../tools/emu.mjs";
+import { Emulator } from "bangle-emulator";
 import { outputs } from "../tools/build.mjs";
 
 export async function withWatch(t, fn) {
   let e;
-  try { e = await Emu.start(); } catch (x) { return t.skip("emulatore non disponibile: " + x.message); }
+  try { e = await Emulator.start(); } catch (x) { return t.skip("emulatore non disponibile: " + x.message); }
   try {
     const { out } = await outputs();
-    await e.factory();
-    assert.deepEqual(await e.push(out), [], "avvio");
+    await e.factoryReset();
+    assert.deepEqual(await e.install(out, { run: "modwatch.app.js" }), [], "avvio");
     assert.equal(await e.eval("global.__FILE__"), "modwatch.app.js");
     await fn(e);
     assert.ok(await e.eval("process.memory().free") > 3000, "memoria libera");

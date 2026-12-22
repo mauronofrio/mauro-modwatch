@@ -10,11 +10,11 @@ test("firmware vero: pagine, quadranti e app", { timeout: 120000 }, t => withWat
   assert.ok(pages.includes("apps") && pages.includes("settings"), "App e Impostazioni ci sono: " + pages);
   // Swipe veri su tutte le pagine, avanti e indietro
   await e.eval("(Bangle.setLocked(0),showClock(),1)");
-  for (let i = 1; i < pages.length; i++) await e.swipe("sinistra");
+  for (let i = 1; i < pages.length; i++) await e.swipe("left");
   assert.equal(await e.eval("pages[page]"), "settings", "swipe fino all'ultima pagina");
-  for (let i = 1; i < pages.length; i++) await e.swipe("destra");
+  for (let i = 1; i < pages.length; i++) await e.swipe("right");
   assert.equal(await e.eval("pages[page]"), "face", "e di nuovo al quadrante");
-  await e.btn();
+  await e.press();
   for (const f of ["classico", "analogico", "anelli", "cerchi", "blu"])
     assert.deepEqual(await e.run(`mwFaceChanged('mwface.${f}.json')`, 300), [], "quadrante " + f);
   await visit(e, [

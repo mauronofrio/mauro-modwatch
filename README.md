@@ -28,7 +28,7 @@ python -m venv .venv
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
 npm run emu                                          orologio virtuale su http://localhost:8090
-node tools/emu.mjs push | eval | shot | tap | swipe  come watch.py, ma sull'orologio virtuale
+npx bangle-emulator push | eval | screenshot | tap | swipe   come watch.py, sull'orologio virtuale
 npm test                                             controlli automatici
 npm run editor                                       editor su http://localhost:8080
 ```
@@ -49,9 +49,7 @@ Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (stori
 
 ## Orologio virtuale
 
-`npm run emu` fa girare sul PC il firmware vero del Bangle.js 2: è l'emulatore dell'IDE Espruino (Apache 2.0, [EspruinoWebIDE](https://github.com/espruino/EspruinoWebIDE)), scaricato al primo avvio in `tools/emu/` alla versione fissata in `tools/emu.mjs` e verificato con SHA-256. Parte da una copia dell'ultimo backup dell'orologio vero (senza i dati di salute), o dalle app di fabbrica se non ce ne sono, e ricorda il suo stato in `build/emu-flash.bin` (`serve --pulito` per ripartire da zero).
-
-La pagina mostra lo schermo dal vivo: clic per toccare, trascinare per gli swipe, il tasto è sul lato destro; i pulsanti accanto fingono notifiche, chiamate e musica dal telefono. Non ha il Bluetooth: un piccolo file di avvio, installato solo lì, sostituisce le funzioni che mancano e tiene la batteria all'80%.
+`npm run emu` avvia l'orologio virtuale del pacchetto [bangle-emulator](../bangle-emulator): il firmware vero del Bangle.js 2 sul PC, con la pagina su http://localhost:8090 (clic per toccare, trascinare per gli swipe, tasto a destra). Cosa installare, i pulsanti della pagina (notifica, chiamata, musica) e il punto di partenza sono in `bangle-emulator.config.mjs`: una copia dell'ultimo backup dell'orologio vero, senza i dati di salute, o le app di fabbrica se non ce ne sono. Lo stato resta in `build/emu-flash.bin` (`npm run emu -- --clean` per ripartire da zero).
 
 `tests/firmware*.test.mjs` usano lo stesso emulatore: installano ModWatch su un orologio di fabbrica e aprono ogni pagina, app e menu, controllando che non compaiano errori.
 

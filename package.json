@@ -7,10 +7,11 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs && node --test",
-    "emu": "node tools/emu.mjs serve",
+    "emu": "bangle-emulator serve",
     "editor": "python -m http.server 8080 -d web"
   },
   "devDependencies": {
+    "bangle-emulator": "file:../bangle-emulator",
     "simple-icons": "^16.41.0",
     "terser": "^5.51.4"
   }
