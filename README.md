@@ -38,7 +38,7 @@ npm run editor                                       editor su http://localhost:
 
 L'orologio accetta un solo collegamento Bluetooth alla volta. L'editor funziona con Chrome su Android e su PC; Safari su iPhone non ha il Web Bluetooth.
 
-Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (storico e sonno), già presenti di serie.
+Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (passi, battito e sonno registrati ogni 10 minuti), già presenti di serie. L'orologio mostra solo oggi e la notte passata: lo storico lo conserva e lo mostra l'app per Android, che chiede i dati ogni 20 minuti (fino a 7 giorni indietro).
 
 Font ed emoji: l'app del telefono scrive sull'orologio un solo font alla volta (file `mwfont.*`), scelto tra quelli della versione pubblicata (`assets/fonts/`) o caricato dal telefono (TTF/OTF convertito dall'app, o un pacchetto .bin); senza, ModWatch usa il carattere Vector. Il font vale per testi, menu e quadranti, tranne le cifre a segmenti (`f: "lcd"`, quadrante Digitale) che disegna il quadrante. Le emoji le disegna il telefono e le manda come piccole immagini (file `mwe.*`), che l'orologio inserisce nel testo.
 

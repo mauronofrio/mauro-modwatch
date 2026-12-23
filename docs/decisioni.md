@@ -67,6 +67,23 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | Ordinamento dall'app del telefono | Dal menu dell'orologio | Più comodo su uno schermo grande |
 | Impostazioni sempre ultime, lista App subito prima | Spostabili | Devono restare raggiungibili |
 
+## Salute
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| L'orologio raccoglie, l'app conserva e mostra lo storico | Storico sull'orologio | Schermo piccolo, memoria poca |
+| Blocchi da 10 minuti del sistema del Bangle (`health-AAAA-M.raw`), letti direttamente | Libreria `health` | Crea un oggetto per blocco: lenta |
+| È il telefono a chiedere (`mwhealth`), all'arrivo e poi ogni 20 minuti; l'orologio non manda nulla da solo | Un messaggio ogni 10 minuti dall'orologio | Meno risvegli della radio; il telefono decide |
+| Recupero fino a 7 giorni indietro | 30 giorni | Basta per qualche giorno senza telefono (scelta dell'autore) |
+| I file di salute più vecchi del mese scorso si cancellano sull'orologio | Tenerli per sempre | Il telefono non li chiederebbe più; la memoria non si riempie |
+| Sull'orologio solo il momento: passi di oggi ora per ora, battito attuale, notte appena passata | Anche i 7 giorni | Lo storico si guarda nell'app |
+| Nell'app una sezione Salute con tre tab (Passi, Battito, Sonno), ognuno con Giorno, Mese, Anno | Una schermata unica con periodi | Scelta dell'autore |
+| Database SQLite di Android, grafici disegnati dall'app | Room e una libreria di grafici; un file per mese | Nessuna dipendenza nuova, stile dell'app, interrogazioni semplici |
+| Sonno calcolato dal telefono con le stesse regole dell'orologio | Regole nuove | Stessi numeri sull'orologio e nell'app |
+| Un solo storico per tutti gli orologi; lo stesso blocco da due orologi: vince quello con più passi | Storico per orologio | La salute è della persona |
+| Misura del battito impostata dall'app (spenta, 5–60 minuti) | Solo dal menu dell'orologio | Più comodo |
+| Health Connect | — | Più avanti, come opzione |
+
 ## App Android
 
 | Decisione | Scartato | Perché |
@@ -121,6 +138,6 @@ Quattro revisioni (sicurezza, orologio, app, strumenti) e le correzioni che ne s
 ## Da fare
 
 - Firma del manifest delle versioni con una chiave dell'autore (protegge da un account GitHub compromesso).
-- Salute nell'app, sveglie dall'app, calendario.
+- Health Connect (opzione), sveglie dall'app, calendario.
 - Programma per PC per creare i quadranti.
 - App per iPhone.
