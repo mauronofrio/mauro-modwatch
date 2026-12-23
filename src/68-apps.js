@@ -8,7 +8,14 @@ APPDEF.timer = { n: "Timer", ico: "timer", act: function () { openTimer(); } };
 APPDEF.crono = { n: "Crono", ico: "stopwatch", act: function () { openSw(); } };
 APPDEF.alarms = { n: "Sveglie", ico: "bell", act: function () { showAlarms(); } };
 APPDEF.music = { n: "Musica", ico: "note", act: function () { openMusic(); } };
-APPDEF.find = { n: "Trova", ico: "phone", act: function () { openFind(); } };
+// A tutto schermo si passa scorrendo: suona solo toccando
+APPDEF.find = { n: "Trova", ico: "phone", act: function () {
+  if (appFrom === undefined) return openFind();
+  openApp(function () {
+    appHead("phone", "Trova telefono");
+    g.setColor(FG).setFontMW(18).setFontAlign(0, 0).drawString(T("Tocca per farlo suonare"), 88, 90);
+  }, function () { var f = appFrom; openFind(); appFrom = f; });
+} };
 APPDEF.history = { n: "Storico", ico: "list", act: function () { showHistory(); }, mod: "sport" };
 
 // Una pagina messa nella lista: si apre da sola, swipe a destra torna alla lista

@@ -14,6 +14,8 @@ function watchString(s) {
 }
 // Comandi per scrivere un file, a pezzi
 function writeCommands(name, text) {
+  // Prima i caratteri che l'orologio non ha (emoji, oltre il latin-1) diventano "?": così lunghezza e pezzi tornano
+  text = [...text].map(c => c.codePointAt(0) > 255 ? "?" : c).join("");
   const out = [];
   for (let i = 0; i < text.length; i += 400)
     out.push(`require("Storage").write(${watchString(name)},${watchString(text.slice(i, i + 400))},${i}${i ? "" : "," + text.length})`);

@@ -28,7 +28,7 @@ test("ogni pacchetto ha mwfont.json e, per ogni grandezza, caratteri e larghezze
     assert.equal(meta.name, name);
     for (const h of meta.sizes) {
       const w = files[`mwfont.${h}w`], bin = files[`mwfont.${h}`];
-      assert.ok(w.length == 224 || w.length == 96, `${id} ${h}: ${w.length} caratteri`);
+      assert.equal(w.length, 224, `${id} ${h}: ${w.length} caratteri`);
       const bits = w.reduce((a, x) => a + x, 0) * h;
       assert.equal(bin.length, Math.ceil(bits / 8), `${id} ${h}`);
       assert.ok(w["8".charCodeAt(0) - 32] > 0);

@@ -37,7 +37,7 @@ var CFGV = 2;                            // versione del formato: aumentarla ins
 function migrate(c) {
   if ((c.v || 1) < 2) {                  // 2: i giorni si ricordano con la data intera, non col solo numero
     c.goalDay = undefined;
-    c.alarms.forEach(function (a) { a.last = 0; });
+    (c.alarms || []).forEach(function (a) { a.last = 0; });
   }
   c.v = CFGV;
   return c;

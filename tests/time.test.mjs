@@ -85,7 +85,7 @@ test("chiamata: dopo 30 secondi Rifiuta funziona ancora", () => {
   s.w.ui.touch(1, { x: 40, y: 150 }); assert.equal(s.w.sent.filter(o => o.t == "call").length, 1);
 });
 test("torcia: resta accesa, al massimo 5 minuti; una chiamata ripristina la luce", () => {
-  const s = simulate({ now: at(2026, 12, 21, 20) }); s.files["setting.json"] = '{"brightness":0.25}'; s.run("applyLight();Bangle.setLocked(false);showTorch()");
+  const s = simulate({ now: at(2026, 12, 21, 20) }); s.files["setting.json"] = '{"brightness":0.25}'; s.run("lightSys=undefined;applyLight();Bangle.setLocked(false);showTorch()");
   assert.equal(s.w.bright, 1); s.go(MIN); assert.equal(s.run("mode"), "torch"); s.go(5 * MIN); assert.deepEqual([s.run("mode"), s.w.bright], ["clock", 0.25]);
   s.run("showTorch()"); gb(s, { t: "call", cmd: "incoming", name: "A" }); assert.equal(s.w.bright, 0.25);
 });

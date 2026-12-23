@@ -36,7 +36,13 @@ function openMusic() { openApp(drawMusic, touchMusic); }
 
 // --- Trova telefono: suona finché la schermata resta aperta -------
 function openFind() {
-  if (!connected()) { haptic("err"); return E.showAlert(T("Telefono non collegato"), T("Trova telefono")).then(showClock); }
+  if (!connected()) {
+    haptic("err");
+    return openApp(function () {
+      appHead("phone", "Trova telefono");
+      g.setColor(FG).setFontMW(18).setFontAlign(0, 0).drawString(T("Telefono non collegato"), 88, 90);
+    }, function () {});
+  }
   openApp(function () {
     appHead("phone", "Trova telefono");
     g.setColor(FG).setFontMW(20).setFontAlign(0, 0).drawString(T("Sta suonando"), 88, 84);

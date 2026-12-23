@@ -27,7 +27,7 @@ function touchSwApp(x, y) {
   if (y < 136) return;
   var t = swTime();
   if (sw.run) {
-    if (x < 88) { sw.laps.push(t); haptic("lap"); }
+    if (x < 88) { sw.laps.push(t); if (sw.laps.length > 99) sw.laps.shift(); haptic("lap"); }
     else { sw.acc = t; sw.run = false; haptic("pause"); }
   } else if (t > 0 && x < 88) { sw = { t0: 0, acc: 0, run: false, laps: [] }; haptic("stop"); }
   else { sw.t0 = Date.now(); sw.run = true; haptic("start"); }

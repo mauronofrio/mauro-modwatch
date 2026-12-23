@@ -17,6 +17,7 @@ function applyCardio() {
   if (cfg.cardio) { sampleHR(); hrmTimer = setInterval(sampleHR, cfg.hrEvery * 60000); }
   else stopHR();
 }
+var hrDrawn;
 Bangle.on("HRM", function (h) {
   if (h.confidence < 70) return;
   lastBpm = h.bpm;
@@ -29,8 +30,7 @@ Bangle.on("HRM", function (h) {
       if (hrLog.length > 24) hrLog.shift();
     } else hrLog[hrLog.length - 1].b = h.bpm;
     if (!hrLive) stopHR();
-    drawClock();
-    drawPage();
+    if (now - (hrDrawn || 0) > 10000 || hrLive) { hrDrawn = now; drawClock(); drawPage(); }
   }
 });
 

@@ -58,7 +58,7 @@ class Watch:
         n = max(20, self.client.mtu_size - 3)
         for i in range(0, len(data), n):
             try: await asyncio.wait_for(self.go.wait(), 4)
-            except TimeoutError: self.go.set()     # XON perso: succede se l'orologio si è riavviato
+            except (TimeoutError, asyncio.TimeoutError): self.go.set()     # XON perso: succede se l'orologio si è riavviato
             await self.client.write_gatt_char(RX, data[i:i + n], response=True)
 
     async def eval(self, expr, timeout=15):
@@ -171,13 +171,16 @@ async def font(w, fid="serie", *_):
             n = pack[o]; name = pack[o + 1:o + 1 + n].decode("latin-1")
             size = int.from_bytes(pack[o + 1 + n:o + 5 + n], "little")
             files[name] = pack[o + 5 + n:o + 5 + n + size]; o += 5 + n + size
+    if any(not re.fullmatch(r"mwfont\.(json|\d{1,3}w?)", n) for n in files):
+        sys.exit("Pacchetto non valido: contiene file che non sono di un font")
     for name in sorted(files, key=lambda k: k == "mwfont.json"):
         data, q = files[name], json.dumps(name)
         for off in range(0, len(data), CHUNK):
             b64 = base64.b64encode(data[off:off + CHUNK]).decode()
             size = f",{len(data)}" if off == 0 else ""
             await w.send(f'require("Storage").write({q},atob("{b64}"),{off}{size})')
-        await w.eval("1", timeout=30)
+        if await w.crc(name) & 0xffffffff != zlib.crc32(data):
+            sys.exit(f"{name}: verifica CRC fallita, riprova")
     print(f"{len(files)} file in {time.time() - t:.1f} s")
     await w.send(f"load('{APP_FILE}')")
 
@@ -196,7 +199,8 @@ async def pair(w, *_):
     st = await w.eval("NRF.getSecurityStatus()")
     if st.get("bonded"): return print("Questo PC è già abbinato")
     pin = f"{secrets.randbelow(10**6):06d}"
-    await w.eval(f"NRF.setSecurity({{passkey:'{pin}',mitm:1,display:1}})")
+    # Come il codice di avvio (abbinamento salvato e UART cifrata), ma con il codice scelto dal PC
+    await w.eval(f"NRF.setSecurity({{passkey:'{pin}',mitm:1,display:1,bond:1,encryptUart:1}})")
     info = await DeviceInformation.create_from_id_async(w.client._backend._requester.device_information.id)
     custom = info.pairing.custom
     kinds = DevicePairingKinds.CONFIRM_ONLY | DevicePairingKinds.PROVIDE_PIN | DevicePairingKinds.CONFIRM_PIN_MATCH

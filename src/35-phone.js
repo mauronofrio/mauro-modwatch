@@ -37,6 +37,8 @@ Bangle.on("health", function (h) {
 var GB0 = global.GB;                    // "Android Integration", se c'è: riceve ciò che ModWatch non gestisce
 global.GB = function (e) {
   if (!e) return;
+  // Un byte nullo nel testo sarebbe l'inizio di un'immagine ("\0" + immagine, vedi emo): dal telefono non deve arrivare
+  for (var k in e) if (typeof e[k] == "string" && e[k].indexOf("\0") >= 0) e[k] = e[k].split("\0").join("");
   if (PHONE[e.t]) PHONE[e.t](e);
   else if (GB0) GB0(e);
 };

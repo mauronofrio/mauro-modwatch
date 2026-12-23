@@ -8,6 +8,10 @@
 // memoria dei file: non occupa RAM), altrimenti Vector. Di un font si usa la grandezza più grande che non supera h.
 // L'editor sul telefono non ha require né Graphics: lì resta Vector.
 var FONT = typeof require == "function" && require("Storage").readJSON("mwfont.json", 1), FONTC = {};
+// Un font incompleto (scrittura interrotta) non deve rompere le schermate: si torna a Vector
+if (FONT && !(Array.isArray(FONT.sizes) && FONT.sizes.length && FONT.sizes.every(function (s) {
+  return require("Storage").read("mwfont." + s) !== undefined && require("Storage").read("mwfont." + s + "w") !== undefined;
+}))) FONT = null;
 if (typeof Graphics != "undefined") Graphics.prototype.setFontMW = function (h) {
   if (!FONT) return this.setFont("Vector", h);
   var a = FONT.sizes, s = a[0], i, c;

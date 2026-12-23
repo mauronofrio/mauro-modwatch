@@ -25,6 +25,7 @@ function sysSet(k, v) {
   var s = require("Storage").readJSON("setting.json", 1) || {};
   s[k] = v;
   require("Storage").writeJSON("setting.json", s);
+  if (k == "brightness") lightSys = undefined;
 }
 
 function showMainMenu() {
@@ -228,7 +229,8 @@ function showSystemMenu() {
       value: sysGet("clock") == APPFILE, format: yesNo,
       onchange: function (v) {
         if (v) { cfg.prevClock = sysGet("clock"); save(); }
-        sysSet("clock", v ? APPFILE : cfg.prevClock);
+        // Se non c'era un orologio prima, quello di serie del firmware
+        sysSet("clock", v ? APPFILE : cfg.prevClock && cfg.prevClock != APPFILE ? cfg.prevClock : require("Storage").list(/\.clock\.js$|clock\.app\.js$/).filter(function (f) { return f != APPFILE; })[0]);
         sysSet("clockHasWidgets", !v);
       }
     },

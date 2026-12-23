@@ -18,16 +18,21 @@ var page = 0, pages = ["face"], appFrom;          // appFrom: pagina da cui è s
 // L'elenco completo: l'ordine scelto, più ciò che una versione nuova ha aggiunto (in fondo, com'è di serie)
 function menuList() {
   var has = function (a, k) { return a.some(function (e) { return e[0] == k; }); };
-  var m = (cfg.menu || []).filter(function (e) { return has(MENU_DEF, e[0]); });
-  MENU_DEF.forEach(function (d) { if (!has(m, d[0])) m.push(d); });
-  return m;
+  var m = (Array.isArray(cfg.menu) ? cfg.menu : []).filter(function (e) { return Array.isArray(e) && has(MENU_DEF, e[0]) && menuDef(e[0]); });
+  MENU_DEF.forEach(function (d) { if (!has(m, d[0]) && menuDef(d[0])) m.push(d); });
+  // Una voce sola volta, e posizione 1/0
+  return m.filter(function (e, i) { return m.findIndex(function (x) { return x[0] == e[0]; }) == i; })
+          .map(function (e) { return [e[0], e[1] ? 1 : 0]; });
 }
-function menuOn(k) { var d = PAGES[k] || APPDEF[k]; return d && (!d.mod || cfg[d.mod]); }
+function menuDef(k) { return PAGES[k] || APPDEF[k]; }
+function menuOn(k) { var d = menuDef(k); return d && (!d.mod || cfg[d.mod]); }
 // Per l'app del telefono: chiave, nome, a tutto schermo, acceso nelle impostazioni
 function menuInfo() {
   return menuList().map(function (e) { var d = PAGES[e[0]] || APPDEF[e[0]]; return [e[0], d.n, e[1], menuOn(e[0]) ? 1 : 0]; });
 }
-function menuSet(m) { cfg.menu = m; save(); if (mode == "page" || mode == "menu" && L && L.title == "App") showClock(); }
+function menuSet(m) {
+  cfg.menu = Array.isArray(m) ? m.filter(function (e) { return Array.isArray(e) && menuDef(e[0]); }).map(function (e) { return [e[0], e[1] ? 1 : 0]; }) : undefined;
+  save(); if (mode == "page" || mode == "menu" && L && L.title == "App") showClock(); }
 
 function buildPages() {
   var m = menuList().filter(function (e) { return menuOn(e[0]); });
@@ -56,7 +61,7 @@ function goApps() { var f = appFrom; appFrom = undefined; if (f !== undefined) g
 function drawPage() {
   if (mode != "page") return;
   g.reset().clear();
-  PAGES[pages[page]].draw();
+  try { PAGES[pages[page]].draw(); } catch (e) { print(e); }
   // pallini di navigazione in basso
   var n = pages.length, x0 = 88 - (n - 1) * 5;
   for (var i = 0; i < n; i++) {

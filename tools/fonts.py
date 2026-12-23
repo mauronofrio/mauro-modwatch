@@ -5,7 +5,7 @@ Ogni .bin è un pacchetto dei file da scrivere sull'orologio, uno dopo l'altro:
 Dentro, per ogni grandezza h (altezza in pixel, come g.setFont("Vector", h)):
   mwfont.<h>   i caratteri, per colonne dall'alto in basso, bit consecutivi (g.setFontCustom)
   mwfont.<h>w  la larghezza di ogni carattere, un byte ciascuno
-e mwfont.json ({id, name, sizes}). Testi: caratteri 32-255 (latin-1, con gli accenti). Grandi: 32-127.
+e mwfont.json ({id, name, sizes}). Tutte le grandezze: caratteri 32-255 (latin-1, con gli accenti); dalla 56 in su, dopo il 127, solo °.
 assets/fonts/fonts.json elenca i font. Licenze e autori: assets/fonts/licenze/.
 
   python tools/fonts.py <cartella con i TTF>
@@ -56,10 +56,14 @@ def glyph(font, ascent, h, ch, threshold):
 def convert(src, fid, name, file, weight, threshold):
     files = {}
     for h in TEXT + BIG:
-        last = 255 if h in TEXT else 127
         font, ascent = fit_size(src / file, weight, h)
         bits, widths = [], []
-        for c in range(32, last + 1):
+        for c in range(32, 256):
+            # Sempre 32-255, così ogni carattere ha la sua larghezza; nelle grandezze dell'ora (56 e oltre)
+            # dopo il 127 c'è solo ° (gli altri larghi 0, non si disegnano): pesano la metà
+            if h >= 56 and c > 127 and c != 176:
+                widths.append(0)
+                continue
             w, cols = glyph(font, ascent, h, chr(c), threshold)
             widths.append(min(w, 255))
             for col in cols:

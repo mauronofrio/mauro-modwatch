@@ -39,12 +39,12 @@ function scrollBar(top, off, maxOff) {
 // Un segnaposto troncato o senza immagine sparisce.
 function emo(s) {
   s = String(s);
-  var i = s.indexOf("\x01"), o = "", j = 0, k, im;
+  var i = s.indexOf("\x01"), o = "", j = 0, k, im, n = 0;
   if (i < 0) return s;
   while (i >= 0) {
     o += s.substring(j, i);
     k = s.substr(i + 1, 8);
-    im = k.length == 8 && require("Storage").read("mwe." + k);
+    im = k.length == 8 && n++ < 30 && require("Storage").read("mwe." + k);      // al massimo 30 immagini: la RAM
     if (im) o += "\0" + im;
     j = i + 9;
     i = s.indexOf("\x01", j);
@@ -62,14 +62,18 @@ function fit(t, w) {
     while (i < t.length) {
       l = 1;
       if (t[i] == "\0") {                                // immagine: intestazione, tavolozza, punti
-        b = t.charCodeAt(i + 3);
-        l = 4 + (b & 128 ? 1 : 0) + (b & 64 ? 2 << (b & 31) : 0) + Math.ceil(t.charCodeAt(i + 1) * t.charCodeAt(i + 2) * (b & 31) / 8);
+        b = t.charCodeAt(i + 3) & 31;                       // le immagini dell'app: al massimo 8 bit per punto
+        l = b > 8 ? t.length - i : 4 + (t.charCodeAt(i + 3) & 128 ? 1 : 0) + (t.charCodeAt(i + 3) & 64 ? 2 << b : 0) +
+            Math.ceil(t.charCodeAt(i + 1) * t.charCodeAt(i + 2) * b / 8);
+        l = Math.max(1, Math.min(l, t.length - i));
       }
       u.push(t.substr(i, l));
       i += l;
     }
     while (u.length > 1 && g.stringWidth(u.join("")) > w) u.pop();
-    return u.join("").trim() + "..";
+    // Gli spazi in fondo si tolgono solo dal testo: in un'immagine sono dati
+    while (u.length > 1 && u[u.length - 1] == " ") u.pop();
+    return u.join("") + "..";
   }
   n = Math.max(1, Math.floor(t.length * w / tw));       // stima, poi si aggiusta di poche lettere
   while (n < t.length && g.stringWidth(t.substr(0, n + 1)) <= w) n++;

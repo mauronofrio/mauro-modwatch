@@ -64,6 +64,7 @@ Sono qui!|I'm here!|¡Estoy aquí!|Je suis là !|Hier bin ich!
 Sta suonando|It's ringing|Está sonando|Il sonne|Es klingelt
 Sveglio|Awake|Despierto|Éveillé|Wach
 Telefono non collegato|Phone not connected|Móvil no conectado|Téléphone déconnecté|Handy nicht verbunden
+Tocca per farlo suonare|Tap to ring it|Toca para que suene|Touchez pour le faire sonner|Tippen zum Klingeln
 Tocca qui: storico|Tap here: history|Toca aquí: historial|Touchez : historique|Hier tippen: Verlauf
 Tocca: 7 giorni|Tap: 7 days|Toca: 7 días|Toucher : 7 jours|Tippen: 7 Tage
 Tocca: oggi|Tap: today|Toca: hoy|Toucher : ce jour|Tippen: heute

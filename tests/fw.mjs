@@ -5,7 +5,8 @@ import { outputs } from "../tools/build.mjs";
 
 export async function withWatch(t, fn) {
   let e;
-  try { e = await Emulator.start(); } catch (x) { return t.skip("emulatore non disponibile: " + x.message); }
+  // In GitHub Actions (CI) l'emulatore deve esserci: saltare i test pubblicherebbe una versione non provata
+  try { e = await Emulator.start(); } catch (x) { if (process.env.CI) throw x; return t.skip("emulatore non disponibile: " + x.message); }
   try {
     const { out } = await outputs();
     await e.factoryReset();

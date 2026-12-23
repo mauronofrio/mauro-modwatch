@@ -4,9 +4,10 @@
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { outputs } from "./build.mjs";
+import { outputs, build } from "./build.mjs";
 
 export async function release(dir = "release") {
+  await build();                     // web/engine.js rigenerato da src/: l'editor pubblicato è sempre quello giusto
   const { out } = await outputs();
   const { version } = JSON.parse(out["modwatch.info"].toString());
   mkdirSync(dir, { recursive: true });

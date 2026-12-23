@@ -12,6 +12,8 @@ function queueClock() {
   if (clockTimer) clearTimeout(clockTimer);
   clockTimer = setTimeout(function () {
     clockTimer = undefined;
+    // Il prossimo minuto prima di tutto: un errore qui sotto non deve fermare l'ora
+    queueClock();
     // Giorno nuovo o cambio dell'ora legale: lo scheduler va ricalcolato
     var n = new Date(), tag = n.getDate() + "/" + n.getTimezoneOffset();
     if (dayTag && tag != dayTag) syncSched();
@@ -20,13 +22,13 @@ function queueClock() {
     drawPage();
     checkGoal();
     applyLight();
-    queueClock();
   }, 60000 - (Date.now() % 60000));
 }
 
 function showClock() {
   LO = {};
   page = 0;
+  appFrom = undefined;
   screen("clock", {
     stay: 1,
     btn: drawClock,
