@@ -1,6 +1,6 @@
 # Decisioni di Mauro ModWatch
 
-Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-android) e l'orologio virtuale (bangle-emulator), con le alternative scartate e il perché. Aggiornato alla versione 1.6.0 dell'orologio.
+Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-android) e l'orologio virtuale (bangle-emulator), con le alternative scartate e il perché. Aggiornato alla versione 1.7.0 dell'orologio.
 
 ## Progetto e repository
 
