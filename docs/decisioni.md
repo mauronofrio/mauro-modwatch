@@ -1,0 +1,101 @@
+# Decisioni di Mauro ModWatch
+
+Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-android) e l'orologio virtuale (bangle-emulator), con le alternative scartate e il perché. Aggiornato alla versione 1.6.0 dell'orologio.
+
+## Progetto e repository
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Tre repository: `mauro-modwatch` (orologio), `mauro-modwatch-android` (app), `bangle-emulator` (orologio virtuale) | Tutto in uno | L'emulatore serve a chiunque sviluppi per Bangle.js 2; l'app ha tempi e strumenti suoi |
+| Orologio e app: GPL v3 + licenza commerciale per chi vuole rivenderli | Solo GPL, MIT | Libero per tutti, ma chi lo rivende in un prodotto chiuso deve accordarsi con l'autore |
+| Emulatore: MIT | GPL | Strumento di sviluppo: più è libero, più è usato |
+| Commit solo a nome dell'autore | Firme o righe degli strumenti usati | Scelta dell'autore |
+| Pubblicazione su GitHub solo quando l'autore lo chiede | Pubblicare a ogni modifica | Si prova prima sull'orologio vero |
+| Documento personale del progetto e backup dell'orologio fuori dai repository (`.gitignore`) | — | Contengono dati personali e di salute |
+| Cartella `personale/` esclusa dal repository | — | Materiale solo per uso privato (es. il font del Bip) |
+
+## Orologio: collegamento e sicurezza
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Un solo telefono proprietario: il primo che si collega; gli altri scollegati subito | Orologio aperto a chiunque | Con il Bluetooth libero chiunque poteva collegarsi e dare comandi |
+| Abbinamento con codice a 6 cifre mostrato dall'orologio, collegamento cifrato (`NRF.setSecurity` con display, mitm, bond, encryptUart) | Solo lista di indirizzi | Gli indirizzi dei telefoni cambiano e si possono imitare; il codice no |
+| Cambiare telefono cancella tutti i dati | Cambio libero | Chi prende l'orologio non deve poter leggere i dati del proprietario |
+| Computer autorizzati a parte (`trust`), validi anche dopo il cambio di telefono | — | Per lo sviluppo |
+| Batteria con media e isteresi salvate (`modwatch.batt.json`) | Valore grezzo del firmware | La percentuale saltava di molti punti |
+| La vecchia riconnessione rapida trasformata in opzione o tolta | Tenerla sempre | Codice non più necessario con l'app propria |
+| Il telefono ricollega l'orologio appena è a portata (Companion Device Manager) | Riconnessione di Gadgetbridge | Gadgetbridge ci metteva fino a 2 minuti dopo l'accensione del Bluetooth |
+
+## Orologio: funzioni
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Scelta del quadrante con anteprima | Solo elenco di nomi | Richiesta dell'autore |
+| Pagina Informazioni con la versione | — | Sapere cosa è installato |
+| Carta di credito (wallet) tolta dal menu | Lasciarla | Non utilizzabile |
+| Risposte rapide ai messaggi tolte | Tenerle | Schermo troppo piccolo per usarle bene |
+| Eliminare una notifica la cancella anche sul telefono (`DISMISS`), riconoscendola da ora e id | Solo dall'ora | Due notifiche nello stesso istante sparivano insieme |
+| Chiamate: icona dell'app (WhatsApp, Telegram e le sue versioni, Instagram...) al posto del telefono | Icona unica | Si capisce subito da dove arriva |
+| Il PC installa con CRC per file e riscrive solo ciò che cambia | Riscrivere tutto | Più veloce e verificato |
+| Lingue: italiano di serie, inglese, spagnolo, francese, tedesco come pacchetto (`mwlang.json`) | Tutte le lingue nell'app | Occupa memoria solo quella scelta |
+| "Trova l'orologio": vibra e accende lo schermo | "Fai suonare l'orologio" | Il Bangle.js 2 non ha altoparlante |
+
+## Orologio: font, emoji, quadranti
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Un solo font sull'orologio alla volta, come le lingue; senza, il carattere Vector di serie | Più font installati | Memoria; la scelta si cambia dal telefono |
+| Font a pixel convertiti da TTF con licenza OFL (Pixelify Sans, Nunito, Barlow Condensed, Atkinson Hyperlegible) con nomi diversi dagli originali | Font senza licenza | Si possono ridistribuire; la OFL chiede nomi diversi per le versioni modificate |
+| Proporzioni dei font uguali a Vector (cifre al 73% dell'altezza, linea di base al 78%) | Altezza piena | Quadranti e menu restano impaginati con qualsiasi font |
+| Font nella memoria dei file (`mwfont.<h>`), letti con `setFontCustom` | In RAM | Non occupano RAM |
+| Grandezze: testi 12–30 (caratteri 32–255), grandi 34–72 (32–127); tolta la 88 | Tutte le grandezze, 88 | Circa 150–210 KB per font; la 88 da sola pesava 50 KB |
+| Font scritto in base64 dall'app (circa 40 s) | Testo con `\xNN` | Per dati binari il base64 è circa un terzo più lungo, il testo con escape fino a 4 volte |
+| Il font del Bip **non** pubblicato | Metterlo nell'app | Il repository non ha licenza e i caratteri vengono dal font originale Huami: si usa solo in privato, caricato dal telefono |
+| Font del Bip in versione normale | Versione grassetto | Il grassetto allargava i testi e creava problemi di spazio |
+| Cifre grandi a segmenti disegnate dal quadrante (`f: "lcd"`), indipendenti dal font | Cifre squadrate dentro il font | Separare quadranti e font: il quadrante resta uguale qualunque font si scelga |
+| Quadrante Digitale sul modello di quello del Bip, con icone e cifre disegnate da noi | Copiare le immagini del Bip | Sono materiale Huami |
+| Il resto del quadrante (data, valori) segue il font scelto | Quadranti sempre con il carattere di serie, o scelta per quadrante | L'autore preferisce così |
+| Emoji disegnate dal telefono con il suo font a colori, 16x16, 8 colori dello schermo + trasparente, senza retinatura e con colori più vivi | Retinatura, 15 colori con retinatura del firmware, set di emoji fisso sull'orologio | A 16 punti la retinatura le rende illeggibili; il telefono le ha tutte e aggiornate |
+| Immagine salvata una volta (`mwe.<crc32>`), nel testo un segnaposto `\x01` + 8 cifre | Immagine dentro ogni messaggio | I messaggi salvati restano piccoli |
+| Virgolette curve, puntini, lineette resi con i segni del latin-1 | Lasciarli | I font dell'orologio hanno solo il latin-1 |
+
+## Orologio: pagine e app
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Elenco unico di pagine e app, ognuna a tutto schermo o nella lista, nell'ordine scelto | Ordine fisso | Richiesta dell'autore |
+| Ordinamento dall'app del telefono | Dal menu dell'orologio | Più comodo su uno schermo grande |
+| Impostazioni sempre ultime, lista App subito prima | Spostabili | Devono restare raggiungibili |
+
+## App Android
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| App propria, essenziale, solo per questo orologio | Continuare con Gadgetbridge | Riconnessione lenta, funzioni generiche |
+| Kotlin + Jetpack Compose, app separate per Android e iPhone | Multipiattaforma (Flutter, KMP) | Notifiche, chiamate e Bluetooth in background sono molto diversi sui due sistemi |
+| Protocollo di Gadgetbridge (`GB({...})`) capito leggendo il loro codice, poi riscritto da zero | Copiare il codice | Licenza e pulizia |
+| Modulo `:core` in Kotlin puro con i test, `:app` Android | Tutto nell'app | La logica si prova sul PC |
+| Fino a 2 orologi collegati insieme, impostazioni per orologio | Un solo orologio | Il telefono ne regge 2 |
+| Notifica fissa del servizio disattivabile | Sempre visibile | Richiesta dell'autore |
+| Notifiche: app più diffuse attive di serie, schede Tutte/Attive/Disattivate, attiva/disattiva tutte con conferma e vibrazione | Tutte spente | Funziona subito |
+| Di serie solo con il telefono bloccato | Sempre | Se si usa il telefono, la notifica è già davanti |
+| Chiamate telefoniche e delle app con interruttori separati | Un solo interruttore | Si vuole spesso l'una senza l'altra |
+| Gruppi: nome del gruppo e di chi scrive | Solo il gruppo | Richiesta dell'autore |
+| Installazione e aggiornamento di ModWatch dalle Releases di GitHub, verificati con SHA-256 e CRC | Copia dal PC, file nel repository | Aggiornamenti per tutti, file controllati |
+| Installazione interrotta: l'orologio torna all'orologio di serie | Lasciarlo fermo | Non resta mai bloccato |
+| Lingua e carattere nella sezione Mauro ModWatch | Sezione Orologio | Sono di ModWatch, non del Bangle |
+| Editor dei quadranti nell'app solo per scegliere, mandare, eliminare | Anche modificare (scheda Modifica) | Inutile su telefono; un programma per PC servirà a crearli |
+| Font caricati dal telefono (TTF/OTF convertiti dall'app, o pacchetti .bin), solo su quel telefono | Solo font pubblicati | Ognuno può usare i suoi, anche quelli che non si possono pubblicare |
+| Play senza lettore aperto: tasto multimediale all'ultimo lettore usato | Niente | Come fanno le cuffie |
+| Meteo da Open-Meteo | Servizi con chiave | Gratuito, senza account |
+| Icona: un orologio con una M sullo schermo; palette B (ambra su inchiostro), tema chiaro e scuro | M con orologio sopra | Scelta dell'autore |
+| Margini 12 dp ai lati, 6 dp sopra, 8 dp tra le sezioni | Margini più larghi | Scelta dell'autore |
+| APK firmato pubblicato da GitHub con la chiave dell'autore nei segreti | Chiave creata da altri | La chiave di firma deve restare solo dell'autore |
+| Per lo sviluppo: pausa e ripresa del collegamento con broadcast da adb | Spegnere il Bluetooth del telefono | Spegnerlo scollega anche gli altri dispositivi |
+
+## Da fare
+
+- Pulizia automatica delle immagini delle emoji più vecchie.
+- Salute nell'app, sveglie dall'app, calendario.
+- Programma per PC per creare i quadranti.
+- App per iPhone.

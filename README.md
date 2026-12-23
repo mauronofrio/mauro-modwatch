@@ -1,6 +1,8 @@
-# ModWatch
+# Mauro ModWatch
 
-Orologio modulare per Bangle.js 2, in stile Amazfit Bip: quadranti, notifiche, timer, sveglie, cardio, allenamento GPS.
+Orologio modulare per Bangle.js 2, in stile Amazfit Bip: quadranti, notifiche con emoji, chiamate, musica, meteo, timer, sveglie, cardio, sonno, allenamento GPS, in 5 lingue e con il carattere a scelta.
+
+Le scelte fatte (e quelle scartate) sono in [docs/decisioni.md](docs/decisioni.md).
 
 | Cartella | Contenuto |
 | --- | --- |
@@ -27,7 +29,7 @@ python -m venv .venv
 .venv/Scripts/python tools/watch.py pair             abbina questo PC con un codice (prima di attivare il blocco)
 .venv/Scripts/python tools/watch.py log 60           errori in diretta
 .venv/Scripts/python tools/watch.py backup           copia i file dell'orologio
-.venv/Scripts/python tools/watch.py font tondo       mette un font sull'orologio (serie = quello di serie)
+.venv/Scripts/python tools/watch.py font tondo       mette un font sull'orologio (o un file .bin; serie = quello di serie)
 npm run emu                                          orologio virtuale su http://localhost:8090
 npx bangle-emulator push | eval | screenshot | tap | swipe   come watch.py, sull'orologio virtuale
 npm test                                             controlli automatici
@@ -38,17 +40,19 @@ L'orologio accetta un solo collegamento Bluetooth alla volta. L'editor funziona 
 
 Sull'orologio servono le app **Scheduler** (sveglie e timer) e **Health** (storico e sonno), già presenti di serie.
 
-Font ed emoji: l'app del telefono scrive sull'orologio un solo font alla volta, scelto tra quelli della versione pubblicata (`assets/fonts/`); senza, ModWatch usa il carattere Vector. Le emoji le disegna il telefono e le manda come piccole immagini (file `mwe.*`), che l'orologio inserisce nel testo.
+Font ed emoji: l'app del telefono scrive sull'orologio un solo font alla volta (file `mwfont.*`), scelto tra quelli della versione pubblicata (`assets/fonts/`) o caricato dal telefono (TTF/OTF convertito dall'app, o un pacchetto .bin); senza, ModWatch usa il carattere Vector. Il font vale per testi, menu e quadranti, tranne le cifre a segmenti (`f: "lcd"`, quadrante Digitale) che disegna il quadrante. Le emoji le disegna il telefono e le manda come piccole immagini (file `mwe.*`), che l'orologio inserisce nel testo.
 
 `web/engine.js` è generato da `src/`: l'anteprima dell'editor usa lo stesso codice di disegno dell'orologio.
 
 ## Com'è organizzata l'app
 
 - **Schermate**: si cambiano solo con `screen(nome, opzioni)` in `src/28-screen.js`. `close` spegne ciò che la schermata ha acceso, `stay` la lascia quando lo schermo si blocca, `busy` impedisce di interromperla, `awake` la tiene sbloccata per un certo tempo.
-- **Pagine**: ogni modulo registra la sua in `PAGES` (`src/29-pages.js`).
+- **Pagine e app**: ogni modulo registra la sua pagina in `PAGES` (`src/29-pages.js`), le app sono in `APPDEF` (`src/68-apps.js`). Ordine e posizione (a tutto schermo, scorrendo dal quadrante, o nella lista App) li sceglie il telefono (`cfg.menu`, `menuInfo()`/`menuSet()`); di serie è `MENU_DEF`. Una pagina o app nuova va aggiunta anche lì.
 - **Messaggi del telefono**: ogni modulo registra i suoi in `PHONE` (`src/35-phone.js`).
 - **Impostazioni**: i valori di partenza sono in `defaults()` (`src/00-config.js`). Si salvano solo quelli cambiati; se cambia il formato si aumenta `CFGV` e si aggiunge un passo in `migrate()`.
 - **Quadranti predefiniti**: per aggiungerne uno si aumenta `FACES_VER` e lo si elenca in `FACES_NEW` (`src/26-face-files.js`).
+- **Carattere**: si imposta con `g.setFontMW(h)`, mai con `setFont("Vector", h)`: così usa il font scelto.
+- **Versioni**: `package.json` dà il numero; un tag `vX.Y.Z` fa pubblicare a GitHub la versione con i file per l'app (`tools/release.mjs`: ModWatch, editor, font, `modwatch-release.json` con le impronte).
 
 ## Orologio virtuale
 
@@ -72,7 +76,7 @@ L'orologio accetta comandi solo da chi si è abbinato con il codice a 6 cifre ch
 
 ## App per il telefono
 
-L'app Android di ModWatch è nel repository [mauro-modwatch-android](https://github.com/mauronofrio/mauro-modwatch-android), con il suo progetto in `docs/design.md`.
+L'app Android è nel repository [mauro-modwatch-android](https://github.com/mauronofrio/mauro-modwatch-android): abbinamento, notifiche, chiamate, musica, meteo, installazione e aggiornamento di ModWatch, quadranti, lingua, carattere, ordine di pagine e app.
 
 ## Licenza
 
