@@ -16,7 +16,7 @@ function open(path) {                    // path: indici delle voci da toccare a
 }
 test("su un orologio nuovo ogni impostazione ha un valore", () => {
   const s = simulate(), code = s.run("''") + [...source.matchAll(/\bcfg\.([a-zA-Z0-9]+)/g)].map(m => m[1]);
-  const later = ["prevClock", "goalDay", "facesVer"];     // nascono dopo, quando servono
+  const later = ["prevClock", "goalDay", "facesVer", "menu"];        // nascono dopo, quando servono
   for (const k of new Set(code.split(","))) if (!later.includes(k)) assert.notEqual(s.run("typeof cfg." + k), "undefined", k);
 });
 test("tutti i menu e tutte le voci", () => {

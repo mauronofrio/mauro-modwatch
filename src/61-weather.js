@@ -104,5 +104,5 @@ function openForecast() {
     });
   }, function () {}, 0, function () { goTo("weather"); });
 }
-PAGES.weather = { mod: "meteo", draw: drawWeather, tap: openForecast };
+PAGES.weather = { n: "Meteo", ico: "cloud", mod: "meteo", draw: drawWeather, tap: openForecast };
 PHONE.weather = gotWeather;

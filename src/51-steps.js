@@ -16,4 +16,4 @@ function drawSteps() {
   g.setColor(accent());
   say(T("Tocca: storico"), 88, 157, 14);
 }
-PAGES.steps = { mod: "passi", draw: drawSteps, tap: function () { openHist("steps", "steps"); } };
+PAGES.steps = { n: "Passi", ico: "steps", mod: "passi", draw: drawSteps, tap: function () { openHist("steps", "steps"); } };

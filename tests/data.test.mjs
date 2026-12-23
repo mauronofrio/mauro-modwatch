@@ -136,3 +136,19 @@ test("collegandosi, l'orologio dice anche la versione di ModWatch (l'app la usa 
   const v = s.w.sent.find(o => o.t == "ver");
   assert.equal(v && v.mw, s.run("VERSION"));
 });
+test("menu ordinato dal telefono: pagine e app a tutto schermo o nella lista", () => {
+  const s = simulate();
+  const def = s.run("buildPages();pages.join()");
+  s.run("menuSet([['timer',1],['steps',0]]);buildPages()");
+  // Il timer diventa una pagina, i passi vanno nella lista; ciò che non è nell'elenco resta com'è di serie, in fondo
+  assert.equal(s.run("pages[1]"), "timer");
+  assert.ok(!s.run("pages.includes('steps')"));
+  assert.equal(s.run("pages[pages.length-1]"), "settings");
+  assert.equal(s.run("menuInfo()[0].join()"), "timer,Timer,1,1");
+  s.run("goTo('timer')"); assert.equal(s.run("mode"), "app");
+  s.run("goApps()"); assert.equal(s.run("mode"), "clock");       // dalla prima pagina indietro: il quadrante
+  s.run("goTo('apps')"); assert.equal(s.run("L.keys[0]"), "Passi");
+  s.run("L.m['Passi'].act()"); assert.equal(s.run("mode"), "app");
+  s.run("goApps()"); assert.equal(s.run("mode + L.title"), "menuApp");
+  s.run("menuSet(undefined);buildPages()"); assert.equal(s.run("pages.join()"), def);
+});

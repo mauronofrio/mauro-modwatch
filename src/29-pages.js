@@ -6,15 +6,40 @@
 //    open  apre una schermata propria
 //  Swipe a destra torna indietro, il tasto torna al quadrante.
 // ---------------------------------------------------------------
-var PAGES = {}, ORDER = ["hr", "steps", "sleep", "weather", "apps", "settings"];
-var page = 0, pages = ["face"];
+//  Pagine e app sono un elenco unico, nell'ordine scelto dal telefono (cfg.menu = [[chiave, 1 = a tutto
+//  schermo, 0 = nella lista App], ...]). Le app (APPDEF, in 68-apps) a tutto schermo si aprono scorrendo;
+//  le pagine nella lista si aprono toccandole. In fondo: la lista App (se non è vuota) e le Impostazioni.
+// ---------------------------------------------------------------
+var PAGES = {}, APPDEF = {};
+var MENU_DEF = [["hr", 1], ["steps", 1], ["sleep", 1], ["weather", 1], ["sport", 0], ["timer", 0], ["crono", 0],
+                ["alarms", 0], ["music", 0], ["find", 0], ["history", 0]];
+var page = 0, pages = ["face"], appFrom;          // appFrom: pagina da cui è stata aperta l'app attuale
+
+// L'elenco completo: l'ordine scelto, più ciò che una versione nuova ha aggiunto (in fondo, com'è di serie)
+function menuList() {
+  var has = function (a, k) { return a.some(function (e) { return e[0] == k; }); };
+  var m = (cfg.menu || []).filter(function (e) { return has(MENU_DEF, e[0]); });
+  MENU_DEF.forEach(function (d) { if (!has(m, d[0])) m.push(d); });
+  return m;
+}
+function menuOn(k) { var d = PAGES[k] || APPDEF[k]; return d && (!d.mod || cfg[d.mod]); }
+// Per l'app del telefono: chiave, nome, a tutto schermo, acceso nelle impostazioni
+function menuInfo() {
+  return menuList().map(function (e) { var d = PAGES[e[0]] || APPDEF[e[0]]; return [e[0], d.n, e[1], menuOn(e[0]) ? 1 : 0]; });
+}
+function menuSet(m) { cfg.menu = m; save(); if (mode == "page" || mode == "menu" && L && L.title == "App") showClock(); }
 
 function buildPages() {
-  pages = ["face"].concat(ORDER.filter(function (k) { return !PAGES[k].mod || cfg[PAGES[k].mod]; }));
+  var m = menuList().filter(function (e) { return menuOn(e[0]); });
+  pages = ["face"].concat(m.filter(function (e) { return e[1]; }).map(function (e) { return e[0]; }));
+  if (m.some(function (e) { return !e[1]; })) pages.push("apps");
+  pages.push("settings");
 }
 function goPage(i) {
   buildPages();
   page = Math.max(0, Math.min(pages.length - 1, i));
+  appFrom = undefined;
+  if (APPDEF[pages[page]]) { appFrom = page; return APPDEF[pages[page]].act(); }
   var p = PAGES[pages[page]];
   if (!p) return showClock();
   if (p.open) return p.open();
@@ -25,7 +50,8 @@ function goPage(i) {
   drawPage();
 }
 function goTo(k) { buildPages(); goPage(pages.indexOf(k)); }
-function goApps() { goTo("apps"); }
+// Uscita da un'app: alla lista App, o alla pagina prima se l'app era a tutto schermo
+function goApps() { var f = appFrom; appFrom = undefined; if (f !== undefined) goPage(f - 1); else goTo("apps"); }
 
 function drawPage() {
   if (mode != "page") return;

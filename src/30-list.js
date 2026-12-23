@@ -11,7 +11,7 @@ var L = null, LY0 = 32, LRH = 48;   // 3 voci visibili: righe alte, facili da to
 
 function showList(m) {
   var t = m[""] || {};
-  var l = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, next: t.next, off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
+  var l = { m: m, title: t.title || "", icon: t.icon, back: t.back || showClock, next: t.next || (t.back === goApps && appFrom !== undefined ? function () { goPage(appFrom + 1); } : undefined), off: LO[t.title] || Math.max(0, ((t.sel || 0) - 1) * LRH), maxOff: 0,
         closeUD: t.closeUD, dr: 0, atTop: 1, atBot: 1,
         keys: Object.keys(m).filter(function (k) { return k !== ""; }) };
   screen(t.mode || "menu", {

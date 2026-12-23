@@ -44,7 +44,7 @@ function goHome() { if (sport) backToSport(); else showClock(); }
 // ms: ogni quanto aggiornare (0 mai). o: altre voci per screen()
 function openApp(draw, touch, ms, back, o) {
   screen("app", Object.assign({
-    swipe: function (lr) { if (lr > 0) (back || goApps)(); },
+    swipe: function (lr) { if (lr > 0) (back || goApps)(); else if (lr < 0 && appFrom !== undefined && !back) goPage(appFrom + 1); },
     touch: function (n, e) { if (e) { touch(e.x, e.y); if (appDraw) appDraw(); } }
   }, o));
   appDraw = draw;
