@@ -109,6 +109,7 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | Margini 12 dp ai lati, 6 dp sopra, 8 dp tra le sezioni | Margini più larghi | Scelta dell'autore |
 | APK firmato pubblicato da GitHub con la chiave dell'autore nei segreti | Chiave creata da altri | La chiave di firma deve restare solo dell'autore |
 | App in 9 lingue (inglese di base, italiano, spagnolo, francese, tedesco, portoghese, russo, cinese, giapponese), scelta da Android anche solo per l'app | Solo italiano; anche arabo e hindi | Le più diffuse; arabo (da destra a sinistra) e hindi richiedono prove dedicate dell'interfaccia |
+| Lingua dell'app scelta anche dalle impostazioni dell'app (da Android 13, con il sistema di Android) | Solo dalle impostazioni di Android | Pochi conoscono la voce di sistema |
 | Per lo sviluppo: pausa e ripresa del collegamento con broadcast da adb | Spegnere il Bluetooth del telefono | Spegnerlo scollega anche gli altri dispositivi |
 
 ## Audit (dicembre 2026)
