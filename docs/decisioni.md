@@ -80,7 +80,8 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | Nell'app una sezione Salute con tre tab (Passi, Battito, Sonno), ognuno con Giorno, Mese, Anno | Una schermata unica con periodi | Scelta dell'autore |
 | Database SQLite di Android, grafici disegnati dall'app | Room e una libreria di grafici; un file per mese | Nessuna dipendenza nuova, stile dell'app, interrogazioni semplici |
 | Sonno calcolato dal telefono con le stesse regole dell'orologio | Regole nuove | Stessi numeri sull'orologio e nell'app |
-| Un solo storico per tutti gli orologi; lo stesso blocco da due orologi: vince quello con più passi | Storico per orologio | La salute è della persona |
+| Storico di salute e obiettivo dei passi per orologio, come la sezione Salute | Un solo storico per tutti | Scelta dell'autore: ogni orologio ha i suoi dati |
+| Backup per orologio in un file zip salvato dall'utente (impostazioni nell'app, salute, file di ModWatch sull'orologio) | Backup automatico di Android su Google Drive | I dati di salute non vanno nel cloud senza una scelta; per le app fuori dal Play Store il ripristino automatico non è garantito |
 | Misura del battito (spenta, 5–60 minuti) e obiettivo dei passi (1.000–30.000) impostati anche dall'app | Solo dal menu dell'orologio | Più comodo |
 | Health Connect | — | Più avanti, come opzione |
 
