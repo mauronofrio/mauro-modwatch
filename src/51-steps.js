@@ -1,4 +1,11 @@
 // --- Passi -----------------------------------------------------
+// Dall'app: obiettivo da 1.000 a 30.000, a passi di 500 (come il menu Passi)
+function goalSet(n) {
+  if (typeof n != "number" || n < 1000 || n > 30000 || n % 500) return 0;
+  cfg.goal = n;
+  save(); drawClock();
+  return 1;
+}
 function drawSteps() {
   var s = stepsToday(), p = pct("steps");
   pageTitle("steps", accent(), "Passi");

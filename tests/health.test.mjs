@@ -55,3 +55,9 @@ test("pagine: passi di oggi ora per ora, battito attuale, sonno senza settimana"
   s.run("cfg.cardio=true;buildPages();goPage(pages.indexOf('hr'))"); s.w.ui.touch(1, { x: 88, y: 150 }); assert.equal(s.run("mode"), "page");
   assert.equal(s.run("typeof lastWeek"), "undefined");
 });
+test("obiettivo dei passi impostato dal telefono, solo valori ammessi", () => {
+  const s = simulate();
+  assert.deepEqual([s.run("goalSet(10500)"), s.run("cfg.goal")], [1, 10500]);
+  assert.equal(JSON.parse(s.files["modwatch.json"]).goal, 10500);
+  for (const v of [999, 30500, 1234, "'5000'"]) assert.deepEqual([s.run(`goalSet(${v})`), s.run("cfg.goal")], [0, 10500]);
+});
