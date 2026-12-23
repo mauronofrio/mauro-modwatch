@@ -24,11 +24,8 @@ NRF.on("connect", function () {
   }, 2000);
 });
 Bangle.on("charging", sendStatus);
-// Ogni 10 minuti il firmware chiude un blocco di dati: va al telefono
-Bangle.on("health", function (h) {
-  sendStatus();
-  if (ownLink && cfg.sync) gbSend({ t: "act", stp: h.steps, hrm: h.bpm, mov: h.movement, act: h.activity });
-});
+// Ogni 10 minuti il firmware chiude un blocco di dati: il telefono li chiede quando vuole (mwhealth)
+Bangle.on("health", sendStatus);
 
 // PHONE[tipo] gestisce un messaggio in arrivo: ogni modulo aggiunge i suoi
 // Per provarli senza telefono, dalla console:
@@ -59,7 +56,9 @@ var PHONE = {
       last = s;
     }, Math.max(1, e.int || 1) * 1000);
   },
-  // Il telefono recupera i dati che si è perso
+  // L'app ModWatch chiede i blocchi di salute (vedi healthSend)
+  mwhealth: function (e) { healthSend(e.from); },
+  // Gadgetbridge recupera i dati che si è perso
   actfetch: function (e) {
     var n = 0;
     gbSend({ t: "actfetch", state: "start" });

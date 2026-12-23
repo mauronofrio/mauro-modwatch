@@ -1,4 +1,4 @@
-// Chiamate, musica, storico, sonno, previsioni, promemoria, non disturbare a orari, dati al telefono
+// Chiamate, musica, sonno, previsioni, promemoria, non disturbare a orari, dati al telefono
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { simulate } from "./sim.mjs";
@@ -67,15 +67,6 @@ test("sonno: trova la notte, con fasi e risvegli", () => {
   assert.deepEqual([n.light + n.deep, n.awake, s.run("nightClock(night(new Date()).a)"), s.run("nightClock(night(new Date()).z+1)")], [450, 30, "23:00", "07:00"]);
   s.run("buildPages();goPage(pages.indexOf('sleep'))"); assert.equal(s.run("pages[page]"), "sleep");
 });
-test("storico: settimana corretta e giorni passati calcolati una volta sola", () => {
-  const s = simulate(); now(s, at(21, 18));
-  for (let d = 15; d < 22; d++) for (let h = 8; h < 12; h++) s.w.health.push({ date: at(d, h), steps: d * 10, bpm: 60 + h, movement: 1, activity: "WALKING" });
-  assert.deepEqual([...s.run("lastWeek().map(x=>x.v[0])")], [600, 640, 680, 720, 760, 800, 6240]);
-  assert.deepEqual([...s.run("lastWeek()[5].v")].slice(1, 4), [70, 68, 71]);
-  s.w.health = []; assert.equal(s.run("lastWeek()[0].v[0]"), 600);
-  for (const k of ["steps", "hr", "sleep"]) { s.run(`openHist('${k}','${k}')`); s.w.ui.touch(1, { x: 80, y: 80 }); s.w.ui.swipe(1, 0); }
-  assert.equal(s.run("mode"), "page");
-});
 test("previsioni: legge il blocco binario di Gadgetbridge", () => {
   const s = simulate(), b = [...Array(38).fill(0), 2, 1, 2, 3, 4, ...Array(12).fill(0), 3, 12, 256 - 2, 20, 5, 256 - 8, 11, 192, 96, 128, 0, 0, 0, 0, 0, 0, 0, 80, 100];
   gb(s, { t: "weather", v: 1, temp: 290, hi: 293, lo: 280, hum: 60, txt: "Sereno", wind: 5, loc: "Roma", code: 800 });
@@ -84,9 +75,9 @@ test("previsioni: legge il blocco binario di Gadgetbridge", () => {
   gb(s, { t: "weather", v: 1, temp: 291, code: 500 }); assert.equal(s.run("weather.temp"), 291); assert.equal(s.run("weather.days.length"), 3);
   s.run("openForecast()"); assert.equal(s.run("mode"), "app");
 });
-test("dati al telefono: stato, blocchi arretrati, e niente se disattivato", () => {
+test("Gadgetbridge: stato, blocchi arretrati, e niente se disattivato", () => {
   const s = simulate(); now(s, at(21, 9)); sleepData(s);
-  fire(s, "health", { steps: 50, bpm: 60, movement: 9, activity: "WALKING" }); assert.deepEqual([sent(s, "status").length, sent(s, "act")[0].stp], [1, 50]);
+  fire(s, "health", { steps: 50, bpm: 60, movement: 9, activity: "WALKING" }); assert.deepEqual([sent(s, "status").length, sent(s, "act").length], [1, 0]);
   s.w.sent.length = 0; gb(s, { t: "actfetch", ts: +at(21, 6) });
   assert.deepEqual([sent(s, "actfetch").map(o => o.state), sent(s, "act").length, sent(s, "act")[0].ts], [["start", "end"], 7, +at(21, 6)]);
   s.run("cfg.sync=false"); s.w.sent.length = 0; gb(s, { t: "actfetch", ts: 0 }); fire(s, "health", { steps: 5 }); assert.equal(sent(s, "act").length, 0);
@@ -98,11 +89,6 @@ test("allenamento: tracciato salvato, elencato, inviato, e cancellato se annulla
   s.run("endSport(true)"); gb(s, { t: "listRecs" }); assert.deepEqual(sent(s, "actTrksList")[0].list, [f.slice(12, 21)]);
   gb(s, { t: "fetchRec", id: f.slice(12, 21) }); assert.equal(sent(s, "actTrk")[0].lines, "erase");
   s.run("startSport(1)"); s.w.now += 9000; fire(s, "GPS", { fix: 1, lat: 1, lon: 1, alt: NaN }); const g = s.run("sport.f"); assert.notEqual(g, f); s.run("endSport(false)"); assert.equal(s.files[g], undefined);
-});
-test("lo storico si prepara da solo, un giorno per volta", () => {
-  const s = simulate(); now(s, at(21, 18)); s.w.health.push({ date: at(20, 10), steps: 500, bpm: 70, movement: 1, activity: "WALKING" });
-  for (let i = 0; i < 6; i++) fire(s, "health", { steps: 50 });
-  const d = JSON.parse(s.files["modwatch.days.json"]); assert.equal(Object.keys(d).length, 6); assert.deepEqual(d.d20261220, [500, 70, 70, 70, 0]);
 });
 test("chiamate delle app: l'icona dell'app al posto del telefono, e le versioni di Telegram hanno quella di Telegram", () => {
   const a = simulate(); gb(a, { t: "call", cmd: "incoming", name: "Giulia" }); const phone = a.pixels();

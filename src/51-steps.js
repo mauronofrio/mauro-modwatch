@@ -14,6 +14,6 @@ function drawSteps() {
     g.setFontMW(20).drawString(c[1], cx, 134);
   });
   g.setColor(accent());
-  say(T("Tocca: storico"), 88, 157, 14);
+  say(T("Tocca: ora per ora"), 88, 157, 14);
 }
-PAGES.steps = { n: "Passi", ico: "steps", mod: "passi", draw: drawSteps, tap: function () { openHist("steps", "steps"); } };
+PAGES.steps = { n: "Passi", ico: "steps", mod: "passi", draw: drawSteps, tap: function () { openSteps(); } };

@@ -32,7 +32,6 @@ Telefono|Phone|Móvil|Téléphone|Handy
 A orari|On schedule|Con horario|Selon l'heure|Nach Zeitplan
 Alle|Until|Hasta|Jusqu'à|Bis
 CHIUDI|CLOSE|CERRAR|FERMER|ZU
-Calcolo...|Working...|Calculando...|Calcul...|Berechne...
 Chiamata|Call|Llamada|Appel|Anruf
 Dalle|From|Desde|De|Von
 Dati al telefono|Data to phone|Datos al móvil|Données au tél.|Daten ans Handy
@@ -40,8 +39,6 @@ FERMA|STOP|PARAR|STOP|STOPP
 Indossalo mentre dormi|Wear it while you sleep|Llévalo al dormir|Portez-la la nuit|Beim Schlafen tragen
 Leggero|Light|Ligero|Léger|Leicht
 Manca l'app Health|Health app missing|Falta la app Health|App Health absente|Health-App fehlt
-Media di 7 giorni|7-day average|Media de 7 días|Moyenne 7 jours|7-Tage-Schnitt
-Media di oggi|Today's average|Media de hoy|Moyenne du jour|Schnitt heute
 Muoviti un po'|Time to move|Muévete un poco|Bougez un peu|Beweg dich
 Musica|Music|Música|Musique|Musik
 Nessun brano|No track|Sin canción|Aucun titre|Kein Titel
@@ -65,11 +62,8 @@ Sta suonando|It's ringing|Está sonando|Il sonne|Es klingelt
 Sveglio|Awake|Despierto|Éveillé|Wach
 Telefono non collegato|Phone not connected|Móvil no conectado|Téléphone déconnecté|Handy nicht verbunden
 Tocca per farlo suonare|Tap to ring it|Toca para que suene|Touchez pour le faire sonner|Tippen zum Klingeln
-Tocca qui: storico|Tap here: history|Toca aquí: historial|Touchez : historique|Hier tippen: Verlauf
-Tocca: 7 giorni|Tap: 7 days|Toca: 7 días|Toucher : 7 jours|Tippen: 7 Tage
-Tocca: oggi|Tap: today|Toca: hoy|Toucher : ce jour|Tippen: heute
 Tocca: prossimi giorni|Tap: next days|Toca: próximos días|Toucher : prévisions|Tippen: nächste Tage
-Tocca: storico|Tap: history|Toca: historial|Toucher : historique|Tippen: Verlauf
+Tocca: ora per ora|Tap: hour by hour|Toca: hora a hora|Toucher : heure par heure|Tippen: stündlich
 Trova|Find|Buscar|Trouver|Suchen
 Trova telefono|Find phone|Buscar móvil|Trouver le tél.|Handy suchen
 Un'ora da fermo|Still for an hour|Una hora quieto|Une heure immobile|Stunde ohne Bewegung

@@ -11,6 +11,15 @@ function stopHR() {
   if (hrmStop) { clearTimeout(hrmStop); hrmStop = undefined; }
   if (!sport && !hrLive) Bangle.setHRMPower(0, APP);
 }
+// Dall'app: 0 = misura spenta, altrimenti ogni quanti minuti (gli stessi valori del menu Cardio)
+function hrInfo() { return cfg.cardio ? cfg.hrEvery : 0; }
+function hrSet(n) {
+  if ([0, 5, 10, 20, 30, 60].indexOf(n) < 0) return 0;
+  cfg.cardio = n > 0;
+  if (n) cfg.hrEvery = n;
+  save(); applyCardio();
+  return 1;
+}
 function applyCardio() {
   if (hrmTimer) clearInterval(hrmTimer);
   hrmTimer = undefined;
@@ -25,10 +34,6 @@ Bangle.on("HRM", function (h) {
     if (!sport.paused) { sport.hrSum += h.bpm; sport.hrN++; }
   } else {
     var now = Date.now();
-    if (!hrLog.length || now - hrLog[hrLog.length - 1].t > 60000) {
-      hrLog.push({ t: now, b: h.bpm });
-      if (hrLog.length > 24) hrLog.shift();
-    } else hrLog[hrLog.length - 1].b = h.bpm;
     if (!hrLive) stopHR();
     if (now - (hrDrawn || 0) > 10000 || hrLive) { hrDrawn = now; drawClock(); drawPage(); }
   }
@@ -53,18 +58,5 @@ function drawHR() {
   var st = hrLive ? T("Misura in corso...") : T("Tocca per misurare ora");
   g.setColor(hrLive ? "#f00" : FG);
   say(st, 88, 102, 14);
-  if (hrLog.length) {
-    var mn = 999, mx = 0;
-    hrLog.forEach(function (e) { mn = Math.min(mn, e.b); mx = Math.max(mx, e.b); });
-    g.setColor(FG);
-    say("min " + mn + "   max " + mx, 88, 118, 14);
-    var lo = Math.max(30, mn - 10), hi = mx + 10, bw = Math.floor(160 / 24);
-    hrLog.forEach(function (e, i) {
-      var h = Math.max(2, Math.round(22 * (e.b - lo) / (hi - lo)));
-      g.setColor("#f00").fillRect(8 + i * bw, 150 - h, 8 + i * bw + bw - 2, 150);
-    });
-  }
-  g.setColor(accent()).setFontAlign(0, 0);
-  say(T("Tocca qui: storico"), 88, 159, 14);
 }
-PAGES.hr = { n: "Battito", ico: "heart", mod: "cardio", draw: drawHR, tap: function (x, y) { if (y > 110) openHist("hr", "hr"); else startLiveHR(); } };
+PAGES.hr = { n: "Battito", ico: "heart", mod: "cardio", draw: drawHR, tap: startLiveHR };

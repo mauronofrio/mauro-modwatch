@@ -21,7 +21,7 @@ APPDEF.history = { n: "Storico", ico: "list", act: function () { showHistory(); 
 // Una pagina messa nella lista: si apre da sola, swipe a destra torna alla lista
 function openPageAlone(k) {
   var p = PAGES[k];
-  openApp(function () { g.reset().clear(); p.draw(); }, function (x, y) { p.tap(x, y); });
+  openApp(function () { g.reset().clear(); p.draw(); }, function (x, y) { if (p.tap) p.tap(x, y); });
 }
 
 function showApps() {

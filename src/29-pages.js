@@ -50,7 +50,7 @@ function goPage(i) {
   if (p.open) return p.open();
   screen("page", {
     swipe: function (lr) { if (lr < 0) goPage(page + 1); else if (lr > 0) goPage(page - 1); },
-    touch: function (n, e) { if (e) p.tap(e.x, e.y); }
+    touch: function (n, e) { if (e && p.tap) p.tap(e.x, e.y); }
   });
   drawPage();
 }

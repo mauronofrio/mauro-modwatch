@@ -6,12 +6,11 @@
 var ST = require("Storage").readJSON(STFILE, 1) || {};
 var timerEnd = ST.te || 0, timerPaused = ST.tp || 0, timerDur = ST.td || 0;
 var alarmSnoozeAt = ST.sz || 0, snoozeI = ST.si, snoozeN = ST.sn || 0;   // quando, quale sveglia, quante volte da sola
-var hrLog = ST.hr || [];
 var sw = ST.sw || { t0: 0, acc: 0, run: false, laps: [] };
 var stLast = "";
 
 function saveState() {
-  var o = { te: timerEnd, tp: timerPaused, td: timerDur, sz: alarmSnoozeAt, si: snoozeI, sn: snoozeN, sw: sw, hr: hrLog };
+  var o = { te: timerEnd, tp: timerPaused, td: timerDur, sz: alarmSnoozeAt, si: snoozeI, sn: snoozeN, sw: sw };
   if (sport) o.sp = Object.assign({}, sport, { acc: elapsed(), paused: true, last: null });
   var s = JSON.stringify(o);
   if (s != stLast) { require("Storage").write(STFILE, s); stLast = s; }

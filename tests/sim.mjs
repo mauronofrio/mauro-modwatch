@@ -73,7 +73,7 @@ export function simulate({ files: old, now, code = source } = {}) {
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(w.now); } static now() { return w.now; } }
   const ctx = vm.createContext({
     require: n => n == "health" ? Health : n == "sched" ? Sched : Storage, process: { env: { VERSION: "2v29", HWVERSION: 2 }, version: "2v29", memory: () => ({ free: 1 }) },
-    atob, Bluetooth: { println: s => { if (s) w.sent.push(JSON.parse(s)); } }, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, load() {}, Date: FakeDate,
+    atob, btoa, Bluetooth: { println: s => { if (s) w.sent.push(JSON.parse(s)); } }, print: m => { throw new Error(m); }, BTN: 0, setWatch() {}, load() {}, Date: FakeDate,
     setTimeout: later, clearTimeout: cancel, setInterval: (f, ms) => later(f, ms, ms), clearInterval: cancel,
     NRF: {
       on: (e, f) => (on[e] ||= []).push(f), getSecurityStatus: () => ({ connected: w.online, connected_addr: w.online ? w.peer : undefined, encrypted: !!w.enc, mitm_protected: w.enc == "mitm" }),

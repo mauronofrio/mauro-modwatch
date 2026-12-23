@@ -66,39 +66,39 @@ function night(d) {
 function nightClock(k) { return clk(new Date(2000, 0, 1, (18 + Math.floor(k / 6)) % 24, (k % 6) * 10)); }
 function fmtHM(m) { return Math.floor(m / 60) + "h " + pad(m % 60); }
 
-// Riassunto di un giorno: [passi, battito medio, minimo, massimo, minuti di sonno]
-function daySum(d, cache) {
-  var k = dayKey(d), today = k == dayKey(new Date());
-  if (!today && cache[k]) return cache[k];
-  var o = dayStats(d), n = night(d);
-  var r = [today ? stepsToday() : o.s, o.b, o.mn, o.mx, n ? n.light + n.deep : 0];
-  if (!today) { cache[k] = r; cache.dirty = 1; }
-  return r;
-}
-// Si conservano solo gli ultimi 13 giorni
-function saveDays(cache) {
-  var keep = {}, i, k;
-  for (i = 13; i > 0; i--) { k = dayKey(dayAgo(i)); if (cache[k]) keep[k] = cache[k]; }
-  require("Storage").writeJSON(DAYFILE, keep);
-}
-// Nei primi 10 minuti del giorno il sistema sta ancora scrivendo l'ultimo blocco di ieri
-function earlyDay() { var n = new Date(); return !n.getHours() && n.getMinutes() < 11; }
-function lastWeek() {
-  var cache = require("Storage").readJSON(DAYFILE, 1) || {}, out = [], i;
-  for (i = 6; i >= 0; i--) out.push({ d: dayAgo(i), v: daySum(dayAgo(i), cache) });
-  if (cache.dirty && !earlyDay()) saveDays(cache);
-  return out;
+// Il telefono chiede i blocchi da "from" in poi, al massimo 7 giorni indietro: un messaggio per giorno
+// con i byte grezzi (base64) dal primo blocco chiesto, poi la fine. Un giorno alla volta, per non riempire l'invio.
+var hsT;
+function healthSend(from) {
+  if (hsT) clearTimeout(hsT);
+  hsT = undefined;
+  if (!cfg.sync || !hasHealth()) return gbSend({ t: "mwh", end: 1, off: 1 });
+  var now = new Date(), d = new Date(Math.max(from || 0, now.getTime() - 7 * 86400000));
+  function next() {
+    hsT = undefined;
+    if (d > now) return gbSend({ t: "mwh", end: 1 });
+    var f = require("Storage").read("health-" + d.getFullYear() + "-" + (d.getMonth() + 1) + ".raw"),
+      k = d.getHours() * 6 + Math.floor(d.getMinutes() / 10), b, n;
+    if (f && f.substr(0, 7) == "HEALTH2") {
+      b = f.substr(8 + 1450 * (d.getDate() - 1) + k * 10, (144 - k) * 10);
+      for (n = b.length; n >= 10 && b.substr(n - 10, 2) == "\xFF\xFF"; n -= 10);   // senza i blocchi vuoti in fondo
+      if (n) gbSend({ t: "mwh", y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), k: k, b: btoa(b.substr(0, n)) });
+    }
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    hsT = setTimeout(next, 50);
+  }
+  next();
 }
 
-// Prepara in sottofondo i giorni conclusi, uno alla volta, così lo storico si apre subito
-Bangle.on("health", function () {
-  if (!hasHealth() || earlyDay()) return;
-  var cache = require("Storage").readJSON(DAYFILE, 1) || {};
-  for (var i = 1; i < 7; i++) if (!cache[dayKey(dayAgo(i))]) {
-    daySum(dayAgo(i), cache);
-    return saveDays(cache);
-  }
-});
+// I file del sistema più vecchi del mese scorso il telefono non li chiederebbe più; lo storico di ModWatch non c'è più
+(function () {
+  var S = require("Storage"), n = new Date(), cur = n.getFullYear() * 12 + n.getMonth();
+  S.list(/^health-\d+-\d+\.raw$/).forEach(function (f) {
+    var m = f.match(/(\d+)-(\d+)/);
+    if (m[1] * 12 + (m[2] - 1) < cur - 1) S.erase(f);
+  });
+  S.erase("modwatch.days.json");
+})();
 
 // Istogramma tra y0 e y1. base: valore alla linea di fondo
 function bars(v, c, y0, y1, base, line) {
@@ -113,39 +113,22 @@ function bars(v, c, y0, y1, base, line) {
   if (line) { i = y1 - Math.round((y1 - y0) * (line - base) / (mx - base)); for (var x = 8; x < 168; x += 6) g.drawLine(x, i, x + 2, i); }
 }
 
-// kind: "steps", "hr", "sleep". Un tocco alterna oggi e ultimi 7 giorni
-function openHist(kind, pageName) {
-  var week = kind == "sleep", data, day;
+// Passi di oggi, ora per ora (lo storico è nell'app del telefono)
+function openSteps() {
+  var day;
   function draw() {
-    appHead(kind == "hr" ? "heart" : kind == "sleep" ? "moon" : "steps", kind == "hr" ? "Battito" : kind == "sleep" ? "Sonno" : "Passi");
+    appHead("steps", "Passi");
     g.setFont("6x8", 1).setFontAlign(0, 0).setColor(FG);
     if (!hasHealth()) return g.drawString(T("Manca l'app Health"), 88, 90);
-    if (week && !data || !week && !day) { g.drawString(T("Calcolo..."), 88, 90); g.flip(); }
-    var c = kind == "hr" ? "#f00" : accent(), txt = "--", sub;
-    if (week) {
-      data = data || lastWeek();
-      var k = kind == "hr" ? 1 : kind == "sleep" ? 4 : 0, v = data.map(function (x) { return x.v[k]; }), n = 0, s = 0;
-      v.forEach(function (x) { if (x) { n++; s += x; } });
-      if (n) txt = kind == "steps" ? fmtNum(Math.round(s / n)) : kind == "sleep" ? fmtHM(Math.round(s / n)) : String(Math.round(s / n));
-      sub = T("Media di 7 giorni");
-      g.clearRect(0, 60, 175, 120);
-      bars(v, c, 78, 144, kind == "hr" ? 40 : 0, kind == "steps" ? cfg.goal : 0);
-      g.setFont("6x8", 1).setFontAlign(0, 0);
-      data.forEach(function (x, i) { g.drawString(GIORNI[x.d.getDay()].substr(0, 2), 19 + i * 22.8, 153); });
-    } else {
-      day = day || dayStats(new Date());
-      txt = kind == "steps" ? fmtNum(stepsToday()) : day.b ? String(day.b) : "--";
-      sub = kind == "steps" ? T("Oggi") : T("Media di oggi") + (day.mn ? "  " + day.mn + "-" + day.mx : "");
-      g.clearRect(0, 60, 175, 120);
-      bars(kind == "steps" ? day.hs : day.hb, c, 78, 144, kind == "hr" ? 40 : 0);
-      g.setFont("6x8", 1).setFontAlign(0, 0);
-      [0, 6, 12, 18].forEach(function (h) { g.drawString(h, 12 + h * 6.67, 153); });
-    }
-    g.setColor(FG).setFontMW(26).setFontAlign(0, 0).drawString(txt, 88, 45);
-    say(sub, 88, 67, 14);
-    if (kind != "sleep") g.setColor(accent()).drawString(T(week ? "Tocca: oggi" : "Tocca: 7 giorni"), 88, 168);
+    day = day || dayStats(new Date());
+    g.clearRect(0, 60, 175, 120);
+    bars(day.hs, accent(), 78, 144, 0);
+    g.setFont("6x8", 1).setFontAlign(0, 0);
+    [0, 6, 12, 18].forEach(function (h) { g.drawString(h, 12 + h * 6.67, 153); });
+    g.setColor(FG).setFontMW(26).setFontAlign(0, 0).drawString(fmtNum(stepsToday()), 88, 45);
+    say(T("Oggi"), 88, 67, 14);
   }
-  openApp(draw, function () { if (kind != "sleep") week = !week; }, 0, function () { goTo(pageName); });
+  openApp(draw, function () {}, 0, function () { goTo("steps"); });
 }
 
 // --- Pagina Sonno ------------------------------------------------
@@ -175,6 +158,5 @@ function drawSleep() {
       say(fmtHM(r[2]), 162, y, 15);
     });
   }
-  g.setColor(accent()).setFont("6x8", 1).setFontAlign(0, 0).drawString(T("Tocca: 7 giorni"), 88, 162);
 }
-PAGES.sleep = { n: "Sonno", ico: "moon", mod: "sleep", draw: drawSleep, tap: function () { openHist("sleep", "sleep"); } };
+PAGES.sleep = { n: "Sonno", ico: "moon", mod: "sleep", draw: drawSleep };

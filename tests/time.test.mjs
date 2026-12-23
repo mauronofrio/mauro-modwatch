@@ -120,14 +120,6 @@ test("batteria scarica: un avviso al 15%, uno al 5%, nessuno in carica", () => {
   assert.deepEqual(n, ["", "15%", "15%", "15%", "5%", "5%"]);
   s.w.charging = true; s.run("writeMsgs([])"); s.fire("health", { steps: 50 }); assert.equal(s.run("readMsgs().length"), 0);
 });
-test("storico: si conservano 13 giorni, e l'ultimo blocco di ieri non va perso", () => {
-  const s = simulate({ now: at(2026, 12, 1, 0) });
-  for (let d = 0; d < 40; d++) for (const h of [0, 12]) { s.w.now = +new Date(2026, 11, 1 + d, h); s.fire("health", { steps: 50 }); if (h) for (let i = 0; i < 6; i++) s.fire("health", { steps: 50 }); }
-  assert.equal(Object.keys(JSON.parse(s.files["modwatch.days.json"])).length, 13);
-  const b = simulate({ now: at(2026, 12, 22, 0) }), add = (h, m) => b.w.health.push({ date: at(2026, 12, 21, h, m), steps: 900, bpm: 0, movement: 1, activity: "WALKING" });
-  add(12); b.fire("health", { steps: 50 }); b.run("lastWeek()"); add(23, 50); b.w.now += 20 * MIN; b.fire("health", { steps: 50 });
-  assert.equal(b.run("lastWeek()[5].v[0]"), 1800);
-});
 test("sonno: la notte giusta anche appena dopo mezzanotte del cambio d'ora", () => {
   const s = simulate({ now: at(2027, 3, 29, 0, 30) });
   for (let k = 0; k < 48; k++) s.w.health.push({ date: new Date(+at(2027, 3, 27, 22) + k * 10 * MIN), steps: 0, bpm: 0, movement: 1, activity: "LIGHT_SLEEP" });
