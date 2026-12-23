@@ -93,9 +93,33 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | APK firmato pubblicato da GitHub con la chiave dell'autore nei segreti | Chiave creata da altri | La chiave di firma deve restare solo dell'autore |
 | Per lo sviluppo: pausa e ripresa del collegamento con broadcast da adb | Spegnere il Bluetooth del telefono | Spegnerlo scollega anche gli altri dispositivi |
 
+## Audit (dicembre 2026)
+
+Quattro revisioni (sicurezza, orologio, app, strumenti) e le correzioni che ne sono seguite.
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Byte nullo e caratteri di controllo tolti dai testi, sul telefono e sull'orologio | Fidarsi dei testi | Un byte nullo diventava l'inizio di un'immagine e poteva bloccare l'orologio |
+| Pacchetti di font: solo file `mwfont.*` | Scrivere ogni file del pacchetto | Un font preso da internet poteva scrivere il codice di avvio e togliere il blocco |
+| Il minuto si riprogramma prima di disegnare; ogni pagina disegnata con try | — | Un errore fermava l'ora per sempre |
+| Font incompleto ignorato all'avvio (torna Vector) | — | Una scrittura interrotta rompeva quasi tutte le schermate |
+| Emoji: al massimo 30 per testo, 20 diverse; sull'orologio oltre 150 immagini restano solo quelle dei messaggi | Nessun limite | Un messaggio costruito apposta poteva riempire la memoria |
+| L'app rimanda l'immagine di un'emoji con ogni messaggio | Ricordare quali emoji ha già l'orologio | Con la pulizia sull'orologio le immagini possono sparire: rimandarle è più semplice e sempre giusto |
+| Grandezze grandi dei font con gli accenti fino alla 48; dalla 56 solo ° | Tutti gli accenti ovunque | Tutti raddoppiavano il peso (fino a 400 KB) |
+| Coda dei comandi che sopravvive alle disconnessioni (al massimo 200, si perde solo quello a metà) | Svuotarla a ogni tentativo fallito | Le notifiche mandate con l'orologio lontano andavano perse |
+| Richieste dell'orologio eseguite sul thread principale | Sul thread del Bluetooth | Possibile chiusura dell'app per modifiche contemporanee |
+| Lavori lunghi (installazione, carattere, lingua) fuori dalle schermate, uno alla volta per orologio, file verificati con CRC | Legati alla schermata | Uscendo o ruotando il telefono si interrompevano a metà |
+| Tentativi di collegamento sempre più distanziati (fino a 1 minuto), subito quando l'orologio torna a portata o si riaccende il Bluetooth | Ogni 2 secondi | Consumo di batteria con l'orologio lontano |
+| Scritture Bluetooth con conferma | Senza conferma (circa il doppio più veloci) | Più sicure; da rivalutare con prove sull'orologio |
+| Manifest e download controllati: nomi di file semplici, dimensioni massime, file in cache verificati di nuovo | — | Un manifest malevolo poteva scrivere fuori dalla cartella |
+| Emulatore: comandi solo dalla sua pagina e dalla riga di comando | Server aperto a ogni pagina del browser | Un sito qualsiasi poteva comandarlo o farlo bloccare |
+| Pubblicazione su GitHub in due fasi (controlli senza permessi, poi pubblicazione), azioni fissate a un commit | Un solo passo con permesso di scrittura | Meno danni se una dipendenza fosse compromessa |
+| R8 (riduzione dell'APK) spento | Acceso | Servono regole per kotlinx.serialization: da fare con calma e provare |
+| Proprietario adottato al collegamento | Solo dopo l'abbinamento con codice | Rischio basso (fastidio, non accesso); cambiarlo senza prove sull'orologio potrebbe chiudere fuori il telefono |
+
 ## Da fare
 
-- Pulizia automatica delle immagini delle emoji più vecchie.
+- Firma del manifest delle versioni con una chiave dell'autore (protegge da un account GitHub compromesso).
 - Salute nell'app, sveglie dall'app, calendario.
 - Programma per PC per creare i quadranti.
 - App per iPhone.
