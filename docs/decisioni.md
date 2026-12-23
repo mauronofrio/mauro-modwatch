@@ -81,7 +81,7 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | Database SQLite di Android, grafici disegnati dall'app | Room e una libreria di grafici; un file per mese | Nessuna dipendenza nuova, stile dell'app, interrogazioni semplici |
 | Sonno calcolato dal telefono con le stesse regole dell'orologio | Regole nuove | Stessi numeri sull'orologio e nell'app |
 | Un solo storico per tutti gli orologi; lo stesso blocco da due orologi: vince quello con più passi | Storico per orologio | La salute è della persona |
-| Misura del battito impostata dall'app (spenta, 5–60 minuti) | Solo dal menu dell'orologio | Più comodo |
+| Misura del battito (spenta, 5–60 minuti) e obiettivo dei passi (1.000–30.000) impostati anche dall'app | Solo dal menu dell'orologio | Più comodo |
 | Health Connect | — | Più avanti, come opzione |
 
 ## App Android
