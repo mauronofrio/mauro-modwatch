@@ -51,6 +51,14 @@ function emo(s) {
   }
   return o + s.substring(j);
 }
+// Le immagini delle emoji si accumulano: oltre 150 si tengono solo quelle dei messaggi salvati
+// (il telefono rimanda comunque l'immagine con ogni messaggio che la contiene)
+function emoClean() {
+  var S = require("Storage"), f = S.list(/^mwe\./), keep;
+  if (f.length < 150) return;
+  keep = JSON.stringify(readMsgs());
+  f.forEach(function (n) { if (keep.indexOf(n.substr(4)) < 0) S.erase(n); });
+}
 // Accorcia un testo con ".." perché stia in w pixel, col font già impostato. Con le emoji, a pezzi interi
 function fit(t, w) {
   t = String(t);

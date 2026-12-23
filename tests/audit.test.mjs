@@ -63,3 +63,11 @@ test("il tasto dimentica da quale pagina era aperta l'app", () => {
   s.run("menuSet([['timer',1]]);goTo('timer');showClock()");
   assert.equal(s.run("appFrom"), undefined);
 });
+
+test("le immagini delle emoji non si accumulano: restano solo quelle dei messaggi", () => {
+  const s = simulate();
+  for (let i = 0; i < 160; i++) s.files["mwe." + i.toString(16).padStart(8, "0")] = "x";
+  gb(s, { t: "notify", id: 1, src: "X", title: "a", body: "ciao \u0001" + "00000005" });
+  const left = Object.keys(s.files).filter(f => f.startsWith("mwe."));
+  assert.deepEqual(left, ["mwe.00000005"]);
+});

@@ -102,6 +102,7 @@ PHONE.notify = function (e) {
   var x = { id: e.id, u: 1, d: Math.round(Date.now()), src: String(e.src || "").substr(0, 24), title: title.substr(0, 40), body: body.substr(0, BODYMAX) };
   msgs.push(x);
   writeMsgs(msgs);
+  emoClean();
   if (isDnd()) { drawClock(); return; }            // non disturbare: salva in silenzio
   if (cfg.notifBuzz) Bangle.buzz(200);
   // Schermo sbloccato = orologio in uso: basta la vibrazione, senza interrompere.
