@@ -4,6 +4,31 @@ Orologio modulare per Bangle.js 2, in stile Amazfit Bip: quadranti, notifiche co
 
 Le scelte fatte (e quelle scartate) sono in [docs/decisioni.md](docs/decisioni.md).
 
+## Schermate
+
+Dall'orologio virtuale ([bangle-emulator](https://github.com/mauronofrio/bangle-emulator)), in inglese. Quadranti Digitale, Anelli, Blu e Analogico:
+
+<p>
+<img src="docs/img/face-digital.png" width="176" alt="Quadrante Digitale">
+<img src="docs/img/face-rings.png" width="176" alt="Quadrante Anelli">
+<img src="docs/img/face-blue.png" width="176" alt="Quadrante Blu">
+<img src="docs/img/face-analog.png" width="176" alt="Quadrante Analogico">
+</p>
+
+Notifica, chiamata, musica, meteo, passi, battito e lista delle app:
+
+<p>
+<img src="docs/img/notification.png" width="176" alt="Notifica">
+<img src="docs/img/call.png" width="176" alt="Chiamata">
+<img src="docs/img/music.png" width="176" alt="Musica">
+<img src="docs/img/weather.png" width="176" alt="Meteo">
+</p>
+<p>
+<img src="docs/img/steps.png" width="176" alt="Passi">
+<img src="docs/img/heart.png" width="176" alt="Battito">
+<img src="docs/img/apps.png" width="176" alt="Lista delle app">
+</p>
+
 | Cartella | Contenuto |
 | --- | --- |
 | `src/` | L'app dell'orologio, un file per modulo, uniti in ordine numerico |
