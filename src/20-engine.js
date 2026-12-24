@@ -134,6 +134,13 @@ function hand(cx, cy, a, len, w, c) {
 // non il font scelto. h come la grandezza del carattere, y il centro, a l'allineamento (-1, 0, 1).
 // Le lettere, se ci sono, usano il font normale.
 var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+// Un tratto delle cifre digitali: le estremità p (inizio) e q (fine) smussate a punta; v: verticale
+function lcdBar(x1, y1, x2, y2, p, q, v) {
+  if (!p && !q) return g.fillRect(x1, y1, x2, y2);
+  var b = Math.max(1, Math.round(((v ? x2 - x1 : y2 - y1) + 1) / 3));
+  g.fillPoly(v ? [x1 + (p ? b : 0), y1, x2 - (p ? b : 0), y1, x2, y1 + (p ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (q ? b : 0), y2, x1, y2 - (q ? b : 0), x1, y1 + (p ? b : 0)]
+               : [x1 + (p ? b : 0), y1, x2 - (q ? b : 0), y1, x2, y1 + (q ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (p ? b : 0), y2, x1, y2 - (p ? b : 0), x1, y1 + (p ? b : 0)]);
+}
 function drawLCD(s, x, y, h, a, c) {
   var H = Math.round(h * 0.9), w = Math.round(h * 0.55), t = Math.max(2, Math.round(w * 0.27)), gap = Math.max(2, Math.round(h * 0.1)),
       i, ch, X, tot = 0, top = Math.round(y - H / 2), m = top + Math.round((H - t) / 2), sg;
@@ -144,19 +151,22 @@ function drawLCD(s, x, y, h, a, c) {
   for (i = 0; i < s.length; i++) {
     ch = s[i]; sg = SEG[ch];
     if (ch == "1") {
-      // come sul Bip: asta un po' a destra del centro, bandierina in alto a sinistra, piede largo quanto la cifra
-      var sx = X + w - t - Math.round(w * 0.2), ft = Math.max(2, Math.round(t * 0.8));
-      g.fillRect(sx, top, sx + t - 1, top + H - 1)
-       .fillRect(X + Math.round(w * 0.2), top, sx - 1, top + ft - 1)
-       .fillRect(X, top + H - ft, X + w - 1, top + H - 1);
+      // come sul Bip: bandierina lunga in alto, asta verso il centro, piede largo quanto la cifra
+      var sx = X + Math.round(w * 0.33);
+      g.fillRect(sx, top, sx + t - 1, top + H - 1);
+      lcdBar(X + Math.round(w * 0.05), top, sx - 1, top + t - 1, 1, 0);
+      lcdBar(X, top + H - t, X + w - 1, top + H - 1, 1, 1);
     } else if (sg) {
-      if (sg.indexOf("a") >= 0) g.fillRect(X, top, X + w - 1, top + t - 1);
-      if (sg.indexOf("d") >= 0) g.fillRect(X, top + H - t, X + w - 1, top + H - 1);
-      if (sg.indexOf("g") >= 0) g.fillRect(X + (ch == 3 ? Math.round(w * 0.3) : 0), m, X + w - 1, m + t - 1);
-      if (sg.indexOf("f") >= 0) g.fillRect(X, top, X + t - 1, m + t - 1);
-      if (sg.indexOf("e") >= 0) g.fillRect(X, m, X + t - 1, top + H - 1);
-      if (sg.indexOf("b") >= 0) g.fillRect(X + w - t, top, X + w - 1, m + t - 1);
-      if (sg.indexOf("c") >= 0) g.fillRect(X + w - t, m, X + w - 1, top + H - 1);
+      // squadrate agli angoli; le estremità libere smussate a punta, come sul Bip
+      var A = sg.indexOf("a") >= 0, B = sg.indexOf("b") >= 0, C = sg.indexOf("c") >= 0, D = sg.indexOf("d") >= 0,
+          E = sg.indexOf("e") >= 0, F = sg.indexOf("f") >= 0, G = sg.indexOf("g") >= 0, R = X + w - 1, Y = top + H - 1;
+      if (A) lcdBar(X, top, R, top + t - 1, !F, !B);
+      if (D) lcdBar(X, Y - t + 1, R, Y, !E, !C);
+      if (G) lcdBar(X, m, R, m + t - 1, !F && !E, !B && !C);
+      if (F) lcdBar(X, top, X + t - 1, m + t - 1, !A, 0, 1);
+      if (E) lcdBar(X, m, X + t - 1, Y, 0, !D, 1);
+      if (B) lcdBar(R - t + 1, top, R, m + t - 1, !A, 0, 1);
+      if (C) lcdBar(R - t + 1, m, R, Y, 0, !D, 1);
     } else if (ch == ":") {
       g.fillRect(X, top + Math.round(H * 0.28), X + t - 1, top + Math.round(H * 0.28) + t - 1)
        .fillRect(X, top + Math.round(H * 0.72) - t, X + t - 1, top + Math.round(H * 0.72) - 1);

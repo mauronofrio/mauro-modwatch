@@ -26,14 +26,26 @@ test("un aggiornamento non riporta i quadranti eliminati e non tocca le modifich
   assert.deepEqual([s.run("faceFiles().length") - 1, f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
   const t = simulate({ files: s.files }); assert.equal(JSON.parse(t.files["mwface.blu.json"]).items.length, 2);
 });
-test("cifre digitali: l'1 come sul Bip, con piede largo e bandierina, asta non sul bordo", () => {
-  const s = simulate(), R = s.run("var R=[];g.fillRect=function(a,b,c,d){R.push([a,b,c,d]);return g};drawLCD('1',172,41,68,1,'#fff');R");
-  const x0 = Math.min(...R.map(r => r[0])), x1 = Math.max(...R.map(r => r[2])), y0 = Math.min(...R.map(r => r[1])), y1 = Math.max(...R.map(r => r[3]));
+// Rettangoli e poligoni (come riquadri) disegnati da drawLCD; p: true se è un poligono con angoli smussati
+const lcd = (ch) => simulate().run(`var R=[];g.fillRect=function(a,b,c,d){R.push([a,b,c,d,0]);return g};
+  g.fillPoly=function(p){var x=[],y=[];for(var i=0;i<p.length;i+=2){x.push(p[i]);y.push(p[i+1])}
+  R.push([Math.min.apply(0,x),Math.min.apply(0,y),Math.max.apply(0,x),Math.max.apply(0,y),p.length/2]);return g};
+  drawLCD('${ch}',172,41,68,1,'#fff');R`);
+const box = R => [Math.min(...R.map(r => r[0])), Math.min(...R.map(r => r[1])), Math.max(...R.map(r => r[2])), Math.max(...R.map(r => r[3]))];
+test("cifre digitali: l'1 come sul Bip, con piede largo e bandierina, asta verso il centro", () => {
+  const R = lcd("1"), [x0, y0, x1, y1] = box(R);
   assert.equal(x1, 171, "allineata a destra come le altre cifre");
   assert.ok(R.some(r => r[0] == x0 && r[2] == x1 && r[3] == y1), "piede largo quanto la cifra");
   const asta = R.find(r => r[1] == y0 && r[3] - r[1] > 40);
-  assert.ok(asta && asta[2] < x1 - 5 && asta[0] > x0 + 10, "asta verso il centro");
-  assert.ok(R.some(r => r[1] == y0 && r[2] < asta[0] && r[0] > x0), "bandierina a sinistra in alto");
+  assert.ok(asta && asta[0] > x0 + 8 && asta[2] < (x0 + x1) / 2 + 6, "asta verso il centro");
+  assert.ok(R.some(r => r[1] == y0 && r[2] < asta[0] && r[0] <= x0 + 3), "bandierina lunga, quasi dal bordo sinistro");
+});
+test("cifre digitali: le estremità libere dei tratti sono smussate come sul Bip, gli angoli no", () => {
+  const tre = lcd("3"), [x0, y0, x1, y1] = box(tre), mid = (y0 + y1) / 2;
+  const g = tre.find(r => r[1] < mid && r[3] > mid);
+  assert.ok(g && g[0] == x0 && g[4] > 4, "il tratto centrale del 3 parte dal bordo, con la punta smussata");
+  const zero = lcd("0");
+  assert.ok(zero.every(r => r[4] == 0), "lo 0 non ha estremità libere");
 });
 test("Digitale: l'orario più lontano dal bordo destro, anche sul quadrante già installato", () => {
   const ore = f => JSON.parse(f).items.filter(x => x.t == "time").map(x => x.x);
