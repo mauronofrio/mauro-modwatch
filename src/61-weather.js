@@ -71,7 +71,6 @@ function drawWeather() {
   if (!w || w.temp === undefined) {
     say(T("Nessun dato meteo"), 88, 70, 18);
     say(T("Arriva dal telefono"), 88, 96, 16);
-    say("(Gadgetbridge)", 88, 116, 16);
     return;
   }
   var t = String(Math.round(w.temp - 273.15)), tw;
@@ -83,7 +82,7 @@ function drawWeather() {
     g.setFontMW(16).setColor("#f00").drawString(deg(Math.round(w.hi - 273.15)), 156, 42);
     g.setColor(g.theme.dark ? "#0ff" : "#00f").drawString(deg(Math.round(w.lo - 273.15)), 156, 64);
   }
-  g.setColor(FG).setFontMW(18).drawString(fit(w.txt || "", 164), 88, 92);
+  g.setColor(FG).setFontMW(18).drawString(fit(T(w.txt || ""), 164), 88, 92);
   if (w.hum !== undefined) say(T("Umidità") + " " + w.hum + "%", 88, 112, 14);
   if (w.wind !== undefined) say(T("Vento") + " " + Math.round(w.wind) + " km/h", 88, 127, 14);
   say(T("Aggiornato") + " " + clk(new Date(w.time)), 88, 142, 14);

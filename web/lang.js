@@ -200,7 +200,18 @@ cronometro attivo|stopwatch running|crono activo|chrono actif|Stoppuhr läuft
 in carica|charging|cargando|en charge|lädt
 niente|nothing|nada|rien|nichts
 obiettivo|goal|objetivo|objectif|Ziel
-timer attivo|timer running|timer activo|minuteur actif|Timer läuft`.trim().split("\n").map(r => r.split("|"));
+timer attivo|timer running|timer activo|minuteur actif|Timer läuft
+Sereno|Clear|Despejado|Dégagé|Klar
+Quasi sereno|Mostly clear|Casi despejado|Peu nuageux|Meist klar
+Poco nuvoloso|Partly cloudy|Algo nuboso|Partiellement nuageux|Teils bewölkt
+Nuvoloso|Cloudy|Nuboso|Nuageux|Bewölkt
+Coperto|Overcast|Cubierto|Couvert|Bedeckt
+Nebbia|Fog|Niebla|Brouillard|Nebel
+Pioggerella|Drizzle|Llovizna|Bruine|Nieselregen
+Pioggia|Rain|Lluvia|Pluie|Regen
+Rovesci|Showers|Chubascos|Averses|Schauer
+Neve|Snow|Nieve|Neige|Schnee
+Temporale|Thunderstorm|Tormenta|Orage|Gewitter`.trim().split("\n").map(r => r.split("|"));
 
 // Pacchetto da scrivere sull'orologio. null = italiano, già incluso nell'app
 function languagePack(id) {
