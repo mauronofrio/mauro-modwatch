@@ -20,8 +20,6 @@ function defaults() { return {
   meteo: true,
   h12: false,           // formato 12 ore
   tz: "auto",           // "it": sempre Italia, "phone": lo decide il telefono, "auto": telefono, e Italia finché non lo dice
-  payPin: "0000",       // codice provvisorio: lo imposta il telefono
-  payLocked: false,     // true dopo 3 codici errati
   btnBuzz: 1,           // vibrazione del tasto: 0 no, 1 normale, 2 forte
   actBuzz: 1,           // vibrazione delle azioni (avvio timer ecc.): 0 no, 1 normale, 2 forte
   dndAuto: false, dndA: 23, dndB: 7,     // non disturbare a orari

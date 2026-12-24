@@ -10,10 +10,7 @@ setWatch(btnFeedback, BTN, { repeat: true, edge: "rising", debounce: 30 });
 // Quando lo schermo si blocca si torna a casa, tranne dalle schermate che restano (stay)
 Bangle.on("lock", function (locked) { if (locked && !UI.stay) goHome(); });
 
-Bangle.on("charging", function (on) {
-  if (on) pinOkUntil = 0;           // in carica = tolto dal polso: serve di nuovo il codice
-  drawClock();
-});
+Bangle.on("charging", drawClock);
 
 applyTheme();
 loadFace();
