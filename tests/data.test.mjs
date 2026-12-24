@@ -26,34 +26,52 @@ test("un aggiornamento non riporta i quadranti eliminati e non tocca le modifich
   assert.deepEqual([s.run("faceFiles().length") - 1, f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
   const t = simulate({ files: s.files }); assert.equal(JSON.parse(t.files["mwface.blu.json"]).items.length, 2);
 });
-// Rettangoli e poligoni (come riquadri) disegnati da drawLCD; p: true se è un poligono con angoli smussati
-const lcd = (ch) => simulate().run(`var R=[];g.fillRect=function(a,b,c,d){R.push([a,b,c,d,0]);return g};
-  g.fillPoly=function(p){var x=[],y=[];for(var i=0;i<p.length;i+=2){x.push(p[i]);y.push(p[i+1])}
-  R.push([Math.min.apply(0,x),Math.min.apply(0,y),Math.max.apply(0,x),Math.max.apply(0,y),p.length/2]);return g};
-  drawLCD('${ch}',172,41,68,1,'#fff');R`);
-const box = R => [Math.min(...R.map(r => r[0])), Math.min(...R.map(r => r[1])), Math.max(...R.map(r => r[2])), Math.max(...R.map(r => r[3]))];
-test("cifre digitali: l'1 come sul Bip, con piede largo e bandierina, asta verso il centro", () => {
-  const R = lcd("1"), [x0, y0, x1, y1] = box(R);
-  assert.equal(x1, 172, "allineata a destra come le altre cifre (il piede è un poligono: bordo escluso)");
-  assert.ok(R.some(r => r[0] == x0 && r[2] == x1 && r[3] == y1), "piede largo quanto la cifra");
-  const asta = R.find(r => r[1] == y0 && r[3] - r[1] > 40);
-  assert.ok(asta && asta[0] > x0 + 8 && asta[2] < (x0 + x1) / 2 + 6, "asta verso il centro");
-  assert.ok(R.some(r => r[1] == y0 && r[2] <= asta[0] && r[0] <= x0 + 3), "bandierina lunga, quasi dal bordo sinistro");
+// Una cifra digitale disegnata come sull'orologio: on(x,y) dice se il punto è acceso, box il riquadro acceso
+const cifra = ch => {
+  const b = simulate().run(`g.reset().clear();drawLCD('${ch}',172,41,68,1,'#fff');g.buf`), on = (x, y) => !!b[y * 176 + x];
+  let x0 = 176, y0 = 176, x1 = -1, y1 = -1;
+  for (let y = 0; y < 176; y++) for (let x = 0; x < 176; x++) if (on(x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const row = y => { const r = []; for (let x = x0; x <= x1; x++) if (on(x, y)) r.push(x); return r; };
+  return { on, x0, y0, x1, y1, row };
+};
+test("cifre digitali: l'1 come sul Bip, con piede largo, bandierina lunga e asta verso il centro", () => {
+  const u = cifra("1"), otto = cifra("8"), mezzo = Math.round((u.y0 + u.y1) / 2), asta = u.row(mezzo);
+  assert.deepEqual([u.x0, u.x1, u.y0, u.y1], [otto.x0, otto.x1, otto.y0, otto.y1], "occupa lo stesso spazio delle altre cifre");
+  assert.ok(asta[0] > u.x0 + 8 && asta.at(-1) < (u.x0 + u.x1) / 2 + 6, "asta verso il centro");
+  assert.ok(u.row(u.y0 + 3)[0] <= u.x0 + 4, "bandierina quasi dal bordo sinistro");
+  assert.deepEqual([u.row(u.y1 - 3)[0], u.row(u.y1 - 3).at(-1)], [u.x0, u.x1], "piede largo quanto la cifra");
 });
-test("cifre digitali: le estremità libere dei tratti sono smussate come sul Bip, gli angoli no", () => {
-  const tre = lcd("3"), [x0, y0, x1, y1] = box(tre), mid = (y0 + y1) / 2;
-  const g = tre.find(r => r[1] < mid && r[3] > mid);
-  assert.ok(g && g[0] == x0 && g[4] > 4, "il tratto centrale del 3 parte dal bordo, con la punta smussata");
-  const zero = lcd("0");
-  assert.ok(zero.every(r => r[4] == 0), "lo 0 non ha estremità libere");
+test("cifre digitali: nessun angolo esterno a 90 gradi, come sul Bip", () => {
+  for (const ch of "0123456789") {
+    const c = cifra(ch);
+    for (const [x, y] of [[c.x0, c.y0], [c.x1, c.y0], [c.x0, c.y1], [c.x1, c.y1]]) assert.equal(c.on(x, y), false, `${ch}: angolo ${x},${y}`);
+  }
+  const zero = cifra("0"), t = zero.row(zero.y0 + 20).length / 2;     // spessore del tratto
+  assert.ok(zero.on(zero.x0 + t, zero.y0 + 1) && zero.on(zero.x0 + 1, zero.y0 + t), "lo smusso è piccolo");
+  assert.ok(zero.on(zero.x0 + t - 1, zero.y0 + t - 1) && !zero.on(zero.x0 + t, zero.y0 + t), "dentro, l'angolo resta netto");
 });
-test("cifre digitali: i tratti smussati non sporgono da quelli dritti (fillPoly esclude bordo destro e basso)", () => {
-  const R = lcd("4"), rect = R.filter(r => !r[4]), poly = R.filter(r => r[4]);
-  const destra = Math.max(...rect.map(r => r[2])), basso = Math.max(...rect.map(r => r[3]));
-  assert.equal(Math.max(...poly.map(r => r[2])), destra + 1, "l'asta destra arriva allo stesso pixel del tratto centrale");
-  assert.ok(Math.max(...poly.map(r => r[3])) <= Math.max(basso, ...poly.map(r => r[3])));
-  const zero = box(lcd("0")), uno = box(lcd("1"));
-  assert.deepEqual([uno[2], uno[3]], [zero[2] + 1, zero[3] + 1], "l'1 (piede smussato) finisce dove finisce lo 0");
+test("cifre digitali: i tratti che si incontrano non sporgono", () => {
+  const q = cifra("4"), destra = new Set();
+  for (let y = q.y0 + 5; y <= q.y1 - 5; y++) destra.add(q.row(y).at(-1));
+  assert.deepEqual([...destra], [q.x1], "il lato destro del 4 è dritto");
+  const tre = cifra("3"), m = Math.round((tre.y0 + tre.y1) / 2);
+  assert.equal(tre.row(m)[0], tre.x0, "il tratto centrale del 3 parte dal bordo");
+});
+test("data in grassetto: tratti più spessi, il bordo destro non si sposta", () => {
+  const disegna = b => {
+    const buf = simulate().run(`g.reset().clear();ITEMS.date({t:"date",fmt:"DDD dd/mo",x:172,y:162,a:1,s:20${b ? ",b:1" : ""}},"#fff",new Date(2026,11,24));g.buf`);
+    let n = 0, x1 = -1, x0 = 176; for (let i = 0; i < buf.length; i++) if (buf[i]) { n++; x1 = Math.max(x1, i % 176); x0 = Math.min(x0, i % 176); }
+    return { n, x0, x1 };
+  };
+  const a = disegna(0), b = disegna(1);
+  assert.ok(b.n > a.n, "più pixel accesi"); assert.equal(b.x1, a.x1, "stesso bordo destro"); assert.equal(b.x0, a.x0 - 1);
+});
+test("Digitale: data in grassetto, anche sul quadrante già installato", () => {
+  const data = f => JSON.parse(f).items.find(x => x.t == "date");
+  assert.deepEqual([data(simulate().files["mwface.digitale.json"]).b, data(simulate().files["mwface.digitale.json"]).s], [1, 20]);
+  const vecchio = JSON.parse(simulate().files["mwface.digitale.json"]), d = vecchio.items.find(x => x.t == "date"); delete d.b; d.s = 18;
+  const s = simulate({ files: { "modwatch.json": J({ facesVer: 5 }), "mwface.digitale.json": J(vecchio) } });
+  assert.deepEqual([data(s.files["mwface.digitale.json"]).b, data(s.files["mwface.digitale.json"]).s], [1, 20]);
 });
 test("Digitale: l'orario più lontano dal bordo destro, anche sul quadrante già installato", () => {
   const ore = f => JSON.parse(f).items.filter(x => x.t == "time").map(x => x.x);

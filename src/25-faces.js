@@ -56,7 +56,7 @@ function defaultFaces() { return {
     { t: "status", x: 6, y: 127 },
     { t: "battery", x: 6, y: 150, w: 30 },
     { t: "bt", x: 44, y: 149 },
-    { t: "date", fmt: "DDD dd/mo", x: 172, y: 162, a: 1, s: 18 }
+    { t: "date", fmt: "DDD dd/mo", x: 172, y: 162, a: 1, s: 20, b: 1 }
   ]},
   blu: { name: "Blu", bg: "#000", fg: "#fff", items: [
     { t: "stat", k: "kcal", i: "flame", x: 6, y: 12, s: 20, c: "#ff0" },

@@ -1,6 +1,6 @@
 // Da quale versione esiste ogni quadrante predefinito (chi manca c'è da sempre):
 // un aggiornamento aggiunge solo quelli nuovi, senza riportare quelli eliminati.
-var FACES_VER = 5, FACES_NEW = { digitale: 4 };
+var FACES_VER = 6, FACES_NEW = { digitale: 4 };
 function installDefaults(old) {
   var d = defaultFaces(), S = require("Storage");
   for (var k in d) {
@@ -14,6 +14,11 @@ function installDefaults(old) {
     // 5: su Digitale l'orario si allontana dal bordo destro, come sul Bip (se il telefono non l'ha spostato)
     if (old < 5 && k == "digitale" && o.items) {
       o.items.forEach(function (x) { if (x.t == "time" && x.f == "lcd" && x.x == 172) x.x = 166; });
+      S.writeJSON(f, o);
+    }
+    // 6: su Digitale la data in grassetto e un po' più grande, come sul Bip (se il telefono non l'ha cambiata)
+    if (old < 6 && k == "digitale" && o.items) {
+      o.items.forEach(function (x) { if (x.t == "date" && x.s == 18 && !x.b) { x.s = 20; x.b = 1; } });
       S.writeJSON(f, o);
     }
   }

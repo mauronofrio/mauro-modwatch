@@ -134,13 +134,13 @@ function hand(cx, cy, a, len, w, c) {
 // non il font scelto. h come la grandezza del carattere, y il centro, a l'allineamento (-1, 0, 1).
 // Le lettere, se ci sono, usano il font normale.
 var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
-// Un tratto delle cifre digitali: le estremità p (inizio) e q (fine) smussate a punta; v: verticale
-function lcdBar(x1, y1, x2, y2, p, q, v) {
-  if (!p && !q) return g.fillRect(x1, y1, x2, y2);
-  var b = Math.max(1, Math.round(((v ? x2 - x1 : y2 - y1) + 1) / 3));
+// Un tratto delle cifre digitali con gli angoli k smussati: 1 in alto a sinistra, 2 in alto a destra, 4 in basso a destra, 8 in basso a sinistra
+function lcdBar(x1, y1, x2, y2, k) {
+  if (!k) return g.fillRect(x1, y1, x2, y2);
+  var b = Math.max(1, Math.round((Math.min(x2 - x1, y2 - y1) + 1) / 3));
   x2++; y2++;                                                // fillPoly non accende il bordo destro e quello in basso
-  g.fillPoly(v ? [x1 + (p ? b : 0), y1, x2 - (p ? b : 0), y1, x2, y1 + (p ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (q ? b : 0), y2, x1, y2 - (q ? b : 0), x1, y1 + (p ? b : 0)]
-               : [x1 + (p ? b : 0), y1, x2 - (q ? b : 0), y1, x2, y1 + (q ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (p ? b : 0), y2, x1, y2 - (p ? b : 0), x1, y1 + (p ? b : 0)]);
+  g.fillPoly([].concat(k & 1 ? [x1, y1 + b, x1 + b, y1] : [x1, y1], k & 2 ? [x2 - b, y1, x2, y1 + b] : [x2, y1],
+                       k & 4 ? [x2, y2 - b, x2 - b, y2] : [x2, y2], k & 8 ? [x1 + b, y2, x1, y2 - b] : [x1, y2]));
 }
 function drawLCD(s, x, y, h, a, c) {
   var H = Math.round(h * 0.9), w = Math.round(h * 0.55), t = Math.max(2, Math.round(w * 0.27)), gap = Math.max(2, Math.round(h * 0.1)),
@@ -154,20 +154,21 @@ function drawLCD(s, x, y, h, a, c) {
     if (ch == "1") {
       // come sul Bip: bandierina lunga in alto, asta verso il centro, piede largo quanto la cifra
       var sx = X + Math.round(w * 0.33);
-      g.fillRect(sx, top, sx + t - 1, top + H - 1);
-      lcdBar(X + Math.round(w * 0.05), top, sx - 1, top + t - 1, 1, 0);
-      lcdBar(X, top + H - t, X + w - 1, top + H - 1, 1, 1);
+      lcdBar(sx, top, sx + t - 1, top + H - 1, 2);
+      lcdBar(X + Math.round(w * 0.05), top, sx - 1, top + t - 1, 9);
+      lcdBar(X, top + H - t, X + w - 1, top + H - 1, 15);
     } else if (sg) {
-      // squadrate agli angoli; le estremità libere smussate a punta, come sul Bip
+      // come sul Bip nessun angolo esterno è a 90 gradi: le estremità libere finiscono a punta,
+      // gli angoli dove due tratti si incontrano sono smussati fuori e netti dentro
       var A = sg.indexOf("a") >= 0, B = sg.indexOf("b") >= 0, C = sg.indexOf("c") >= 0, D = sg.indexOf("d") >= 0,
           E = sg.indexOf("e") >= 0, F = sg.indexOf("f") >= 0, G = sg.indexOf("g") >= 0, R = X + w - 1, Y = top + H - 1;
-      if (A) lcdBar(X, top, R, top + t - 1, !F, !B);
-      if (D) lcdBar(X, Y - t + 1, R, Y, !E, !C);
-      if (G) lcdBar(X, m, R, m + t - 1, !F && !E, !B && !C);
-      if (F) lcdBar(X, top, X + t - 1, m + t - 1, !A, 0, 1);
-      if (E) lcdBar(X, m, X + t - 1, Y, 0, !D, 1);
-      if (B) lcdBar(R - t + 1, top, R, m + t - 1, !A, 0, 1);
-      if (C) lcdBar(R - t + 1, m, R, Y, 0, !D, 1);
+      if (A) lcdBar(X, top, R, top + t - 1, (F ? 1 : 9) | (B ? 2 : 6));
+      if (D) lcdBar(X, Y - t + 1, R, Y, (E ? 8 : 9) | (C ? 4 : 6));
+      if (G) lcdBar(X, m, R, m + t - 1, (F && E ? 0 : F ? 8 : E ? 1 : 9) | (B && C ? 0 : B ? 4 : C ? 2 : 6));
+      if (F) lcdBar(X, top, X + t - 1, m + t - 1, (A ? 1 : 3) | (E ? 0 : G ? 8 : 12));
+      if (E) lcdBar(X, m, X + t - 1, Y, (F ? 0 : G ? 1 : 3) | (D ? 8 : 12));
+      if (B) lcdBar(R - t + 1, top, R, m + t - 1, (A ? 2 : 3) | (C ? 0 : G ? 4 : 12));
+      if (C) lcdBar(R - t + 1, m, R, Y, (B ? 0 : G ? 2 : 3) | (D ? 4 : 12));
     } else if (ch == ":") {
       g.fillRect(X, top + Math.round(H * 0.28), X + t - 1, top + Math.round(H * 0.28) + t - 1)
        .fillRect(X, top + Math.round(H * 0.72) - t, X + t - 1, top + Math.round(H * 0.72) - 1);
@@ -184,8 +185,10 @@ var ITEMS = {
      .drawString(fmtTime(it.fmt || "HH:MM", d), it.x, it.y);
   },
   date: function (it, c, d) {
-    g.setColor(c).setFontMW(it.s || 16).setFontAlign(it.a || 0, 0)
-     .drawString(fmtDate(it.fmt || "dd/mo", d), it.x, it.y);
+    var s = fmtDate(it.fmt || "dd/mo", d);
+    g.setColor(c).setFontMW(it.s || 16).setFontAlign(it.a || 0, 0).drawString(s, it.x, it.y);
+    // b: grassetto, ripassato un punto più a sinistra (il bordo destro di un testo allineato a destra resta lì)
+    if (it.b) g.drawString(s, it.x - 1, it.y);
   },
   text: function (it, c, d) {
     g.setColor(c).setFontMW(it.s || 14).setFontAlign(it.a || 0, 0)
