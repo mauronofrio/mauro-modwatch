@@ -1,6 +1,6 @@
 {
   "name": "modwatch",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "license": "GPL-3.0-only OR LicenseRef-Commercial",
   "description": "Orologio modulare per Bangle.js 2, in stile Amazfit Bip",
