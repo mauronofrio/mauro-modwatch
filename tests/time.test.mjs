@@ -138,3 +138,18 @@ test("spegnere Dati al telefono ferma anche i dati in diretta", () => {
   const s = simulate(); gb(s, { t: "act", hrm: true, stp: true, int: 1 }); s.go(3000); const n = s.w.sent.filter(o => o.t == "act").length; assert.ok(n >= 2);
   s.run("showModMenu();L.m['Dati al telefono'].onchange(false)"); s.go(20000); assert.equal(s.w.sent.filter(o => o.t == "act").length, n);
 });
+test("fuso: la regola mandata dal telefono resta dopo un riavvio; senza telefono, o scegliendo Italia, vale quella italiana", () => {
+  const IT = [60, 60, 4, 0, 2, 0, 120, 4, 0, 9, 0, 180], NY = [60, -300, 1, 0, 2, 0, 120, 0, 0, 10, 0, 120];
+  const zone = files => { const s = simulate({ files: Object.fromEntries(Object.entries(files).map(([f, o]) => [f, JSON.stringify(o)])) }); s.boot(); return [].concat(s.w.zone); };
+  assert.deepEqual(zone({}), IT);
+  assert.deepEqual(zone({ "modwatch.tz.json": { d: NY } }), NY);
+  assert.deepEqual(zone({ "modwatch.tz.json": { z: 5.5 } }), [5.5]);                       // India: niente ora legale
+  assert.deepEqual(zone({ "modwatch.tz.json": { d: NY }, "modwatch.json": { tz: "it" } }), IT);
+  assert.deepEqual(zone({ "modwatch.json": { tz: "phone" } }), [undefined]);               // Gadgetbridge: decide il sistema
+});
+test("fuso: la scelta nel menu si salva anche quando è Italia", () => {
+  const s = simulate(), tz = () => JSON.parse(s.files["modwatch.json"] || "{}").tz;
+  s.run("showTimeMenu()"); assert.equal(s.run("L.m['Fuso orario'].value"), 1);
+  s.run("L.m['Fuso orario'].onchange(0)"); assert.equal(tz(), "it");
+  s.run("L.m['Fuso orario'].onchange(1)"); assert.equal(tz(), "phone");
+});

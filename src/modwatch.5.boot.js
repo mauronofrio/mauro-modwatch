@@ -1,4 +1,11 @@
-{let c=require("Storage").readJSON("modwatch.json",1)||{};if(c.tz!="phone")E.setDST(60,60,4,0,2,0,120,4,0,9,0,180)}
+{
+  // Fuso: "it" sempre l'Italia; altrimenti ciò che ha mandato l'app sul telefono (d: regola per E.setDST, z: ore fisse).
+  // Se non ha mandato nulla: Italia, oppure (scelta "phone", per esempio con Gadgetbridge) il fuso di sistema
+  let S = require("Storage"), c = (S.readJSON("modwatch.json", 1) || {}).tz, z = c != "it" && S.readJSON("modwatch.tz.json", 1);
+  if (z && z.d) E.setDST.apply(E, z.d);
+  else if (z) E.setTimeZone(z.z);
+  else if (c != "phone") E.setDST(60, 60, 4, 0, 2, 0, 120, 4, 0, 9, 0, 180);
+}
 {
   // Un solo telefono: vedi 78-devices.js. Chi cambia indirizzo di continuo si riconosce solo se abbinato
   let S = require("Storage"), F = "modwatch.trust.json", tried = 0;

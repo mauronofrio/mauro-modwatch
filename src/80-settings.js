@@ -212,7 +212,7 @@ function showTimeMenu() {
       onchange: function (v) { cfg.h12 = !!v; save(); sysSet("12hour", !!v); }
     },
     "Fuso orario": {
-      value: cfg.tz == "phone" ? 1 : 0, choices: ["Italia", "Dal telefono"],
+      value: cfg.tz == "it" ? 0 : 1, choices: ["Italia", "Dal telefono"],
       onchange: function (v) { cfg.tz = v ? "phone" : "it"; save(); mwReload(); }
     },
     "Lingua": function () {

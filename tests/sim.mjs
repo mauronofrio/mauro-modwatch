@@ -83,7 +83,7 @@ export function simulate({ files: old, now, code = source } = {}) {
     },
     E: {
       on: (e, f) => (on[e] ||= []).push(f), removeAllListeners: e => { on[e] = []; }, reboot() { w.rebooted = true; },
-      showMenu() {}, showAlert: t => ({ then(f) { w.alert = { t, ok: f }; } }), getBattery: () => w.batt, setDST() {}
+      showMenu() {}, showAlert: t => ({ then(f) { w.alert = { t, ok: f }; } }), getBattery: () => w.batt, setDST(...a) { w.zone = a; }, setTimeZone(h) { w.zone = h; }
     },
     Bangle: {
       on: (e, f) => (on[e] ||= []).push(f), setUI: u => w.ui = u, buzz: () => { w.buzz++; return Promise.resolve(); }, isLocked: () => w.locked, setLocked: v => { if (!v) w.lit = w.now; if (w.locked != v) { w.locked = v; fire("lock", v); } }, setLCDPower: v => { w.light = !!v; w.lit = w.now; },
