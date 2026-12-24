@@ -139,6 +139,7 @@ var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd",
 function lcdBar(x1, y1, x2, y2, p, q, v) {
   if (!p && !q) return g.fillRect(x1, y1, x2, y2);
   var b = Math.max(1, Math.round(((v ? x2 - x1 : y2 - y1) + 1) / 3));
+  x2++; y2++;                                                // fillPoly non accende il bordo destro e quello in basso
   g.fillPoly(v ? [x1 + (p ? b : 0), y1, x2 - (p ? b : 0), y1, x2, y1 + (p ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (q ? b : 0), y2, x1, y2 - (q ? b : 0), x1, y1 + (p ? b : 0)]
                : [x1 + (p ? b : 0), y1, x2 - (q ? b : 0), y1, x2, y1 + (q ? b : 0), x2, y2 - (q ? b : 0), x2 - (q ? b : 0), y2, x1 + (p ? b : 0), y2, x1, y2 - (p ? b : 0), x1, y1 + (p ? b : 0)]);
 }

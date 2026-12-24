@@ -34,11 +34,11 @@ const lcd = (ch) => simulate().run(`var R=[];g.fillRect=function(a,b,c,d){R.push
 const box = R => [Math.min(...R.map(r => r[0])), Math.min(...R.map(r => r[1])), Math.max(...R.map(r => r[2])), Math.max(...R.map(r => r[3]))];
 test("cifre digitali: l'1 come sul Bip, con piede largo e bandierina, asta verso il centro", () => {
   const R = lcd("1"), [x0, y0, x1, y1] = box(R);
-  assert.equal(x1, 171, "allineata a destra come le altre cifre");
+  assert.equal(x1, 172, "allineata a destra come le altre cifre (il piede è un poligono: bordo escluso)");
   assert.ok(R.some(r => r[0] == x0 && r[2] == x1 && r[3] == y1), "piede largo quanto la cifra");
   const asta = R.find(r => r[1] == y0 && r[3] - r[1] > 40);
   assert.ok(asta && asta[0] > x0 + 8 && asta[2] < (x0 + x1) / 2 + 6, "asta verso il centro");
-  assert.ok(R.some(r => r[1] == y0 && r[2] < asta[0] && r[0] <= x0 + 3), "bandierina lunga, quasi dal bordo sinistro");
+  assert.ok(R.some(r => r[1] == y0 && r[2] <= asta[0] && r[0] <= x0 + 3), "bandierina lunga, quasi dal bordo sinistro");
 });
 test("cifre digitali: le estremità libere dei tratti sono smussate come sul Bip, gli angoli no", () => {
   const tre = lcd("3"), [x0, y0, x1, y1] = box(tre), mid = (y0 + y1) / 2;
@@ -46,6 +46,14 @@ test("cifre digitali: le estremità libere dei tratti sono smussate come sul Bip
   assert.ok(g && g[0] == x0 && g[4] > 4, "il tratto centrale del 3 parte dal bordo, con la punta smussata");
   const zero = lcd("0");
   assert.ok(zero.every(r => r[4] == 0), "lo 0 non ha estremità libere");
+});
+test("cifre digitali: i tratti smussati non sporgono da quelli dritti (fillPoly esclude bordo destro e basso)", () => {
+  const R = lcd("4"), rect = R.filter(r => !r[4]), poly = R.filter(r => r[4]);
+  const destra = Math.max(...rect.map(r => r[2])), basso = Math.max(...rect.map(r => r[3]));
+  assert.equal(Math.max(...poly.map(r => r[2])), destra + 1, "l'asta destra arriva allo stesso pixel del tratto centrale");
+  assert.ok(Math.max(...poly.map(r => r[3])) <= Math.max(basso, ...poly.map(r => r[3])));
+  const zero = box(lcd("0")), uno = box(lcd("1"));
+  assert.deepEqual([uno[2], uno[3]], [zero[2] + 1, zero[3] + 1], "l'1 (piede smussato) finisce dove finisce lo 0");
 });
 test("Digitale: l'orario più lontano dal bordo destro, anche sul quadrante già installato", () => {
   const ore = f => JSON.parse(f).items.filter(x => x.t == "time").map(x => x.x);
