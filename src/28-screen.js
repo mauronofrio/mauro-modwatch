@@ -38,7 +38,8 @@ function keepAwake(sec) {
     awakeIv = undefined;
   }, 4000);
 }
-function goHome() { if (sport) backToSport(); else showClock(); }
+// A casa, ma prima ciò che aspettava la fine di una schermata non interrompibile (sveglia, timer, chiamata)
+function goHome() { if (ringQ.length || callNow) nextRing(); else if (sport) backToSport(); else showClock(); }
 
 // App a schermo intero. Tasto: quadrante. Swipe a destra: back (di serie la pagina App).
 // ms: ogni quanto aggiornare (0 mai). o: altre voci per screen()

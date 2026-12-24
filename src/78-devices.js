@@ -17,6 +17,7 @@ global.mwNew = function () {
 var passOn;
 global.mwPass = function (k) {
   if (sport) return;
+  if (mode == "ring") ringQ.unshift(ringNow);          // stava suonando: riprende dopo il codice
   if (!isDnd()) haptic("pause");
   openApp(function () {
     appHead("bt", "Abbinamento");
@@ -24,7 +25,7 @@ global.mwPass = function (k) {
     say(k.substr(0, 3) + " " + k.substr(3), 88, 84, 44);
     g.setFontMW(16);
     g.wrapString(T("Inseriscilo sul telefono"), 164).forEach(function (l, i) { g.drawString(l, 88, 136 + i * 20); });
-  }, goHome, 0, goHome, { awake: 40, busy: 1, close: function () { passOn = 0; } });
+  }, goHome, 0, goHome, { awake: 40, busy: 1, btn: goHome, close: function () { passOn = 0; } });
   passOn = 1;
 };
 global.mwPassDone = function () { if (passOn) { haptic("ok"); goHome(); } };

@@ -153,3 +153,16 @@ test("fuso: la scelta nel menu si salva anche quando è Italia", () => {
   s.run("L.m['Fuso orario'].onchange(0)"); assert.equal(tz(), "it");
   s.run("L.m['Fuso orario'].onchange(1)"); assert.equal(tz(), "phone");
 });
+test("sveglia e timer durante il codice di abbinamento suonano appena si chiude, comunque si chiuda", () => {
+  for (const close of ["mwPassDone()", "UI.btn()", "UI.swipe(1)", ""]) {
+    const s = simulate({ now: at(2026, 12, 21, 6, 59, 40) }); alarm(s, 7, 0); s.go(30000);
+    s.run("mwPass('123456')"); s.go(32000); assert.equal(s.run("ringQ.length"), 1, "in attesa");
+    if (close) s.run(close); else s.go(20000);
+    assert.equal(s.run("mode"), "ring", close || "da sola"); s.w.ui.btn(); assert.equal(s.run("mode"), "clock");
+  }
+  const s = simulate(); s.run("mwPass('123456')"); s.run("mwPassDone()"); assert.equal(s.run("mode"), "clock");
+  // Il codice arriva mentre la sveglia suona, o durante una chiamata: dopo si riprende da lì
+  const r = simulate({ now: at(2026, 12, 21, 6, 59) }); alarm(r, 7, 0); ringsAt(r, 5 * MIN); r.run("mwPass('123456')"); assert.equal(r.run("mode"), "app");
+  r.run("mwPassDone()"); assert.equal(r.run("mode"), "ring"); r.w.ui.btn(); assert.equal(r.run("mode"), "clock");
+  gb(r, { t: "call", cmd: "incoming", name: "A" }); r.run("mwPass('123456')"); r.run("mwPassDone()"); assert.equal(r.run("mode"), "call");
+});
