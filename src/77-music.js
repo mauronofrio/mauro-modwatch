@@ -32,7 +32,11 @@ function touchMusic(x, y) {
   gbSend({ t: "music", n: c });
   haptic("tick");
 }
-function openMusic() { openApp(drawMusic, touchMusic); }
+function openMusic() {
+  openApp(drawMusic, touchMusic);
+  // Il brano non si salva: dopo un riavvio lo si chiede al telefono, che altrimenti lo manda solo quando cambia
+  if (!music.track) gbSend({ t: "music", n: "info" });
+}
 
 // --- Trova telefono: suona finché la schermata resta aperta -------
 function openFind() {

@@ -37,7 +37,7 @@ test("musica: mostra il brano e invia i comandi", () => {
   const s = simulate(); s.run("openMusic()"); const vuota = s.pixels();
   gb(s, { t: "musicinfo", track: "Azzurro", artist: "Celentano" }); gb(s, { t: "musicstate", state: "play" }); assert.notEqual(s.pixels(), vuota);
   for (const [x, y] of [[88, 115], [88, 115], [30, 115], [150, 115], [30, 158], [150, 158]]) s.w.ui.touch(1, { x, y });
-  assert.deepEqual(sent(s, "music").map(o => o.n), ["pause", "play", "previous", "next", "volumedown", "volumeup"]);
+  assert.deepEqual(sent(s, "music").map(o => o.n), ["info", "pause", "play", "previous", "next", "volumedown", "volumeup"]);
 });
 test("trova telefono smette di suonare uscendo in qualunque modo", () => {
   for (const esci of ["showClock()", "goApps()", "GB({t:'call',cmd:'incoming',name:'A'})"]) {

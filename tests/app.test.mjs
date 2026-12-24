@@ -99,3 +99,8 @@ test("la lista delle notifiche si apre, anche con mittenti uguali", () => {
   run("cfg.dnd=true"); run(N); run(N.replace("id:1", "id:2")); run("showNotifs()");
   assert.equal(run("L.keys.length"), 3);
 });
+test("Musica aperta senza sapere il brano (ModWatch appena riavviato): lo chiede al telefono", () => {
+  const s = boot(), asked = () => s.w.sent.filter(o => o.t == "music").map(o => o.n);
+  s.run("openMusic()"); assert.deepEqual(asked(), ["info"]);
+  s.run("GB({t:'musicinfo',track:'Azzurro',artist:'Celentano'});showClock();openMusic()"); assert.deepEqual(asked(), ["info"]);
+});
