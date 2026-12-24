@@ -26,6 +26,25 @@ test("un aggiornamento non riporta i quadranti eliminati e non tocca le modifich
   assert.deepEqual([s.run("faceFiles().length") - 1, f.name, f.items[0], f.items[1].t, f.items.length], [1, "Il mio blu", mio.items[0], "status", 2]);
   const t = simulate({ files: s.files }); assert.equal(JSON.parse(t.files["mwface.blu.json"]).items.length, 2);
 });
+test("cifre digitali: l'1 come sul Bip, con piede largo e bandierina, asta non sul bordo", () => {
+  const s = simulate(), R = s.run("var R=[];g.fillRect=function(a,b,c,d){R.push([a,b,c,d]);return g};drawLCD('1',172,41,68,1,'#fff');R");
+  const x0 = Math.min(...R.map(r => r[0])), x1 = Math.max(...R.map(r => r[2])), y0 = Math.min(...R.map(r => r[1])), y1 = Math.max(...R.map(r => r[3]));
+  assert.equal(x1, 171, "allineata a destra come le altre cifre");
+  assert.ok(R.some(r => r[0] == x0 && r[2] == x1 && r[3] == y1), "piede largo quanto la cifra");
+  const asta = R.find(r => r[1] == y0 && r[3] - r[1] > 40);
+  assert.ok(asta && asta[2] < x1 - 5 && asta[0] > x0 + 10, "asta verso il centro");
+  assert.ok(R.some(r => r[1] == y0 && r[2] < asta[0] && r[0] > x0), "bandierina a sinistra in alto");
+});
+test("Digitale: l'orario più lontano dal bordo destro, anche sul quadrante già installato", () => {
+  const ore = f => JSON.parse(f).items.filter(x => x.t == "time").map(x => x.x);
+  assert.deepEqual(ore(simulate().files["mwface.digitale.json"]), [166, 166]);
+  const vecchio = JSON.parse(simulate().files["mwface.digitale.json"]); vecchio.items.forEach(x => { if (x.t == "time") x.x = 172; });
+  const s = simulate({ files: { "modwatch.json": J({ facesVer: 4 }), "mwface.digitale.json": J(vecchio) } });
+  assert.deepEqual(ore(s.files["mwface.digitale.json"]), [166, 166]);
+  vecchio.items[4].x = 150;
+  const m = simulate({ files: { "modwatch.json": J({ facesVer: 4 }), "mwface.digitale.json": J(vecchio) } });
+  assert.deepEqual(ore(m.files["mwface.digitale.json"]), [150, 166], "una posizione scelta dal telefono resta");
+});
 test("gli stati attivi compaiono su ogni quadrante predefinito", () => {
   for (const k of ["classico", "analogico", "anelli", "cerchi", "blu", "digitale"]) {
     const s = simulate(); s.run(`mwFaceChanged('mwface.${k}.json')`); const p = s.pixels(); s.run("cfg.dnd=true;cfg.alarms=[{h:7,m:0,on:true,r:'tutti'}];drawClock()"); assert.notEqual(s.pixels(), p, k);

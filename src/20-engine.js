@@ -143,7 +143,13 @@ function drawLCD(s, x, y, h, a, c) {
   X = a < 0 ? x : a > 0 ? x - tot : Math.round(x - tot / 2);
   for (i = 0; i < s.length; i++) {
     ch = s[i]; sg = SEG[ch];
-    if (sg) {
+    if (ch == "1") {
+      // come sul Bip: asta un po' a destra del centro, bandierina in alto a sinistra, piede largo quanto la cifra
+      var sx = X + w - t - Math.round(w * 0.2), ft = Math.max(2, Math.round(t * 0.8));
+      g.fillRect(sx, top, sx + t - 1, top + H - 1)
+       .fillRect(X + Math.round(w * 0.2), top, sx - 1, top + ft - 1)
+       .fillRect(X, top + H - ft, X + w - 1, top + H - 1);
+    } else if (sg) {
       if (sg.indexOf("a") >= 0) g.fillRect(X, top, X + w - 1, top + t - 1);
       if (sg.indexOf("d") >= 0) g.fillRect(X, top + H - t, X + w - 1, top + H - 1);
       if (sg.indexOf("g") >= 0) g.fillRect(X + (ch == 3 ? Math.round(w * 0.3) : 0), m, X + w - 1, m + t - 1);
