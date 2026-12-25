@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------
 //  IMPOSTAZIONI (menu e sottomenu)
-//  Impostazioni > Quadrante | Aspetto | Schermo | Moduli | Notifiche
+//  Impostazioni > Quadrante | Aspetto | Schermo | Risparmio energetico | Moduli | Notifiche
 //                 | Vibrazione | Ora e lingua | Sistema
 // ---------------------------------------------------------------
 var LEVELS = ["No", "Normale", "Forte"];
@@ -34,6 +34,7 @@ function showMainMenu() {
     "Quadrante": { sub: showFaceMenu },
     "Aspetto": { sub: showLookMenu },
     "Schermo": { sub: showScreenMenu },
+    "Risparmio energetico": { sub: showEcoMenu },
     "Moduli": { sub: showModMenu },
     "Notifiche": { sub: showNotifMenu },
     "Vibrazione": { sub: showBuzzMenu },
@@ -94,27 +95,38 @@ function showLookMenu() {
   });
 }
 
+// Dal 5 al 100%: lo schermo mostra subito il valore che si sta scegliendo
+function lightOpt() {
+  return { value: Math.max(5, Math.round(sysGet("brightness", 1) * 20) * 5), min: 5, max: 100, step: 5, live: tryLight,
+           format: function (v) { return v + "%"; },
+           onchange: function (v) { sysSet("brightness", v / 100); applyLight(); } };
+}
 function showScreenMenu() {
-  var br = [0.1, 0.25, 0.5, 0.75, 1], to = [5, 10, 20, 30, 60], day = [0.1, 0.3, 0.5, 1], o = sysGet("options", {});
+  var to = [5, 10, 20, 30, 60], o = sysGet("options", {});
   function near(a, v) { var i = 0; while (i < a.length - 1 && a[i] < v) i++; return i; }
   showList({
     "": { title: "Schermo", back: showMainMenu },
-    "Luminosità": {
-      value: near(br, sysGet("brightness", 1)), choices: ["10%", "25%", "50%", "75%", "100%"],
-      onchange: function (v) { sysSet("brightness", br[v]); applyLight(); }
-    },
-    "Luce di giorno": {
-      value: near(day, cfg.dayLight), choices: ["10%", "30%", "50%", "Come la sera"],
-      onchange: function (v) { cfg.dayLight = day[v]; save(); applyLight(); }
-    },
+    "Luminosità": lightOpt(),
     "Luce accesa": {
       value: near(to, sysGet("timeout", 10)), choices: ["5 s", "10 s", "20 s", "30 s", "60 s"],
-      onchange: function (v) { sysSet("timeout", to[v]); Bangle.setLCDTimeout(to[v]); }
+      onchange: function (v) { sysSet("timeout", to[v]); applyTimeout(); }
     },
     "Accendi al polso": {
       value: !!o.wakeOnTwist, format: yesNo,
       onchange: function (v) { o.wakeOnTwist = v; sysSet("options", o); Bangle.setOptions({ wakeOnTwist: v }); }
     }
+  });
+}
+// Un interruttore per tutto e, sotto, che cosa comprende
+function showEcoMenu() {
+  showList({
+    "": { title: "Risparmio energetico", back: showMainMenu },
+    "Attivo": opt("eco", undefined, applyEco),
+    "Luce per 5 secondi": opt("ecoLight", undefined, applyEco),
+    "Luce dimezzata": opt("ecoDim", undefined, applyEco),
+    "Notifiche senza luce": opt("ecoNotif"),
+    "Solo satelliti GPS": opt("ecoGps"),
+    "Bluetooth più lento": opt("ecoBt", undefined, applyEco)
   });
 }
 

@@ -40,6 +40,18 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 | Lingue: italiano di serie, inglese, spagnolo, francese, tedesco come pacchetto (`mwlang.json`) | Tutte le lingue nell'app | Occupa memoria solo quella scelta |
 | "Trova l'orologio": vibra e accende lo schermo | "Fai suonare l'orologio" | Il Bangle.js 2 non ha altoparlante |
 
+## Orologio: consumi
+
+| Decisione | Scartato | Perché |
+| --- | --- | --- |
+| Bluetooth fisso a un pacchetto ogni 200 ms, veloce solo dopo il collegamento e durante i trasferimenti | Velocità automatica del firmware | Dopo ogni messaggio il firmware resta veloce per oltre 2 minuti: era così il 38% del tempo |
+| L'app aspetta che il collegamento sia veloce prima di installare | Partire subito | Per circa 30 secondi dopo un cambio il firmware ne rifiuta altri, e azzerare l'orologio ferma i tentativi: l'installazione passava da 30 secondi a 4 minuti |
+| Lo stato dell'orologio parte ogni 20 minuti (o se cambia la batteria) e i dati di salute viaggiano subito dopo | Due giri separati | Meno risvegli della radio |
+| Ogni minuto si ridisegnano solo le zone cambiate del quadrante | Tutto il quadrante | 318 ms invece di 463 (misurati sull'orologio), 199 se cambiano solo i passi |
+| Una sola luminosità, scelta con anteprima | Una per il giorno e una per la sera | Lo schermo si legge con la luce del sole: se si accende la luce è perché si è al buio (scelta dell'autore) |
+| "Risparmio energetico" spento di serie, con ogni voce attivabile a parte | Sempre attivo | Ogni voce toglie qualcosa: luce più breve e più bassa, notifiche senza luce, solo satelliti GPS, Bluetooth meno pronto |
+| Campionamento del movimento lasciato com'è | Rallentarlo nel risparmio energetico | Rovinerebbe il conteggio dei passi e il sonno |
+
 ## Orologio: font, emoji, quadranti
 
 | Decisione | Scartato | Perché |

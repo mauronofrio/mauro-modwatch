@@ -2,21 +2,23 @@
 //  AVVIO
 // ---------------------------------------------------------------
 if (typeof NRF !== "undefined") {
-  NRF.on("connect", drawClock);
-  NRF.on("disconnect", drawClock);
+  NRF.on("connect", updateClock);
+  NRF.on("disconnect", updateClock);
 }
 setWatch(btnFeedback, BTN, { repeat: true, edge: "rising", debounce: 30 });
 
 // Quando lo schermo si blocca si torna a casa, tranne dalle schermate che restano (stay)
 Bangle.on("lock", function (locked) { if (locked && !UI.stay) goHome(); });
 
-Bangle.on("charging", drawClock);
+Bangle.on("charging", updateClock);
 
 applyTheme();
 loadFace();
 updateLastKm();
 applyCardio();
 applyLight();
+if (cfg.eco) applyTimeout();
+if (connected()) bleSoon();
 // Timer o posticipo scaduti a orologio spento da più di un minuto: ormai passati.
 // Entro il minuto ci pensa lo scheduler, che richiama mwFire appena finito l'avvio.
 var tooOld = Date.now() - 60000;

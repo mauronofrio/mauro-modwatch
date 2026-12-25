@@ -43,7 +43,7 @@ function gotWeather(e) {
     askForecast();
   }
   require("Storage").writeJSON(WFILE, weather);
-  drawClock();
+  updateClock();
   drawPage();
 }
 

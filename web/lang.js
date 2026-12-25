@@ -14,11 +14,9 @@ Cambia telefono|Change phone|Cambiar móvil|Changer de tél.|Handy wechseln
 Cancella tutte?|Clear all?|¿Borrar todas?|Tout effacer ?|Alle löschen?
 Cancellare tutto?|Erase everything?|¿Borrar todo?|Tout effacer ?|Alles löschen?
 Cancello...|Erasing...|Borrando...|Effacement...|Lösche...
-Come la sera|Same as evening|Como de noche|Comme le soir|Wie abends
 Elimina allenamento|Delete workout|Borrar ejercicio|Supprimer sport|Training löschen
 Elimina?|Delete?|¿Eliminar?|Supprimer ?|Löschen?
 GPS spento|GPS off|GPS apagado|GPS éteint|GPS aus
-Luce di giorno|Daytime light|Luz de día|Lumière de jour|Licht am Tag
 Nessuno|None|Ninguno|Aucun|Keins
 Nessuno abbinato: il primo che si collega diventa il tuo.|None paired: the first to connect becomes yours.|Ninguno: el primero que se conecte será el tuyo.|Aucun : le premier connecté sera le vôtre.|Keins: Das erste verbundene wird deins.
 Nuovo telefono|New phone|Móvil nuevo|Nouveau tél.|Neues Handy
@@ -133,6 +131,12 @@ Rimuovi|Remove|Quitar|Retirer|Entfernen
 Segna come lette|Mark as read|Marcar como leídas|Marquer lues|Als gelesen markieren
 Lingua|Language|Idioma|Langue|Sprache
 Luce accesa|Light stays on|Luz encendida|Durée lumière|Licht an für
+Risparmio energetico|Power saving|Ahorro de energía|Économie d'énergie|Energiesparen
+Luce per 5 secondi|Light for 5 seconds|Luz 5 segundos|Lumière 5 secondes|Licht 5 Sekunden
+Luce dimezzata|Half brightness|Luz a la mitad|Lumière réduite|Halbe Helligkeit
+Notifiche senza luce|Notifications without light|Avisos sin luz|Notifications sans lumière|Meldungen ohne Licht
+Solo satelliti GPS|GPS satellites only|Solo satélites GPS|Satellites GPS seuls|Nur GPS-Satelliten
+Bluetooth più lento|Slower Bluetooth|Bluetooth más lento|Bluetooth plus lent|Langsameres Bluetooth
 Luminosità|Brightness|Brillo|Luminosité|Helligkeit
 Lun-Ven|Mon-Fri|Lun-Vie|Lun-Ven|Mo-Fr
 Lunghezza passo|Step length|Largo del paso|Longueur du pas|Schrittlänge

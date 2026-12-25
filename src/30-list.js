@@ -153,13 +153,15 @@ function ask(title, act, back) {
   });
 }
 
-// Modifica di un valore numerico: - a sinistra, + a destra (tenendo premuto va veloce), OK in basso
+// Modifica di un valore numerico: - a sinistra, + a destra (tenendo premuto va veloce), OK in basso.
+// it.live(v): prova il valore mentre lo si sceglie; senza v, uscendo, torna com'era
 function showNumEdit(k, it) {
   var v = it.value, prev = L;
   function num() {
     g.reset().clearRect(42, 60, 134, 118);
     g.setColor(FG).setFontAlign(0, 0);
     say(it.format ? it.format(v) : String(v), 88, 90, 34, 90);
+    if (it.live) it.live(v);
   }
   function step(d) {
     v += d * (it.step || 1);
@@ -175,7 +177,7 @@ function showNumEdit(k, it) {
   }
   var h = holder(function (x, y) { return y > 134 || y < LY0 ? 0 : x < 60 ? -1 : x > 116 ? 1 : 0; }, step);
   screen("menu", {
-    drag: h.drag, close: h.close,
+    drag: h.drag, close: function () { h.close(); if (it.live) it.live(); },
     swipe: function (lr) { if (lr > 0) done(); },
     touch: function (n, e) { if (e && !h.tap(e.x, e.y) && e.y > 134) done(); }
   });

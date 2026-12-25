@@ -109,7 +109,7 @@ PHONE.notify = function (e) {
   // Una notifica apertasi da sola e mai toccata non conta come uso: la nuova la sostituisce.
   var inUse = !Bangle.isLocked() && !(mode == "msg" && msgAuto);
   if (inUse || UI.busy) { drawClock(); return; }
-  if (cfg.notifLight) {
+  if (cfg.notifLight && !eco("ecoNotif")) {
     Bangle.setLocked(false);        // si può scorrere subito, poi il blocco riporta dov'era
     Bangle.setLCDPower(1);
   }

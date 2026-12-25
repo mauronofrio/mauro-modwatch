@@ -143,12 +143,17 @@ function lcdBar(x1, y1, x2, y2, k) {
   g.fillPoly([].concat(k & 1 ? [x1, y1 + b, x1 + b, y1] : [x1, y1], k & 2 ? [x2 - b, y1, x2, y1 + b] : [x2, y1],
                        k & 4 ? [x2, y2 - b, x2 - b, y2] : [x2, y2], k & 8 ? [x1 + b, y2, x1, y2 - b] : [x1, y2]));
 }
+function lcdSizes(h) { var w = Math.round(h * 0.55); return { w: w, t: Math.max(2, Math.round(w * 0.27)), gap: Math.max(2, Math.round(h * 0.1)) }; }
+function lcdWidth(s, h) {
+  var z = lcdSizes(h), i, ch, tot = 0;
+  g.setFontMW(h);
+  for (i = 0; i < s.length; i++) { ch = s[i]; tot += (SEG[ch] ? z.w : ch == ":" ? z.t : ch == " " ? z.w / 2 : g.stringWidth(ch)) + (i ? z.gap : 0); }
+  return tot;
+}
 function drawLCD(s, x, y, h, a, c) {
-  var H = Math.round(h * 0.9), w = Math.round(h * 0.55), t = Math.max(2, Math.round(w * 0.27)), gap = Math.max(2, Math.round(h * 0.1)),
-      i, ch, X, tot = 0, top = Math.round(y - H / 2), m = top + Math.round((H - t) / 2), sg;
+  var H = Math.round(h * 0.9), z = lcdSizes(h), w = z.w, t = z.t, gap = z.gap, i, ch, X, tot = lcdWidth(s, h), top = Math.round(y - H / 2), m = top + Math.round((H - t) / 2), sg;
   g.setColor(c).setFontMW(h).setFontAlign(-1, 0);
   function cw(ch) { return SEG[ch] ? w : ch == ":" ? t : ch == " " ? w / 2 : g.stringWidth(ch); }
-  for (i = 0; i < s.length; i++) tot += cw(s[i]) + (i ? gap : 0);
   X = a < 0 ? x : a > 0 ? x - tot : Math.round(x - tot / 2);
   for (i = 0; i < s.length; i++) {
     ch = s[i]; sg = SEG[ch];

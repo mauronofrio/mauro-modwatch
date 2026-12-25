@@ -6,7 +6,9 @@ function showQuick() {
   var m = {
     "": { title: "Rapide", back: showClock, closeUD: -1 },
     "Non disturbare": opt("dnd"),
-    "Torcia": showTorch
+    "Torcia": showTorch,
+    "Luminosità": lightOpt(),
+    "Risparmio energetico": opt("eco", undefined, applyEco)
   };
   if (!timerEnd) m["Timer 5 minuti"] = function () { startTimer(5); showClock(); };
   else m["Ferma timer"] = function () { stopTimer(); showClock(); };

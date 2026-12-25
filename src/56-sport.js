@@ -55,6 +55,13 @@ function startSport(type) {
 function sportPower(on) {
   Bangle.setGPSPower(on, APP);
   Bangle.setHRMPower(on, APP);
+  // Risparmio energetico: solo i satelliti GPS. Il ricevitore lo ricorda anche da spento, quindi poi si rimette GPS e BeiDou
+  if (on && (eco("ecoGps") || cfg.gpsOnly)) setTimeout(function () {
+    if (!sport || sport.off) return;
+    var one = !!eco("ecoGps");
+    Serial1.println(one ? "$PCAS04,1*18" : "$PCAS04,3*1A");
+    if (one != cfg.gpsOnly) { cfg.gpsOnly = !!one; save(); }
+  }, 2000);
   sport.off = !on;
   if (!on) sport.fix = false;
 }

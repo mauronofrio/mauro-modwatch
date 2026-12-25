@@ -77,6 +77,7 @@ class WatchLink {
   }
 
   async writeFile(name, text) {
+    await this.eval("global.mwFast&&mwFast()");         // Bluetooth veloce per il trasferimento (vedi src/35-phone.js)
     for (const c of writeCommands(name, text))
       if (!await this.eval(c)) throw new Error("Memoria dell'orologio piena.");
     const back = await this.eval(`require("Storage").read(${watchString(name)})`);

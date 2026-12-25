@@ -89,11 +89,6 @@ test("torcia: resta accesa, al massimo 5 minuti; una chiamata ripristina la luce
   assert.equal(s.w.bright, 1); s.go(MIN); assert.equal(s.run("mode"), "torch"); s.go(5 * MIN); assert.deepEqual([s.run("mode"), s.w.bright], ["clock", 0.25]);
   s.run("showTorch()"); gb(s, { t: "call", cmd: "incoming", name: "A" }); assert.equal(s.w.bright, 0.25);
 });
-test("luce: sempre presente, più tenue di giorno, piena la sera", () => {
-  const s = simulate({ now: at(2026, 12, 21, 7, 58) }); s.run("applyLight()"); assert.equal(s.w.bright, 1);
-  s.go(5 * MIN); assert.equal(s.w.bright, 0.3); s.go(10 * HOUR); assert.equal(s.w.bright, 1);
-  s.run("cfg.dayLight=1;applyLight()"); s.go(15 * HOUR); assert.equal(s.w.bright, 1);
-});
 test("trova telefono suona per un minuto, non per 10 secondi", () => {
   const s = simulate(); s.run("openFind()"); s.go(50000); const off = () => s.w.sent.filter(o => o.t == "findPhone" && !o.n).length;
   assert.equal(off(), 0); s.go(30000); assert.equal(off(), 1);

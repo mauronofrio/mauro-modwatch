@@ -162,6 +162,7 @@ async def push(w, *args):
 async def font(w, fid="serie", *_):
     """Come l'app: toglie il font attuale, scrive i file del pacchetto (mwfont.json per ultimo) e ricarica."""
     t = time.time()
+    await w.eval("global.mwFast&&mwFast()")
     await w.eval("(require('Storage').list(/^mwfont\\./).forEach(f=>require('Storage').erase(f)),1)", timeout=30)
     files = {}
     if fid != "serie":

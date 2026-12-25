@@ -35,7 +35,7 @@ Bangle.on("HRM", function (h) {
   } else {
     var now = Date.now();
     if (!hrLive) stopHR();
-    if (now - (hrDrawn || 0) > 10000 || hrLive) { hrDrawn = now; drawClock(); drawPage(); }
+    if (now - (hrDrawn || 0) > 10000 || hrLive) { hrDrawn = now; updateClock(); drawPage(); }
   }
 });
 

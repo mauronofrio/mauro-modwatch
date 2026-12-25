@@ -9,14 +9,50 @@ function gbSend(o) {
   Bluetooth.println("");
   Bluetooth.println(JSON.stringify(o));
 }
-function sendStatus() { if (ownLink) gbSend({ t: "status", bat: E.getBattery(), chg: Bangle.isCharging() ? 1 : 0 }); }
+function sendStatus() { if (ownLink) gbSend({ t: "status", bat: batSent = E.getBattery(), chg: Bangle.isCharging() ? 1 : 0 }); }
 var fcAsked = 0;
 function askForecast() {                // previsioni dei prossimi giorni, al massimo ogni ora
   if (!cfg.meteo || Date.now() - fcAsked < 3600000 || !connected()) return;
   fcAsked = Date.now();
   gbSend({ t: "weather", v: 2, f: true });
 }
+// Velocità del Bluetooth. Quella automatica del firmware resta alta per più di due minuti dopo ogni messaggio e
+// consuma più di tutto il resto: qui è sempre lenta (un pacchetto ogni 200 ms, basta per notifiche e comandi),
+// tranne subito dopo il collegamento e per i trasferimenti lunghi, quando il telefono lo chiede con mwFast().
+var bleT, fastT;                        // finché c'è bleT, la velocità è automatica
+function bleAuto() {
+  if (!NRF.setConnectionInterval) return 1;
+  // Per circa 30 secondi dopo un cambio il firmware ne rifiuta altri
+  var ok = 1;
+  try { NRF.setConnectionInterval(7.5); } catch (e) { ok = 0; }
+  try { NRF.setConnectionInterval("auto"); } catch (e) {}
+  return ok;
+}
+function bleSlow() {
+  bleT = undefined;
+  if (!NRF.setConnectionInterval || !connected()) return;
+  // Se è troppo presto dopo un altro cambio (vedi bleAuto) si riprova
+  try { NRF.setConnectionInterval(eco("ecoBt") ? 500 : 200); } catch (e) { bleSoon(); }
+}
+function bleSoon(sec) {
+  if (bleT) clearTimeout(bleT);
+  bleT = setTimeout(bleSlow, (sec || 15) * 1000);
+}
+// Dal telefono, prima di mandare o leggere file. Scade da sola: se il telefono sparisce non resta accesa
+function mwFast(again) {
+  if (fastT) clearTimeout(fastT);
+  fastT = undefined;
+  if (!again) bleSoon(120);
+  if (!bleAuto()) fastT = setTimeout(function () { fastT = undefined; if (bleT && connected()) mwFast(1); }, 5000);
+  return 1;
+}
+// Uscendo (altre app, installazioni) decide di nuovo il firmware
+E.on("kill", function () { if (connected()) bleAuto(); });
+NRF.on("disconnect", function () { if (bleT) clearTimeout(bleT); bleT = undefined; });
+
 NRF.on("connect", function () {
+  if (NRF.setConnectionInterval) try { NRF.setConnectionInterval("auto"); } catch (e) {}
+  bleSoon();
   setTimeout(function () {
     if (ownLink) gbSend({ t: "ver", fw: process.env.VERSION, hw: process.env.HWVERSION, mw: VERSION });
     sendStatus();
@@ -24,8 +60,13 @@ NRF.on("connect", function () {
   }, 2000);
 });
 Bangle.on("charging", sendStatus);
-// Ogni 10 minuti il firmware chiude un blocco di dati: il telefono li chiede quando vuole (mwhealth)
-Bangle.on("health", sendStatus);
+// Ogni 10 minuti il firmware chiude un blocco di dati. Lo stato parte ogni 20, e il telefono ne approfitta per
+// chiedere i blocchi (mwhealth): un solo scambio. Nel mezzo si manda solo se la batteria è cambiata.
+var batSent;
+Bangle.on("health", function () {
+  if (Math.round(Date.now() / 600000) % 2 && E.getBattery() == batSent) return;
+  sendStatus();
+});
 
 // PHONE[tipo] gestisce un messaggio in arrivo: ogni modulo aggiunge i suoi
 // Per provarli senza telefono, dalla console:

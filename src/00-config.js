@@ -26,17 +26,19 @@ function defaults() { return {
   sleep: true,          // pagina Sonno
   goalNote: true, move: false,           // promemoria: obiettivo raggiunto, un'ora senza muoversi
   sync: true,           // invia salute e allenamenti al telefono
-  dayLight: 0.3,        // luminosità massima di giorno (8-18); 1: sempre quella impostata
+  eco: false,           // risparmio energetico; sotto, che cosa comprende (vale solo quando è acceso)
+  ecoLight: true, ecoDim: true, ecoNotif: true, ecoGps: true, ecoBt: true, gpsOnly: false,
   alarms: []
 }; }
 // Nel file si salva solo ciò che è diverso dai valori di partenza (vedi save):
 // così, se un aggiornamento cambia un valore di partenza, arriva anche a chi ha già l'app.
-var CFGV = 2;                            // versione del formato: aumentarla insieme a un passo in migrate()
+var CFGV = 3;                            // versione del formato: aumentarla insieme a un passo in migrate()
 function migrate(c) {
   if ((c.v || 1) < 2) {                  // 2: i giorni si ricordano con la data intera, non col solo numero
     c.goalDay = undefined;
     (c.alarms || []).forEach(function (a) { a.last = 0; });
   }
+  c.dayLight = undefined;                // 3: la luminosità è una sola, uguale a tutte le ore
   c.v = CFGV;
   return c;
 }
