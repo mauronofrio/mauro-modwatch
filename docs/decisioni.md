@@ -101,6 +101,7 @@ Le scelte fatte per l'orologio (mauro-modwatch), l'app Android (mauro-modwatch-a
 
 | Decisione | Scartato | Perché |
 | --- | --- | --- |
+| Play dall'orologio senza lettori aperti: parte quello scelto nell'app, o l'ultimo lettore di musica usato; se non si sa quale, l'orologio dice di sceglierlo | Tasto multimediale generico di Android | Android avviava un'app qualsiasi che sa parlare (un lettore di PDF); un filtro automatico non basta, perché si dichiarano tutte allo stesso modo |
 | App propria, essenziale, solo per questo orologio | Continuare con Gadgetbridge | Riconnessione lenta, funzioni generiche |
 | Kotlin + Jetpack Compose, app separate per Android e iPhone | Multipiattaforma (Flutter, KMP) | Notifiche, chiamate e Bluetooth in background sono molto diversi sui due sistemi |
 | Protocollo di Gadgetbridge (`GB({...})`) capito leggendo il loro codice, poi riscritto da zero | Copiare il codice | Licenza e pulizia |
