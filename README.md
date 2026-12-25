@@ -29,6 +29,20 @@ Notifica, chiamata, musica, meteo, passi, battito e lista delle app:
 <img src="docs/img/apps.png" width="176" alt="Lista delle app">
 </p>
 
+Luminosità e risparmio energetico:
+
+<p>
+<img src="docs/img/brightness.png" width="176" alt="Luminosità">
+<img src="docs/img/power-saving.png" width="176" alt="Risparmio energetico">
+</p>
+
+## Batteria
+
+Senza rinunciare a niente, il Bluetooth va piano quando non serve (veloce solo dopo il collegamento e durante i trasferimenti) e ogni minuto si ridisegna solo la parte del quadrante che è cambiata.
+
+- **Luminosità**: una sola, dal 5 al 100%, con anteprima mentre la si sceglie (Impostazioni → Schermo, o le funzioni rapide). Lo schermo si legge con la luce del sole: la luce serve solo al buio.
+- **Risparmio energetico**: spento di serie, si accende da Impostazioni o dalle funzioni rapide. Ogni voce si può togliere: luce per 5 secondi, luce dimezzata, notifiche senza luce, solo satelliti GPS negli allenamenti, Bluetooth più lento (le notifiche possono arrivare con un attimo di ritardo).
+
 | Cartella | Contenuto |
 | --- | --- |
 | `src/` | L'app dell'orologio, un file per modulo, uniti in ordine numerico |
@@ -75,6 +89,8 @@ Font ed emoji: l'app del telefono scrive sull'orologio un solo font alla volta (
 - **Pagine e app**: ogni modulo registra la sua pagina in `PAGES` (`src/29-pages.js`), le app sono in `APPDEF` (`src/68-apps.js`). Ordine e posizione (a tutto schermo, scorrendo dal quadrante, o nella lista App) li sceglie il telefono (`cfg.menu`, `menuInfo()`/`menuSet()`); di serie è `MENU_DEF`. Una pagina o app nuova va aggiunta anche lì.
 - **Messaggi del telefono**: ogni modulo registra i suoi in `PHONE` (`src/35-phone.js`).
 - **Impostazioni**: i valori di partenza sono in `defaults()` (`src/00-config.js`). Si salvano solo quelli cambiati; se cambia il formato si aumenta `CFGV` e si aggiunge un passo in `migrate()`.
+- **Quadrante**: `drawClock()` lo ridisegna tutto, `updateClock()` solo le zone cambiate (`src/40-clock.js`). Un tipo di elemento nuovo va aggiunto anche a `itemState()` (da cosa dipende il suo aspetto) e a `itemBox()` (il rettangolo che occupa).
+- **Consumi**: la velocità del Bluetooth si gestisce in `src/35-phone.js`; chi manda molti dati chiama prima `mwFast()`. Le voci del risparmio energetico si leggono con `eco("nome")` (`src/42-light.js`).
 - **Quadranti predefiniti**: per aggiungerne uno si aumenta `FACES_VER` e lo si elenca in `FACES_NEW` (`src/26-face-files.js`).
 - **Carattere**: si imposta con `g.setFontMW(h)`, mai con `setFont("Vector", h)`: così usa il font scelto.
 - **Versioni**: `package.json` dà il numero; un tag `vX.Y.Z` fa pubblicare a GitHub la versione con i file per l'app (`tools/release.mjs`: ModWatch, editor, font, `modwatch-release.json` con le impronte).
